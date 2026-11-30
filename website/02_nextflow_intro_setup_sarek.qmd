@@ -174,10 +174,10 @@ From by now you should have:
 - A directory for your group in the course project storage under `/proj/nobackup/<course-project>/analysis/<group-name>`
 
 ::: {.callout-note}
-You will run this in your groups. There is no need to run it both of you since it produces the same result. However if you feel like it is helpful for your learning you each can make the necessary input files. If this is the case you can work in the personal directory within your groups directory that was mentioned in [Session 1: Introduction to Bash and HPC2N](./01_bash_hpc2n_intro.html)
+You will run this in your groups. There is no need to run it both of you since it produces the same result. However if you feel like it is helpful for your learning each of you can make the necessary input files. If this is the case, work in the personal directory within your groups directory that was mentioned in [Session 1: Introduction to Bash and HPC2N](./01_bash_hpc2n_intro.html). You will also have to modify suggested path to be your personal directory not the group directory. 
 :::
 
-Work in the project storage, not in your home directory. Nextflow writes an intermediate `work/` directory that grows quickly — tens of gigabytes is normal — and a home quota will stop the run dead.
+Work in your group folder in the project storage, not in your home directory. Nextflow writes an intermediate `work/` directory that grows quickly — tens of gigabytes is normal — and a home quota will stop the run dead.
 
 ::: {.callout-important}
 Tomorrow when we have the output it is a good idea to remove the `work/` directory since we will not need it's content anymore and it is good practice to free up space. 
@@ -209,7 +209,7 @@ Today we will use VSCode through the OnDemand system at HPC2N.
 
     ```bash
     cd /proj/nobackup/<course-project>/analysis/<group-name>
-    mkdir -p sarek_run && cd sarek_run
+    mkdir -p nfcore-sarek && cd nfcore-sarek
     ```
 
 ::: {.callout-tip}
@@ -333,7 +333,7 @@ So far every task has run wherever you launched Nextflow. That is fine for a tes
 
 What we want is for Nextflow itself to be a small, patient process that submits each task to SLURM as its own job. That takes a config file. Create `hpc2n.config` next to your run directory:
 
-```nextflow
+```{.groovy filename="hpc2n.config"}
 params {
     project = 'hpc2nXXXX-YYY'
 }
@@ -398,9 +398,9 @@ Sarek takes a CSV with one row per sample and lane. Each of our to trees was seq
 
 ```csv
 patient,sex,status,sample,lane,fastq_1,fastq_2
-SAMEA104151691,NA,0,SAMEA104151691,ERR2026087,/proj/.../ERR2026087_1.fastq.gz,/proj/.../ERR2026087_2.fastq.gz
-SAMEA104151870,NA,0,SAMEA104151870,ERR2026113,/proj/.../ERR2026113_1.fastq.gz,/proj/.../ERR2026113_2.fastq.gz
-SAMEA104151879,NA,0,SAMEA104151879,ERR2026254,/proj/.../ERR2026254_1.fastq.gz,/proj/.../ERR2026254_2.fastq.gz
+SAMEA104151691,NA,0,SAMEA104151691,ERR2026087,/proj/.../SAMEA104151691_1.fq.gz,/proj/.../SAMEA104151691_2.fq.gz
+SAMEA104151870,NA,0,SAMEA104151870,ERR2026113,/proj/.../SAMEA104151870_1.fq.gz,/proj/.../SAMEA104151870_2.fq.gz
+SAMEA104151879,NA,0,SAMEA104151879,ERR2026254,/proj/.../SAMEA104151879_1.fq.gz,/proj/.../SAMEA104151879_2.fq.gz
 ```
 
 | Column | What we put in it |
@@ -430,25 +430,25 @@ Nextflow will tell you about a missing file eventually, but it is more pleasant 
 
 ### Pointing it at the reference
 
-Sarek defaults to human reference bundles. For birch we switch that off entirely and give it the FASTA described [above](#the-reference-genome):
+Sarek defaults to human reference bundles. For birch we switch that off entirely and give it a FASTA with two chromosomes (Chromosome 12 and Chromosome 13) from the FASTA described [above](#the-reference-genome):
 
 ```bash
---genome null --igenomes_ignore --fasta /proj/.../dhBetPend1_two_chromosomes.fasta
+--genome null --igenomes_ignore --fasta /proj/.../chr12-chr13_GCA_965285875.1.fa.gz
 ```
 
-The FASTA is the only reference file that is required; Sarek builds the index, the `.fai` and the sequence dictionary itself. Be sure it is the assembly the reads were subset against — a reference whose sequence names do not match the reads produces an empty or nonsensical result rather than an error.
+The FASTA is the only reference file that is required; Sarek builds the index, the `.fai` and the sequence dictionary itself. 
 
 ### Putting it together
 
 Rather than a very long command line, write a parameter file, `params.yaml`:
 
-<mark>TODO:Update path</mark>
+
 ```yaml
-input: '/proj/nobackup/<course-project>/<your-folder>/samplesheet.csv'
-outdir: '/proj/nobackup/<course-project>/<your-folder>/results'
+input: '/proj/nobackup/<course-project>/analysis/<group-name>/nfcore-sarek/samplesheet.csv'
+outdir: '/proj/nobackup/<course-project>/analysis/<group-name>/nfcore-sarek/betula-pendula_results'
 genome: null
 igenomes_ignore: true
-fasta: '/proj/nobackup/<course-project>/<your-folder>/reference/dhBetPend1_two_chromosomes.fasta' 
+fasta: '/proj/nobackup/<course-project>/data/betula_pendula/reference/fasta/chr12-chr13_GCA_965285875.1.fa.gz' 
 tools: 'haplotypecaller'
 joint_germline: true
 skip_tools: 'baserecalibrator'
@@ -469,7 +469,7 @@ Example of how your `run_nextflow.sh` skript can look:
 #SBATCH --output=/proj/nobackup/<course-project>/analysis/<group-name>/sarek_run/nf_birch.%J.out
 #SBATCH --error=/proj/nobackup/<course-project>/analysis/<group-name>/sarek_run/nf_birch.%J.err
 
-cd /proj/nobackup/<course-project>/analysis/<group-name>/sarek_run
+cd /proj/nobackup/<course-project>/analysis/<group-name>/nfcore-sarek
 
 eval "$(pixi shell-hook --manifest-path /proj/nobackup/<course-project>/pixi.toml)"
 
@@ -481,7 +481,7 @@ nextflow run nf-core/sarek -r 3.12.0 \
 ```
 :::
 
-and submit the job toy he queue:
+and submit the job to the queue:
 
 ```
 sbatch run_nextflow.sh
@@ -505,7 +505,7 @@ Each of these is one row of the table in [A human pipeline on a non-model organi
 - [ ] I have looked inside a `work/` directory and can say what `.command.sh` and `.exitcode` are
 - [ ] I have an `hpc2n.config` with my project ID in it
 - [ ] I have a samplesheet with absolute paths
-- [ ] My real run is launched, in `tmux` or with `-bg`, and `squeue --me` shows jobs appearing
+- [ ] My real run is launched, using `sbatch`, and `squeue --me` shows jobs appearing
 - [ ] It will survive me closing my laptop, so it can keep running overnight
 
 ::: {.callout-tip}
