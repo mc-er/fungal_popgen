@@ -187,7 +187,13 @@ Today we will use VSCode through the OnDemand system at HPC2N.
 
 1. Go to: [Open OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html). We went through how to start up OnDemand sessions [yesterday](./01_bash_hpc2n_intro.html).
 
-    We will mostly be editing text and performing light tasks so for toyday it is sufficient to use `1 core`.
+    We will mostly be editing text and performing light tasks today. 
+
+        - Compute project: **hpc2ncourses2026-022**
+        - Number of hours: **N hours until lunch**
+        - Runtime environment: **/proj/nobackup/<course-project>/portal/vscode/vscode-setup_fungal-popgen.sh** (under project provided)
+        - Number of cores: **1**
+        - Working directory: **/proj/nobackup/<course-project>/**
 
 2. Make a directory for the Sarek run.
 
@@ -198,17 +204,14 @@ Today we will use VSCode through the OnDemand system at HPC2N.
     mkdir -p sarek_run && cd sarek_run
     ```
 
-3. Set two environment variables before you launch anything. The first keeps the Nextflow Java process from claiming too much memory on the login node; the second makes containers be downloaded once into a shared cache instead of once per run. 
+3. Set one environment variables before you launch anything. This keeps the Nextflow Java process from claiming too much memory on the login node. 
 
     ```bash
     export NXF_OPTS='-Xms1g -Xmx4g'
-    export NXF_SINGULARITY_CACHEDIR=/proj/nobackup/<course-project>/singularity_cache
     ```
 
 ::: {.callout-tip}
-Put both lines in your `~/.bashrc` so you do not have to remember them. If you forget the cache variable, every run re-downloads several gigabytes of container images, which is slow for you and unkind to everybody else on the system.
-
-Side note: Here we have set `NXF_SINGULARITY_CACHEDIR` in the current project directory. If you have it in your `~./bashrc` this will break when thecourse directory does not excist anymore (not an issue for the duration fo this course).
+Put the line in your `~/.bashrc` so you do not have to remember it every time you start a new session. 
 :::
 
 
