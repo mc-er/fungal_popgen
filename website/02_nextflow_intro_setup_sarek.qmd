@@ -219,19 +219,20 @@ Put the line in your `~/.bashrc` so you do not have to remember it every time yo
 
 ## Step 1: Nextflow and containers
 
-Yesterday we went through how to load modules by using `module load` (or `ml`) today we will be using a pixi environment instead, pixi was covered in [Introduction to Pixi](./background_pixi.html) 
-We have alredy made the pixi environment for you the only thing you need to do is to use it.
+Yesterday we went through how to load modules by using `module load` (or `ml`) today we will be using a pixi environment instead, pixi was covered in [Introduction to Pixi](./background_pixi.html). We have alredy made the pixi environment for you the only thing you need to do is to use it. If you want to have a look at what is in it you can have a look at the `pixi.toml`. 
 
-
-<mark>TODO: edit from here</mark>
-
-Find and load Nextflow:
+Aktivate the pixi environment and check the version of nextflow
 
 ```bash
-module spider Nextflow
-module load Nextflow/<version>
+pixi shell
 nextflow -version
 ```
+
+::: {.callout-note}
+If `pixi.shell` throws and error and fails use `eval "$(pixi shell-hook)"` instead.
+::: 
+
+<mark>TODO: edit from here</mark>
 
 Sarek runs each tool inside a container, so you also need a container runtime. On an HPC system that is Singularity or Apptainer, never Docker — Docker needs root privileges, which no shared cluster will give you.
 
