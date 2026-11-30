@@ -128,3 +128,67 @@ pixi run quarto --help
 ::: {.callout-note}
 To use other tools, simply substitute `quarto` with the package you've added, and the tool specific commands. 
 :::
+
+## Working Inside the Environment
+
+Prefixing every command with `pixi run` quickly gets tedious, especially when you are working interactively and running many tools after each other. Instead, you can *activate* the environment once and then use the tools in it directly.
+
+### pixi shell
+
+The `pixi shell` function starts a new shell in which your environment is already activated. As with `pixi add` and `pixi run`, you need to be in the folder of the project.
+
+```{.bash}
+pixi shell
+```
+
+Your prompt will usually change to show that you are inside the environment. From here, the tools you have added are available directly, without the `pixi run` prefix:
+
+```{.bash}
+quarto --help
+```
+
+When you are done, you leave the environment with `exit`, which returns you to your ordinary shell.
+
+```{.bash}
+exit
+```
+
+::: {.callout-note}
+`pixi shell` starts a *new* shell inside your current one. This means that `exit` does not log you out of HPC2N, it only closes the environment shell and puts you back where you started.
+:::
+
+### When pixi shell does not work
+
+Because `pixi shell` has to start a new shell for you, it depends on being able to detect and launch your shell correctly. On some systems, and in particular on clusters such as HPC2N, this does not always work. Typical symptoms are an error message about the shell not being supported, a new shell that opens but does not actually have the environment activated, or a command that simply hangs and gives you nothing back.
+
+This usually happens when the shell is not a normal interactive one, for example when you run commands through a job script, or when the startup files (`~/.bashrc`, `~/.zshrc`) on the system are set up in a way that interferes with the activation.
+
+### eval "$(pixi shell-hook)"
+
+In those cases we use `pixi shell-hook` instead. Rather than starting a new shell, it prints out the commands that would activate the environment. The `eval` command then runs those commands in the shell you are already in.
+
+```{.bash}
+eval "$(pixi shell-hook)"
+```
+
+The result is the same, your tools are now available without the `pixi run` prefix, but no extra shell has been started.
+
+```{.bash}
+quarto --help
+```
+
+::: {.callout-tip collapse="true"}
+The `$( )` construction runs the command inside the parentheses first and replaces it with its output. So `eval "$(pixi shell-hook)"` first asks Pixi *how* to activate the environment, and then carries out those instructions in your current shell. You can see what it does by running the hook on its own, without `eval`:
+
+```{.bash}
+pixi shell-hook
+```
+:::
+
+::: {.callout-important}
+Since `eval "$(pixi shell-hook)"` changes your current shell rather than starting a new one, there is no environment shell to `exit` from. To get back to a clean shell, open a new terminal or log in again.
+:::
+
+::: {.callout-note}
+A good rule of thumb for this course: try `pixi shell` first, and if it complains or does not activate the environment, fall back on `eval "$(pixi shell-hook)"`. Both are alternatives to typing `pixi run` in front of every command.
+:::
