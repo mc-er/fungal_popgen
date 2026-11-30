@@ -189,11 +189,11 @@ Today we will use VSCode through the OnDemand system at HPC2N.
 
     We will mostly be editing text and performing light tasks today. 
 
-        - Compute project: **hpc2ncourses2026-022**
-        - Number of hours: **N hours until lunch**
-        - Runtime environment: **/proj/nobackup/<course-project>/portal/vscode/vscode-setup_fungal-popgen.sh** (under project provided)
-        - Number of cores: **1**
-        - Working directory: **/proj/nobackup/<course-project>/**
+        - Compute project: hpc2ncourses2026-022
+        - Number of hours: Number of hours until lunch
+        - Runtime environment: /proj/nobackup/<course-project>/portal/vscode/vscode-setup_fungal-popgen.sh (under project provided)
+        - Number of cores: 1
+        - Working directory: /proj/nobackup/<course-project>/
 
 2. Make a directory for the Sarek run.
 
