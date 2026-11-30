@@ -195,19 +195,21 @@ Today we will use VSCode through the OnDemand system at HPC2N.
         - Number of cores: 1
         - Working directory: /proj/nobackup/<course-project>/
 
-2. Make a directory for the Sarek run.
-
-    Open a terminal and run these commands.
-
-    ```bash
-    cd proj/nobackup/<course-project>/analysis/<group-name>
-    mkdir -p sarek_run && cd sarek_run
-    ```
+2. Open a terminal (in your VSCode session)
 
 3. Set one environment variables before you launch anything. This keeps the Nextflow Java process from claiming too much memory on the login node. 
 
     ```bash
     export NXF_OPTS='-Xms1g -Xmx4g'
+    ```
+
+4. Make a directory for the Sarek run.
+
+    Run these commands.
+
+    ```bash
+    cd proj/nobackup/<course-project>/analysis/<group-name>
+    mkdir -p sarek_run && cd sarek_run
     ```
 
 ::: {.callout-tip}
