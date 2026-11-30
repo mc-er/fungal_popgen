@@ -323,6 +323,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#adding-dependencies" id="toc-adding-dependencies" class="nav-link" data-scroll-target="#adding-dependencies">Adding Dependencies</a></li>
   <li><a href="#running-a-package" id="toc-running-a-package" class="nav-link" data-scroll-target="#running-a-package">Running a Package</a></li>
+  <li><a href="#working-inside-the-environment" id="toc-working-inside-the-environment" class="nav-link" data-scroll-target="#working-inside-the-environment">Working Inside the Environment</a>
+  <ul class="collapse">
+  <li><a href="#pixi-shell" id="toc-pixi-shell" class="nav-link" data-scroll-target="#pixi-shell">pixi shell</a></li>
+  <li><a href="#when-pixi-shell-does-not-work" id="toc-when-pixi-shell-does-not-work" class="nav-link" data-scroll-target="#when-pixi-shell-does-not-work">When pixi shell does not work</a></li>
+  <li><a href="#eval-pixi-shell-hook" id="toc-eval-pixi-shell-hook" class="nav-link" data-scroll-target="#eval-pixi-shell-hook">eval “$(pixi shell-hook)”</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -519,8 +525,89 @@ Note
 <p>To use other tools, simply substitute <code>quarto</code> with the package you’ve added, and the tool specific commands.</p>
 </div>
 </div>
+</section>
+<section id="working-inside-the-environment" class="level2">
+<h2 class="anchored" data-anchor-id="working-inside-the-environment">Working Inside the Environment</h2>
+<p>Prefixing every command with <code>pixi run</code> quickly gets tedious, especially when you are working interactively and running many tools after each other. Instead, you can <em>activate</em> the environment once and then use the tools in it directly.</p>
+<section id="pixi-shell" class="level3">
+<h3 class="anchored" data-anchor-id="pixi-shell">pixi shell</h3>
+<p>The <code>pixi shell</code> function starts a new shell in which your environment is already activated. As with <code>pixi add</code> and <code>pixi run</code>, you need to be in the folder of the project.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> shell</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Your prompt will usually change to show that you are inside the environment. From here, the tools you have added are available directly, without the <code>pixi run</code> prefix:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> <span class="at">--help</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>When you are done, you leave the environment with <code>exit</code>, which returns you to your ordinary shell.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>pixi shell</code> starts a <em>new</em> shell inside your current one. This means that <code>exit</code> does not log you out of HPC2N, it only closes the environment shell and puts you back where you started.</p>
+</div>
+</div>
+</section>
+<section id="when-pixi-shell-does-not-work" class="level3">
+<h3 class="anchored" data-anchor-id="when-pixi-shell-does-not-work">When pixi shell does not work</h3>
+<p>Because <code>pixi shell</code> has to start a new shell for you, it depends on being able to detect and launch your shell correctly. On some systems, and in particular on clusters such as HPC2N, this does not always work. Typical symptoms are an error message about the shell not being supported, a new shell that opens but does not actually have the environment activated, or a command that simply hangs and gives you nothing back.</p>
+<p>This usually happens when the shell is not a normal interactive one, for example when you run commands through a job script, or when the startup files (<code>~/.bashrc</code>, <code>~/.zshrc</code>) on the system are set up in a way that interferes with the activation.</p>
+</section>
+<section id="eval-pixi-shell-hook" class="level3">
+<h3 class="anchored" data-anchor-id="eval-pixi-shell-hook">eval “$(pixi shell-hook)”</h3>
+<p>In those cases we use <code>pixi shell-hook</code> instead. Rather than starting a new shell, it prints out the commands that would activate the environment. The <code>eval</code> command then runs those commands in the shell you are already in.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="ex">pixi</span> shell-hook<span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The result is the same, your tools are now available without the <code>pixi run</code> prefix, but no extra shell has been started.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> <span class="at">--help</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <code>$( )</code> construction runs the command inside the parentheses first and replaces it with its output. So <code>eval "$(pixi shell-hook)"</code> first asks Pixi <em>how</em> to activate the environment, and then carries out those instructions in your current shell. You can see what it does by running the hook on its own, without <code>eval</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> shell-hook</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Since <code>eval "$(pixi shell-hook)"</code> changes your current shell rather than starting a new one, there is no environment shell to <code>exit</code> from. To get back to a clean shell, open a new terminal or log in again.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A good rule of thumb for this course: try <code>pixi shell</code> first, and if it complains or does not activate the environment, fall back on <code>eval "$(pixi shell-hook)"</code>. Both are alternatives to typing <code>pixi run</code> in front of every command.</p>
+</div>
+</div>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
