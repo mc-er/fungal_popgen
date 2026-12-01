@@ -338,7 +338,7 @@ What we want is for Nextflow itself to be a small, patient process that submits 
 
 ```{.groovy filename="hpc2n.config"}
 params {
-    project = 'hpc2ncourses2026-022'
+    project = 'hpc2nXXXX-YYY'
 }
 
 executor {
