@@ -377,6 +377,7 @@ vcftools --vcf --missing-site
 ```
 
 An individual missing most of its genotypes contributes almost nothing except noise, and is a candidate for removal with `--remove-indv`. A site missing in half the individuals is a candidate for removal with `--max-missing`.
+:::
 
 ## Step 2: Filtering the VCF
 
@@ -387,7 +388,7 @@ vcftools --vcf --minDP --minQ --max-missing --recode --recode-INFO-all --out
 ```
 
 `--recode-INFO-all` is worth knowing about: a plain `--recode` drops the `INFO` fields from the output VCF, which is a surprise you only want to have once.
-:::
+
 
 
 ## Step 3: Produce some stats from the filtered VCF
