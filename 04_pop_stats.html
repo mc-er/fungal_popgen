@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fae47caf9e852e6e4b6ee8ceec8e0f71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-6a1d3e297c99d3655c31ac4c0c1118d4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -315,13 +315,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#data-we-will-be-using" id="toc-data-we-will-be-using" class="nav-link" data-scroll-target="#data-we-will-be-using">Data we will be using</a></li>
   <li><a href="#tools-available" id="toc-tools-available" class="nav-link" data-scroll-target="#tools-available">Tools available</a></li>
-  <li><a href="#building-a-metadata-table" id="toc-building-a-metadata-table" class="nav-link" data-scroll-target="#building-a-metadata-table">Building a metadata table</a>
-  <ul class="collapse">
-  <li><a href="#to-change-the-header-of-a-column-in-r" id="toc-to-change-the-header-of-a-column-in-r" class="nav-link" data-scroll-target="#to-change-the-header-of-a-column-in-r">To change the header of a column in R</a></li>
-  <li><a href="#a-basic-barplot-in-ggplot." id="toc-a-basic-barplot-in-ggplot." class="nav-link" data-scroll-target="#a-basic-barplot-in-ggplot.">A basic barplot in ggplot.</a></li>
-  </ul></li>
-  <li><a href="#assessing-quality-of-the-vcf" id="toc-assessing-quality-of-the-vcf" class="nav-link" data-scroll-target="#assessing-quality-of-the-vcf">Assessing quality of the VCF</a></li>
-  <li><a href="#statistics-per-chromosome" id="toc-statistics-per-chromosome" class="nav-link" data-scroll-target="#statistics-per-chromosome">Statistics per Chromosome</a></li>
+  <li><a href="#building-a-metadata-table" id="toc-building-a-metadata-table" class="nav-link" data-scroll-target="#building-a-metadata-table">Building a metadata table</a></li>
+  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link" data-scroll-target="#before-you-start">Before you start</a></li>
+  <li><a href="#step-1-assessing-quality-of-the-vcf" id="toc-step-1-assessing-quality-of-the-vcf" class="nav-link" data-scroll-target="#step-1-assessing-quality-of-the-vcf">Step 1: Assessing quality of the VCF</a></li>
+  <li><a href="#step-3-produce-some-stats-from-the-filtered-vcf" id="toc-step-3-produce-some-stats-from-the-filtered-vcf" class="nav-link" data-scroll-target="#step-3-produce-some-stats-from-the-filtered-vcf">Step 3: Produce some stats from the filtered VCF</a></li>
   <li><a href="#before-we-stop" id="toc-before-we-stop" class="nav-link" data-scroll-target="#before-we-stop">Before we stop</a></li>
   <li><a href="#where-to-look-things-up" id="toc-where-to-look-things-up" class="nav-link" data-scroll-target="#where-to-look-things-up">Where to look things up</a></li>
   </ul>
@@ -605,22 +602,13 @@ Tip
 <p>Hold on to that <code>kai</code> question. It is a small, real, checkable claim about the dataset, and by the end of tomorrow you will have two independent ways of testing it: where <code>kai</code> individuals sit in a PCA, and which ancestry cluster they are assigned in the sNMF analysis. Few exercises in a course have an answer that is genuinely unknown to the person setting them.</p>
 </div>
 </div>
-<section id="to-change-the-header-of-a-column-in-r" class="level3">
-<h3 class="anchored" data-anchor-id="to-change-the-header-of-a-column-in-r">To change the header of a column in R</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a> <span class="fu">names</span>(df)[<span class="fu">names</span>(df) <span class="sc">==</span> <span class="st">'old.var.name'</span>] <span class="ot">&lt;-</span> <span class="st">'new.var.name'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="a-basic-barplot-in-ggplot." class="level3">
-<h3 class="anchored" data-anchor-id="a-basic-barplot-in-ggplot.">A basic barplot in ggplot.</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(input_file, <span class="fu">aes</span>(<span class="at">x=</span>Individual, <span class="at">y =</span>Mean.Depth, <span class="at">fill=</span>Population)) <span class="sc">+</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">geom_bar</span>(<span class="at">stat =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">facet_wrap</span>(<span class="sc">~</span>Location, <span class="at">scales =</span> <span class="st">"free_x"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>What <code>facet_wrap</code> buys you here
+<span class="screen-reader-only">Note</span>What <code>facet_wrap</code> does for you in the plot examples above
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -649,12 +637,52 @@ Tip
 </div>
 </div>
 </section>
+<section id="before-you-start" class="level2">
+<h2 class="anchored" data-anchor-id="before-you-start">Before you start</h2>
+<p>The first thing we will do is to extract your groups scaffold for the vcf file provided by the paper.</p>
+<ol type="1">
+<li><p>Start another VS Code session <a href="https://portal.hpc2n.umu.se/public/landing_page.html">OnDemand</a>.</p></li>
+<li><p>Open a terminal (in your VS Code session)</p></li>
+<li><p>Activate the pixi environment</p></li>
+<li><p>Subset the vcf file.</p>
+<p>We can do three steps simultaneously here.</p>
+<ul>
+<li>Extract your scaffold <code>--chr</code></li>
+<li>Remove indels, we do not need them for downstream analyses <code>--remove-indels</code></li>
+<li>Keep only bi-allelic sites <code>--min-alleles 2 --max-alleles 2</code></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--chr</span> <span class="at">--remove-indels</span> <span class="at">--min-alleles</span> 2 <span class="at">--max-alleles</span> 2 <span class="at">--recode</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-empty-content callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why remove indels, and why only two alleles?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+
+</div>
+</div>
+</div></li>
+</ol>
+<p>Neither of these is housekeeping — both are assumptions you are choosing to make.</p>
+<p><strong>Indels</strong> are harder to call correctly from short reads than substitutions, because they require the aligner to have placed a gap in exactly the right position. In repetitive sequence it frequently does not. Most of the statistics below are also <em>defined</em> for single-nucleotide polymorphisms, so an indel in the input is at best ignored and at worst mishandled.</p>
+<p><strong>Bi-allelic sites</strong> are sites with exactly one alternative allele. Tajima’s D, Fst and the site frequency spectrum are all formulated in terms of two alleles at a site, so sites with three or more are excluded rather than approximated. Genuine tri-allelic sites exist, but at the depth and sample size we have, a third allele is more often a mapping artefact than biology.</p>
+<p>Both filters make your data cleaner and your dataset smaller. Note in your log how many sites each one removed. :::</p>
+<ol start="5" type="1">
+<li>Work in your group directory</li>
+</ol>
+<p>In VCFtools, it is important to remember to use the –recode option if you would like to output a new VCF that is filtered or contains a subset of positions or individuals. –out only sets the name of the output file. Use concise names so that it is easy for you to see what’s in the output.</p>
 </section>
-<section id="assessing-quality-of-the-vcf" class="level2">
-<h2 class="anchored" data-anchor-id="assessing-quality-of-the-vcf">Assessing quality of the VCF</h2>
+<section id="step-1-assessing-quality-of-the-vcf" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-assessing-quality-of-the-vcf">Step 1: Assessing quality of the VCF</h2>
 <p>We will use VCFtools for most of this session. Have a look at the VCFtools manual to see the range of possible functions within this software (<a href="https://vcftools.sourceforge.net/man_latest.html" class="uri">https://vcftools.sourceforge.net/man_latest.html</a>).</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -663,7 +691,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Our fungus carries two alleles at each locus, as the birch did this morning, and a VCF records genotypes in a format designed for exactly that. Standard VCFtools therefore computes everything on this page correctly, and you can stop thinking about ploidy for the rest of the day. It is still worth knowing what you are being spared.</p>
 <p>Depth and quality metrics do not care about ploidy — they count reads and read qualities. Anything derived from allele or genotype counts does: allele frequencies, nucleotide diversity, Tajima’s D, Fst, and anything involving Hardy–Weinberg.</p>
@@ -672,16 +700,15 @@ Tip
 </div>
 </div>
 </div>
-<p>In VCFtools, it is important to remember to use the –recode option if you would like to output a new VCF that is filtered or contains a subset of positions or individuals. –out only sets the name of the output file. Use concise names so that it is easy for you to see what’s in the output.</p>
 <p>Let us start by having a look at the sequencing depth of various aspects of the VCF. From the manual, figure out what each function means. Use less to see what’s in each of these output files.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--depth</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--site-depth</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span>  <span class="at">--site-mean-depth</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--depth</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--site-depth</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span>  <span class="at">--site-mean-depth</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Next, we want to see what the quality per site is</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--site-quality</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--site-quality</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>I prefer analysing these outputs in R. From there, decide on upper and lower boundaries to filter the variants on your scaffold. Justify why you think these filtering criteria are suitable.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -690,7 +717,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The extension tells you what you are looking at. These are the ones you will meet this afternoon:</p>
 <table class="caption-top table">
@@ -774,7 +801,7 @@ Tip
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -783,50 +810,28 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Two of the thresholds agreed this morning were about missing data, and you cannot apply those without measuring them first:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--missing-indv</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--missing-site</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--missing-indv</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--missing-site</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>An individual missing most of its genotypes contributes almost nothing except noise, and is a candidate for removal with <code>--remove-indv</code>. A site missing in half the individuals is a candidate for removal with <code>--max-missing</code>.</p>
+<section id="step-2-filtering-the-vcf" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-filtering-the-vcf">Step 2: Filtering the VCF</h2>
 <p>Once you have decided, your filters go in one command rather than several, so that the log records the whole decision in one place:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--minDP</span> <span class="at">--minQ</span> <span class="at">--max-missing</span> <span class="at">--recode</span> <span class="at">--recode-INFO-all</span> <span class="at">--out</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--minDP</span> <span class="at">--minQ</span> <span class="at">--max-missing</span> <span class="at">--recode</span> <span class="at">--recode-INFO-all</span> <span class="at">--out</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>--recode-INFO-all</code> is worth knowing about: a plain <code>--recode</code> drops the <code>INFO</code> fields from the output VCF, which is a surprise you only want to have once.</p>
+</section>
 </div>
 </div>
 </div>
 </section>
-<section id="statistics-per-chromosome" class="level2">
-<h2 class="anchored" data-anchor-id="statistics-per-chromosome">Statistics per Chromosome</h2>
-<p>Keep only the scaffold your group is working on in your folder</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--chr</span> <span class="at">--recode</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For downstream analyses, we need to remove all indels from the VCF</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--remove-indels</span> <span class="at">--recode</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For most analyses, we only consider bi-allelic sites</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--min-alleles</span> 2 <span class="at">--max-alleles</span> 2 <span class="at">--recode</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Why remove indels, and why only two alleles?
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-13" class="callout-13-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Neither of these is housekeeping — both are assumptions you are choosing to make.</p>
-<p><strong>Indels</strong> are harder to call correctly from short reads than substitutions, because they require the aligner to have placed a gap in exactly the right position. In repetitive sequence it frequently does not. Most of the statistics below are also <em>defined</em> for single-nucleotide polymorphisms, so an indel in the input is at best ignored and at worst mishandled.</p>
-<p><strong>Bi-allelic sites</strong> are sites with exactly one alternative allele. Tajima’s D, Fst and the site frequency spectrum are all formulated in terms of two alleles at a site, so sites with three or more are excluded rather than approximated. Genuine tri-allelic sites exist, but at the depth and sample size we have, a third allele is more often a mapping artefact than biology.</p>
-<p>Both filters make your data cleaner and your dataset smaller. Note in your log how many sites each one removed.</p>
-</div>
-</div>
-</div>
+<section id="step-3-produce-some-stats-from-the-filtered-vcf" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-produce-some-stats-from-the-filtered-vcf">Step 3: Produce some stats from the filtered VCF</h2>
 <p>Look at allele frequency</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--freq</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--freq</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Tajima’s D in bins</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--TajimaD</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--TajimaD</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -850,9 +855,9 @@ Tip
 </div>
 </div>
 <p>Pi per site</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--site-pi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--site-pi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Pi per window</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--window-pi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--window-pi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -872,7 +877,7 @@ Tip
 </div>
 </div>
 <p>Fst. Here, create a file of individuals from 6 populations (2 SWF, 2 NEF, Sweden, Poland) that you will use as pop1 and pop2 to do a pairwise Fst analysis to determine what the fixation index is. I have made a list of the individuals per population that you can find in the course repo on Github.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--weir-fst-pop</span> pop1 <span class="at">--weir-fst-pop</span> pop2 <span class="at">--fst-window-size</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--weir-fst-pop</span> pop1 <span class="at">--weir-fst-pop</span> pop2 <span class="at">--fst-window-size</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -923,7 +928,7 @@ Warning
 <div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The obvious next question is whether individuals within a population are mating at random, and the usual test is a comparison of observed and expected genotype frequencies under Hardy–Weinberg equilibrium:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--hardy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--hardy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>.hwe</code> file reports, per site, the observed and expected counts of the three genotypes, a p-value from an exact test, and — more useful than that two-sided p-value — separate p-values for heterozygote <em>deficit</em> and heterozygote <em>excess</em>:</p>
 <pre><code>CHR  POS  OBS(HOM1/HET/HOM2)  E(HOM1/HET/HOM2)  ChiSq_HWE  P_HWE  P_HET_DEFICIT  P_HET_EXCESS</code></pre>
 <p>Resist the urge to count significant sites. With this many sites, some will be significant whatever the biology is doing. What matters is whether the deviation has a consistent <em>direction</em>, and what could produce it.</p>
@@ -940,7 +945,7 @@ Warning
 </div>
 </div>
 <p>PCA that will also be plotted in R. For the PCA, you will plot the eigenvalues to illustrate what each component explains in your data, as well as PC1 and PC2, Pc2 and PC3, and PC3 and PC4.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="at">--pca</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="at">--pca</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
