@@ -288,6 +288,9 @@ The first thing we will do is to extract your groups scaffold for the vcf file p
     ```{.bash}
     vcftools --vcf --chr --remove-indels --min-alleles 2 --max-alleles 2 --recode
     ```
+
+5. Work in your group directory
+
 ::: {.callout-note collapse="true"}
 ## Why remove indels, and why only two alleles?
 
@@ -299,8 +302,6 @@ Neither of these is housekeeping — both are assumptions you are choosing to ma
 
 Both filters make your data cleaner and your dataset smaller. Note in your log how many sites each one removed.
 :::
-
-5. Work in your group directory
 
 In VCFtools, it is important to remember to use the --recode option if you would like to output a new VCF that is filtered or contains a subset of positions or individuals. --out only sets the name of the output file. Use concise names so that it is easy for you to see what's in the output.
 
