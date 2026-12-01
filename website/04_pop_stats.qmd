@@ -239,6 +239,8 @@ This is based on plotnine and you dont have to import the full package just what
 ```
 :::
 
+Which ever way you make the `metadata` table, save it as a `metadata.tsv` (similar as a `csv` but tab separated instead of comma separated). We will use this information tomorrow too.
+
 In the supplementary data, the authors forgot to add the location of the kai population, so I just assigned it to NEF. Let us see if that was the correct designation.
 
 Key:
@@ -341,7 +343,7 @@ Next, we want to see what the quality per site is
 vcftools --vcf --site-quality
 ```
 
-I prefer analysing these outputs in R. From there, decide on upper and lower boundaries to filter the variants on your scaffold. Justify why you think these filtering criteria are suitable.
+I prefer analysing these outputs in python but feel free to use R if you are more at home with it. From there, decide on upper and lower boundaries to filter the variants on your scaffold. Justify why you think these filtering criteria are suitable.
 
 ::: {.callout-note collapse="true"}
 ## Which file each option writes
