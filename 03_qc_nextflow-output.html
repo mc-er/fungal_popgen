@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-6a1d3e297c99d3655c31ac4c0c1118d4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fae47caf9e852e6e4b6ee8ceec8e0f71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1020,7 +1020,7 @@ Tip
 </tr>
 <tr class="odd">
 <td><code>0</code> or <code>1</code></td>
-<td>A haploid call, with a single allele. Not in this dataset, but you will meet these in the fungal VCF this afternoon</td>
+<td>A haploid call, with a single allele. Not in this dataset, and not in the fungal one either — but you will meet them in bacteria, in haploid yeasts, and in calls made on the mitochondrial and chloroplast sequences of any plant</td>
 </tr>
 <tr class="even">
 <td><code>0\|1</code></td>
@@ -1132,7 +1132,7 @@ Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>One thing to be clear about: this afternoon we change dataset. The birch data you have just assessed is a diploid tree, sequenced whole-genome, and we looked at it to learn how to read pipeline output. For the population statistics you will work on a VCF from a forest fungus instead, with one chromosome assigned to each pair, because it is haploid, smaller, and comes with the population metadata that the statistics need.</p>
+<p>One thing to be clear about: this afternoon we change dataset. The birch data you have just assessed is eleven trees, sequenced whole-genome, and we looked at it to learn how to read pipeline output. For the population statistics you will work on a VCF from a forest fungus instead, with one chromosome assigned to each pair, because it is a smaller file, it comes with the population metadata that the statistics need, and it has the sampling design they assume: hundreds of individuals from two dozen locations rather than eleven trees. The fungus is diploid too, so the genotypes read exactly the same way — what changes is the organism, the reference, and what a single sample represents.</p>
 <p>What transfers between the two is not the numbers but the reasoning. The thresholds we agree on now are the ones you will justify, adapt and defend on a different file in an hour — which is a fair description of how this works in practice, since you will rarely assess the same dataset twice.</p>
 </div>
 </div>
@@ -1151,7 +1151,7 @@ Important
 <li>What minimum depth will we require for a genotype call? What maximum, and why is there a maximum at all?</li>
 <li>What minimum quality? Raw <code>QUAL</code>, or <code>QD</code>?</li>
 <li>How much missing data will we tolerate at a site before we discard the site? How much for an individual?</li>
-<li>This VCF came from a diploid organism called with a diploid model, so the genotypes mean what they say. The fungal VCF we move to this afternoon comes from a haploid organism, and some of the statistics we will calculate are defined in terms of diploid genotype counts. What has to change, and what breaks if it does not?</li>
+<li>Both this VCF and the fungal one were called with a diploid model on a diploid organism, so the genotypes mean what they say. Suppose one sample were not: if one of these trees turned out to be tetraploid <em>B. pubescens</em> rather than <em>B. pendula</em>, which of the statistics we are about to calculate would still be valid, which would be quietly wrong, and where in the output would you see it — if anywhere?</li>
 <li>Every filter removes real variants as well as artefacts. Which direction does each of our filters push the statistics we are about to calculate? A filter on minimum allele frequency, for instance, removes rare variants — and Tajima’s D is a statement about exactly those.</li>
 <li>If this were your project, what would the methods paragraph say? Write three sentences.</li>
 </ol>

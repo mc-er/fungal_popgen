@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-6a1d3e297c99d3655c31ac4c0c1118d4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fae47caf9e852e6e4b6ee8ceec8e0f71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -382,7 +382,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This morning’s data was silver birch — a diploid tree, assessed to learn how to read pipeline output. From here to the end of the course we work on a forest fungus instead: haploid, smaller, and supplied with the population metadata that these statistics require.</p>
+<p>This morning’s data was eleven silver birch trees, assessed to learn how to read pipeline output. From here to the end of the course we work on a forest fungus instead: diploid as well, but a smaller file, many more individuals, and supplied with the population metadata that these statistics require.</p>
 <p>The filtering reasoning you agreed on before lunch carries over. However, you will have to rethink the thresholds themselves.</p>
 </div>
 </div>
@@ -652,25 +652,29 @@ Tip
 </section>
 <section id="assessing-quality-of-the-vcf" class="level2">
 <h2 class="anchored" data-anchor-id="assessing-quality-of-the-vcf">Assessing quality of the VCF</h2>
-<p>We have a special version of VCFtools that supports haploid data (<a href="https://github.com/jydu/vcftools" class="uri">https://github.com/jydu/vcftools</a>). Everything remains the same as the original version of VCFtools, with added support for haploid datasets that becomes important for some of the summary statistics. Have a look at the VCFtools manual to see the range of possible functions within this software (<a href="https://vcftools.sourceforge.net/man_latest.html" class="uri">https://vcftools.sourceforge.net/man_latest.html</a>).</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
+<p>We will use VCFtools for most of this session. Have a look at the VCFtools manual to see the range of possible functions within this software (<a href="https://vcftools.sourceforge.net/man_latest.html" class="uri">https://vcftools.sourceforge.net/man_latest.html</a>).</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Which binary to run, and when it matters
+<span class="screen-reader-only">Note</span>What ploidy does to these statistics
 </div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>This is the point we flagged this morning, arriving in practice. Our fungus carries one copy of each chromosome, but a VCF records genotypes in a format designed for diploids, and statistics that are defined in terms of genotype counts therefore need to know which they are looking at.</p>
+<p>Our fungus carries two alleles at each locus, as the birch did this morning, and a VCF records genotypes in a format designed for exactly that. Standard VCFtools therefore computes everything on this page correctly, and you can stop thinking about ploidy for the rest of the day. It is still worth knowing what you are being spared.</p>
 <p>Depth and quality metrics do not care about ploidy — they count reads and read qualities. Anything derived from allele or genotype counts does: allele frequencies, nucleotide diversity, Tajima’s D, Fst, and anything involving Hardy–Weinberg.</p>
-<p>Unless you are told otherwise, use the haploid-aware build for everything on this page, and be able to say which of your numbers would have changed if you had not.</p>
+<p>Hand standard VCFtools a genuinely haploid VCF — genotypes written <code>0</code> and <code>1</code> rather than <code>0/0</code> and <code>1/1</code> — and <code>--site-pi</code> and <code>--TajimaD</code> print <code>Only using fully diploid sites</code>, then reassure you that they kept every one of your sites after filtering, then write an output file containing nothing but a header line. The exit code is zero. Nothing stops you plotting it. A <a href="https://github.com/jydu/vcftools">haploid-aware fork</a> exists for that case, adding a <code>--haploid</code> flag that changes the ploidy used by Fst, π and Tajima’s D.</p>
+<p>Two lessons, neither of them about fungi. A tool that silently narrows what it uses is more dangerous than one that crashes. And “what ploidy does this statistic assume?” is worth asking of every number you report, including the ones that came out looking reasonable.</p>
+</div>
 </div>
 </div>
 <p>In VCFtools, it is important to remember to use the –recode option if you would like to output a new VCF that is filtered or contains a subset of positions or individuals. –out only sets the name of the output file. Use concise names so that it is easy for you to see what’s in the output.</p>
 <p>Let us start by having a look at the sequencing depth of various aspects of the VCF. From the manual, figure out what each function means. Use less to see what’s in each of these output files.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools-haploid</span> <span class="at">--vcf</span> <span class="at">--depth</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--depth</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--site-depth</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span>  <span class="at">--site-mean-depth</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Next, we want to see what the quality per site is</p>
@@ -912,7 +916,7 @@ Warning
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Random mating, and a statistic you cannot use here
+<span class="screen-reader-only">Note</span>Random mating, and how to read a deviation from it
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -920,14 +924,23 @@ Warning
 <div class="callout-body-container callout-body">
 <p>The obvious next question is whether individuals within a population are mating at random, and the usual test is a comparison of observed and expected genotype frequencies under Hardy–Weinberg equilibrium:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--hardy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Try it, and then think carefully about what it can possibly mean. Hardy–Weinberg describes how two alleles at a locus combine into <em>genotypes</em> — homozygotes and heterozygotes — in a randomly mating diploid population. Our fungus is haploid for most of its life cycle. It has one allele at each locus, so there are no genotypes to count and no heterozygote deficit to measure.</p>
-<p>This is not a quirk of the software. It is a reminder that a statistic is a model of a process, and the model has to match the organism. The question “are these individuals mating at random?” is a good one for this fungus, but it has to be asked differently — through linkage disequilibrium, through the distribution of clonal genotypes, or through the structure analyses we do tomorrow.</p>
-<p>For an organism where the test does apply, look back at the birch data from this morning: eleven diploid, outcrossing, wind-pollinated trees is exactly the situation Hardy–Weinberg was formulated for.</p>
+<p>The <code>.hwe</code> file reports, per site, the observed and expected counts of the three genotypes, a p-value from an exact test, and — more useful than that two-sided p-value — separate p-values for heterozygote <em>deficit</em> and heterozygote <em>excess</em>:</p>
+<pre><code>CHR  POS  OBS(HOM1/HET/HOM2)  E(HOM1/HET/HOM2)  ChiSq_HWE  P_HWE  P_HET_DEFICIT  P_HET_EXCESS</code></pre>
+<p>Resist the urge to count significant sites. With this many sites, some will be significant whatever the biology is doing. What matters is whether the deviation has a consistent <em>direction</em>, and what could produce it.</p>
+<p><strong>Too few heterozygotes</strong> is the usual result, and the data alone will not separate its causes for you:</p>
+<ul>
+<li><strong>Substructure.</strong> If what you have labelled one population is really two, pooling them produces a heterozygote deficit at every site where the two differ in allele frequency — the Wahlund effect. Tomorrow’s PCA and sNMF are how you check this. Note that the deficit would then be a <em>consequence</em> of the structure rather than independent evidence for it.</li>
+<li><strong>Inbreeding.</strong> Mating between close relatives, or selfing where the mating system permits it.</li>
+<li><strong>Technical.</strong> Undercalled heterozygotes — exactly the failure mode this morning’s depth discussion was about. A heterozygote needs reads from both haplotypes, and at low depth it gets called homozygous instead. Before believing any biology, check whether the sites with the strongest deficit are also the sites with the lowest depth.</li>
+</ul>
+<p><strong>Too many heterozygotes</strong> is rarer and more interesting. A mycelium can occupy one log for decades and spread vegetatively, so if several of your samples are really the same individual, or descend clonally from one, their heterozygosity is carried along intact instead of being reshuffled by meiosis. An excess of heterozygotes is one signature of that, and for a wood-inhabiting fungus it is a serious possibility rather than a curiosity.</p>
+<p>So: which direction do your sites go, is it consistent along your scaffold, and which of these explanations can you rule out with what you already have?</p>
+<p>One caveat about the test itself. VCFtools computes HWE per site across all the individuals in the file, so run on the whole VCF it tests the pooled sample rather than a population — which guarantees the Wahlund effect whether or not anything interesting is happening. Subset with <code>--keep</code> first.</p>
 </div>
 </div>
 </div>
 <p>PCA that will also be plotted in R. For the PCA, you will plot the eigenvalues to illustrate what each component explains in your data, as well as PC1 and PC2, Pc2 and PC3, and PC3 and PC4.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="at">--pca</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="at">--pca</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -979,7 +992,7 @@ Tip
 <h2 class="anchored" data-anchor-id="where-to-look-things-up">Where to look things up</h2>
 <ul>
 <li><a href="https://vcftools.sourceforge.net/man_latest.html">VCFtools manual</a> — the authoritative list of options and what they output</li>
-<li><a href="https://github.com/jydu/vcftools">Haploid-aware VCFtools</a> — the build we use here</li>
+<li><a href="https://github.com/jydu/vcftools">Haploid-aware VCFtools</a> — not needed for this dataset, but the fork to reach for when your organism is haploid</li>
 <li><a href="https://cran.r-project.org/web/packages/vcfR/vignettes/intro_to_vcfR.html">vcfR introduction</a> — for doing the same work inside R</li>
 <li><a href="https://onlinelibrary.wiley.com/doi/full/10.1111/mec.16369">The paper</a> and its supplementary material — the analyses you are reproducing</li>
 <li><a href="https://www.cog-genomics.org/plink/1.9/">PLINK 1.9 documentation</a> — for the PCA</li>
@@ -1033,8 +1046,8 @@ Tip
 <td>Windows containing very few callable sites — plot the variant count per window too</td>
 </tr>
 <tr class="odd">
-<td>A statistic looks implausible given the ploidy</td>
-<td>The diploid VCFtools build was used where the haploid one was needed</td>
+<td>Hardy–Weinberg deviates at almost every site</td>
+<td>Several populations pooled in one file (Wahlund), or heterozygotes lost at low depth — check depth before biology</td>
 </tr>
 </tbody>
 </table>

@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-6a1d3e297c99d3655c31ac4c0c1118d4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fae47caf9e852e6e4b6ee8ceec8e0f71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -720,13 +720,14 @@ Important
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Ploidy, and why you got off lightly
+<span class="screen-reader-only">Note</span>Ploidy, and where the assumption lives
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The germline callers in Sarek assume a diploid genome, and Sarek does not expose a ploidy parameter for them. For silver birch that assumption is correct, so the default does the right thing and there is nothing to configure.</p>
-<p>Notice that this is luck, not design. Later in the week we work with a fungus that is haploid for most of its life cycle, and there the same default would produce diploid genotype calls for an organism with one copy of each chromosome — which is why the VCFtools build used for that dataset is a <a href="https://github.com/jydu/vcftools">haploid-aware version</a>.</p>
-<p>Same pipeline, same default, right answer for one organism and wrong for the other. The default did not change; the organism did. Keep a note of where in a pipeline the ploidy assumption lives, because it is rarely advertised.</p>
+<p>The germline callers in Sarek assume a diploid genome, and Sarek does not expose a ploidy parameter for them. For silver birch that assumption is correct, so the default does the right thing and there is nothing to configure. The forest fungus we move to on Wednesday afternoon is diploid as well, so the same default would have been right there too.</p>
+<p>Notice that this is a convenience, not a law. The assumption is still in there, unannounced, and it is wrong for a great many organisms you might point this pipeline at. Bacteria, many yeasts, and the gametophyte stage of mosses and ferns carry one allele per locus; bread wheat is hexaploid; and <em>Betula pubescens</em>, which grows in the same forests as our trees and comes up again tomorrow morning, is tetraploid.</p>
+<p>What happens then is the part worth remembering. Called with a diploid model, a haploid sample is handed genotypes that claim two alleles where the organism has one. A tetraploid sample is handed genotypes that squeeze four alleles into two, so an individual carrying three reference copies and one alternative is recorded as an ordinary heterozygote and every allele frequency computed from it is wrong. Neither case produces an error message.</p>
+<p>So keep a note of where in a pipeline the ploidy assumption lives, because it is rarely advertised, and check it against your organism before you accept a single genotype.</p>
 </div>
 </div>
 </section>

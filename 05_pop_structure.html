@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-6a1d3e297c99d3655c31ac4c0c1118d4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fae47caf9e852e6e4b6ee8ceec8e0f71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -661,7 +661,7 @@ Tip
 <div class="callout-body-container callout-body">
 <p>Linkage disequilibrium is the association between alleles at different positions. Two variants that are inherited together more often than chance are in LD, and because recombination breaks those associations up over time, LD decays with physical distance along a chromosome. The code above bins pairs of variants by the distance between them and plots mean r² against that distance.</p>
 <p>The shape of that decay is informative in itself. LD that decays within a few kilobases indicates frequent recombination, which in a fungus means regular sexual reproduction and outcrossing. LD that stays high over long distances indicates the opposite: clonal or highly selfing reproduction, where whole haplotypes are passed on intact.</p>
-<p>That is the question yesterday’s Hardy–Weinberg test could not answer for a haploid organism. LD decay is one of the ways you <em>can</em> ask it. If you want something to do after the course, this is the analysis to come back to.</p>
+<p>Yesterday’s Hardy–Weinberg test asks a version of the same question within a single locus; LD decay asks it between loci, and over a much longer stretch of time. A clonal lineage should show up in both — as an excess of heterozygotes there, and as LD that refuses to decay here. If you want something to do after the course, this is the analysis to come back to.</p>
 </div>
 </div>
 </div>
@@ -713,7 +713,7 @@ Tip
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>project.snmf <span class="ot">=</span> <span class="fu">snmf</span>(<span class="st">"yourfiles.GT.FORMAT.geno"</span>,</span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="at">K =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>,</span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="at">entropy =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="at">ploidy =</span> <span class="dv">1</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="at">ploidy =</span> <span class="dv">2</span>,</span>
 <span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="at">repetitions =</span> <span class="dv">10</span>,</span>
 <span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="at">project =</span> <span class="st">"new"</span>)</span>
 <span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># plot cross-entropy criterion of all runs of the project</span></span>
@@ -762,11 +762,12 @@ Tip
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span><code>ploidy = 1</code>
+<span class="screen-reader-only">Important</span><code>ploidy = 2</code>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Note that argument in the <code>snmf()</code> call. It is the most important line in the block, and the whole reason we have been careful about ploidy all week: sNMF has to know that each individual carries one allele per locus, not two. Leave it at the default and the model is wrong for this organism, and it will not tell you so — it will return ancestry coefficients that look entirely plausible.</p>
+<p>Note that argument in the <code>snmf()</code> call. The model has to know how many alleles each individual contributes at each locus, and ours contribute two, so this is the value that matches the data. It is also LEA’s default — the documentation reads “1 if haploid, 2 if diploid, n if n-ploid” — which means you would have been right here even if you had left it out.</p>
+<p>Write it anyway, for the same reason you write down any assumption you are relying on: the wrong value does not produce an error. Set <code>ploidy = 1</code> on this dataset and sNMF runs happily and returns ancestry coefficients that look entirely plausible. This is the last and smallest instance of the thing the whole week has been about — a default that encodes an assumption about your organism. Here it happens to be the right one. For a bacterium, or a collection of haploid yeast strains, it would not be, and nothing in the output would say so.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
@@ -850,7 +851,7 @@ Tip
 <li><label><input type="checkbox">Yesterday’s statistics are plotted along my scaffold, in aligned panels</label></li>
 <li><label><input type="checkbox">I have a PCA, with the eigenvalues plotted as well as the components</label></li>
 <li><label><input type="checkbox">My PCA is coloured by population and by at least one technical variable</label></li>
-<li><label><input type="checkbox">I have an sNMF run with <code>ploidy = 1</code>, and a cross-entropy plot</label></li>
+<li><label><input type="checkbox">I have an sNMF run with <code>ploidy = 2</code>, and a cross-entropy plot</label></li>
 <li><label><input type="checkbox">I have an admixture plot for more than one value of K</label></li>
 <li><label><input type="checkbox">I can state one conclusion supported by both methods, and one claim I decided not to make</label></li>
 </ul>
@@ -910,7 +911,7 @@ Tip
 </tr>
 <tr class="even">
 <td>Ancestry proportions look plausible but odd</td>
-<td><code>ploidy = 1</code> was not set</td>
+<td><code>ploidy</code> does not match the data, or K is too small</td>
 </tr>
 <tr class="odd">
 <td>The cross-entropy curve never levels off</td>
