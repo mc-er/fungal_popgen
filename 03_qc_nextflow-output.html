@@ -433,12 +433,12 @@ Important
 <h3 class="anchored" data-anchor-id="opening-html-reports">Opening HTML reports</h3>
 <p>The QC reports are HTML files on the cluster, and you need a browser to read them. Three ways, in order of convenience:</p>
 <ol type="1">
-<li>Start a session through <a href="./course_bash_hpc2n.html">Open OnDemand</a> and open the file from the Files pane — this is what we set up on Tuesday</li>
+<li>Start a VS Code session through <a href="https://portal.hpc2n.umu.se/public/landing_page.html">Open OnDemand</a>. Today we’ll do mostly light tasks so <code>1 core</code> is sufficient.</li>
 <li>Open the file in VS Code with a preview extension</li>
-<li>Copy it to your laptop with <code>scp</code> and open it locally</li>
+<li>Or copy it to your laptop with <code>scp</code> and open it locally</li>
 </ol>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># from your laptop</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="at">-r</span> <span class="op">&lt;</span>username<span class="op">&gt;</span>@kebnekaise.hpc2n.umu.se:/proj/.../results/multiqc .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="at">-r</span> <span class="op">&lt;</span>username<span class="op">&gt;</span>@kebnekaise.hpc2n.umu.se:/proj/.../results/multiqc /path/locally/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -585,7 +585,7 @@ Tip
 <p>Modern Illumina data sits around Q30–Q36 for most of the read and falls off at the end. That tail is why we trim. What should worry you is a sudden collapse, a read that starts badly, or one sample that looks quite different from the rest.</p>
 <p><strong>Per base sequence content.</strong> The first several bases almost always show a strong, repeatable bias. This is a well-known artefact of the random priming used in library preparation, not a problem with your sample, and FastQC flags it on nearly every genomic library ever made. What is <em>not</em> normal is bias continuing along the whole read, which suggests a composition problem or heavy contamination.</p>
 <p><strong>Per sequence GC content.</strong> This is the module to look at hardest, and the reason is biological. The DNA came from the tissue of a tree growing outdoors, and a tree is a habitat: endophytic fungi, epiphytes, bacteria and insects all live in and on it, and whatever came along in the sample was sequenced too. Because different organisms have different GC content, a contaminant shows up as a second peak or a conspicuous shoulder beside the expected unimodal distribution.</p>
-<p>Plant material adds a second, entirely expected source of structure here: chloroplasts and mitochondria are present in many copies per cell and have their own GC content, so organellar reads can form a distinct mode of their own.</p>
+<p>Plant material adds a second, entirely expected source of structure here: chloroplasts and mitochondria are present in many copies per cell and have their own GC content, so organelle reads can form a distinct mode of their own.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -712,7 +712,7 @@ Warning
 <ul>
 <li><strong>Mean and median depth per sample.</strong> These should be broadly similar across samples. If one tree has half the depth of the others, its genotypes are less certain, and it will have more missing data after filtering. Be aware that our eleven samples were <em>not</em> sequenced equally: read counts in the published data range from 32.6 to 56.2 million pairs, a spread of about 1.7-fold, so some difference in depth is expected before you even start.</li>
 <li><strong>The cumulative coverage distribution</strong>, in MultiQC. It answers the question you actually care about: what fraction of the genome is covered at at least <em>N</em>× in this sample?</li>
-<li><strong>Coverage per contig.</strong> Our subset contains only two chromosomes, so there is not much to compare — but note what you would look at in a full dataset. The full assembly includes a mitochondrion (744 kb) and a chloroplast (161 kb), and if organellar sequences are in your reference they are covered far more deeply than the nuclear genome, because a cell contains one nucleus and many mitochondria and chloroplasts. Collapsed repeats show up as unusually deep. And a whole scaffold with conspicuously different coverage in some individuals than others is worth investigating rather than ignoring: in plants that can mean a large structural variant, and it can also mean the sample is not the species you think it is.</li>
+<li><strong>Coverage per contig.</strong> Our subset contains only two chromosomes, so there is not much to compare — but note what you would look at in a full dataset. The full assembly includes a mitochondrion (744 kb) and a chloroplast (161 kb), and if organelle sequences are in your reference they are covered far more deeply than the nuclear genome, because a cell contains one nucleus and many mitochondria and chloroplasts. Collapsed repeats show up as unusually deep. And a whole scaffold with conspicuously different coverage in some individuals than others is worth investigating rather than ignoring: in plants that can mean a large structural variant, and it can also mean the sample is not the species you think it is.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
