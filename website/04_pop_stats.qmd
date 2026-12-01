@@ -6,7 +6,7 @@ title: "Session 4: Population Statistics"
 
 A variant call format (VCF) is a type of file that stores all the information regarding variant and non-variant sites of individuals mapped to a reference assembly. This assembly can be a single chromosome, or a collection of scaffolds- there really is no limit!
 
-This morning we learned to [read a VCF and judge the data behind it](03_qc_nextflow-output.qmd). This afternoon we start asking questions of one: how variable is it, how is that variation distributed along a chromosome, and how is it partitioned between populations.
+This morning we learned to [read a VCF and judge the data behind it](03_qc_nextflow-output.html). This afternoon we start asking questions of one: how variable is it, how is that variation distributed along a chromosome, and how is it partitioned between populations.
 
 ::: {.callout-note}
 ## Plan for the session
@@ -24,7 +24,7 @@ The commands are the quick part. Deciding what the numbers mean is the session.
 
 This morning's data was silver birch — a diploid tree, assessed to learn how to read pipeline output. From here to the end of the course we work on a forest fungus instead: haploid, smaller, and supplied with the population metadata that these statistics require.
 
-The filtering reasoning you agreed on before lunch carries over. The thresholds themselves you will have to think about again, on a different organism.
+The filtering reasoning you agreed on before lunch carries over. However, you will have to rethink the thresholds themselves.
 :::
 
 ## Data we will be using
@@ -35,22 +35,25 @@ To get familiar with the kind of tools and data one typically uses in bioinforma
 2. Data availability: [Dryad dataset doi:10.5061/dryad.7d7wm37wr](https://datadryad.org/stash/dataset/doi:10.5061/dryad.7d7wm37wr)
 3. Reference genome: [*Phellopilus nigrolimitatus* (Pheni1) at JGI MycoCosm](https://mycocosm.jgi.doe.gov/Pheni1/Pheni1.home.html)
 
-To get around storage and computational time restrictions, you will divide into groups of two and I will assign a scaffold to your group. You'll try to redo some of the analyses and statistics that are presented in the supplementary material, discover if there are any regions under selection in your scaffold
+To get around storage and computational time restrictions, you will again work in your groups of two and I will assign a scaffold to your group. You'll try to redo some of the analyses and statistics that are presented in the supplementary material, discover if there are any regions under selection in your scaffold
 
 ::: {.callout-note}
-Each group gets a different scaffold, which means that by the end of the afternoon the room collectively holds a picture of the whole genome that no single group has. Compare your numbers with the group next to you — if your scaffold behaves differently from theirs, that difference is a result, not a mistake.
+Each group gets a different scaffold, which means that by the end of the afternoon each group will hold part of the genome wide picture. Compare your numbers with other groups — if your scaffold behaves differently from theirs, that difference is a result, not a mistake.
 :::
 
 ## Tools available
 
-There are a multitude of tools available for the analysis of VCFs. It is almost entirely up to the researcher as to how they wish to interact with these files. Some bioinformaticians prefer to analyse files in the CLI and only plot the final data in R or python, while others prefer to do everything with R packages. For this part of the workshop, I will show you bits of both aspects.
+There are a multitude of tools available for the analysis of VCFs. It is almost entirely up to the researcher as to how they wish to interact with these files. Some bioinformaticians prefer to analyse files in the CLI and only plot the final data in R or python, while others prefer to do everything with R packages.
 
-One popular R package for VCF analyses is [vcfR](https://cran.r-project.org/web/packages/vcfR/vignettes/intro_to_vcfR.html).
+One popular R package for VCF analyses is [vcfR](https://cran.r-project.org/web/packages/vcfR/vignettes/intro_to_vcfR.html). We will not cover it too much here, but if you have some time over feel free to look into it and see how to do the things we'll do using `vcftools` below. 
 
-To plot data, we will be using ggplot2, and some functions of the dplyr package.
+To plot data:
+
+- if you prefer R, `ggplot2` and the `dplyr` package are great for this. 
+- if you'd rather use python, `plotnine` (`ggplot2` but in python) and polars are great packages.  
 
 ::: {.callout-important}
-## The commands on this page are deliberately incomplete
+## VCF tools: the commands on this page are deliberately incomplete
 
 You will notice that the commands below look like this:
 
@@ -63,72 +66,178 @@ The input file name, the output name and in several cases a window or bin size a
 A useful habit while you do that: `--out` sets the output *prefix*, and VCFtools chooses the extension itself according to what you asked for. Knowing which extension to expect tells you whether the command did what you thought.
 :::
 
-## R scripts
+## Building a metadata table
 
 To ensure that your plots are easy to understand, it is important to have some metadata stored in the data you wish to plot. This can be sampling location, identity to ancestral genetic population, sampling year, and so on.
 
 The data we will be using has really neat identifiers as the individual names start with the population. This should act as an example for you to assign good names to your own data to ensure that as much as possible can be automated to reduce the chance of human error (as careful as you are, mistakes can happen very easily with large amounts of data and automation ensures that mistakes can easily be caught and corrected!)
 Have a look in the online data to see if you can see where this comes from.
 
-```{.r}
- input_data %>%
-  mutate(Population = case_when(
-    startsWith(ID, "Bil") ~ "bil",
-    startsWith(ID, "Bnp") ~ "bnp",
-    startsWith(ID, "Her") ~ "her",
-    startsWith(ID, "Iss") ~ "iss",
-    startsWith(ID, "Kai") ~ "kai",
-    startsWith(ID, "Koi") ~ "koi",
-    startsWith(ID, "Kot") ~ "kot",
-    startsWith(ID, "Luu") ~ "luu",
-    startsWith(ID, "Met") ~ "met",
-    startsWith(ID, "Mor") ~ "mor",
-    startsWith(ID, "Mus") ~ "mus",
-    startsWith(ID, "Myl") ~ "myl",
-    startsWith(ID, "Pam") ~ "pam",
-    startsWith(ID, "Pat") ~ "pat",
-    startsWith(ID, "Pet") ~ "pet",
-    startsWith(ID, "Puk") ~ "puk",
-    startsWith(ID, "Rus") ~ "rus",
-    startsWith(ID, "Sig") ~ "sig",
-    startsWith(ID, "Skj") ~ "skj",
-    startsWith(ID, "eSK") ~ "skj",
-    startsWith(ID, "Spk") ~ "spk",
-    startsWith(ID, "Sus") ~ "sus",
-    startsWith(ID, "Ulv") ~ "ulv",
-    startsWith(ID, "Van") ~ "van",
-    startsWith(ID, "Ves") ~ "ves"
-  ))
+Here is an example of how to automatically build the metadata file. We start with a data frame (`input_data`) that contains an `ID` column. We can make the `ID` column by extracting the columns from column 10 from the VCF file column header line.
 
- input_data %>%
-  mutate(Location = case_when(
-    startsWith(ID, "Bil") ~ "Sweden",
-    startsWith(ID, "Bnp") ~ "Poland",
-    startsWith(ID, "Her") ~ "SWF",
-    startsWith(ID, "Iss") ~ "NEF",
-    startsWith(ID, "Kai") ~ "NEF",
-    startsWith(ID, "Koi") ~ "NEF",
-    startsWith(ID, "Kot") ~ "SWF",
-    startsWith(ID, "Luu") ~ "SWF",
-    startsWith(ID, "Met") ~ "SWF",
-    startsWith(ID, "Mor") ~ "Norway",
-    startsWith(ID, "Mus") ~ "SWF",
-    startsWith(ID, "Myl") ~ "SWF",
-    startsWith(ID, "Pam") ~ "NEF",
-    startsWith(ID, "Pat") ~ "NEF",
-    startsWith(ID, "Pet") ~ "SWF",
-    startsWith(ID, "Puk") ~ "SWF",
-    startsWith(ID, "Rus") ~ "Russia",
-    startsWith(ID, "Sig") ~ "Norway",
-    startsWith(ID, "Skj") ~ "Norway",
-    startsWith(ID, "eSK") ~ "Norway",
-    startsWith(ID, "Spk") ~ "Norway",
-    startsWith(ID, "Sus") ~ "SWF",
-    startsWith(ID, "Ulv") ~ "NEF",
-    startsWith(ID, "Van") ~ "NEF",
-    startsWith(ID, "Ves") ~ "SWF"
-))
+```bash
+grep "^#CHROM" Phenig_final_0619.recode.vcf | cut -f10- | tr '\t' '\n' > sample_ids.txt
 ```
+
+:::{callout-note}
+Instead of having a file where each sample is seperated by `tab` we change the `tab` to a `new line`. This makes it easier to read in the file into a R data frame. 
+:::
+
+
+::: {.callout-tip collapse="true"}
+### Code snippets in R 
+
+**Build metadata**
+
+Load in the samples into a data frame
+
+```{.r}
+input_data <- read.table("sample_ids.txt", col.names = "ID")
+```
+
+Add a `Population` column
+
+```{.r}
+input_data %>%
+    mutate(Population = case_when(
+        startsWith(ID, "Bil") ~ "bil",
+        startsWith(ID, "BNP") ~ "bnp",
+        startsWith(ID, "Her") ~ "her",
+        startsWith(ID, "Iss") ~ "iss",
+        startsWith(ID, "Kai") ~ "kai",
+        startsWith(ID, "Koi") ~ "koi",
+        startsWith(ID, "Kot") ~ "kot",
+        startsWith(ID, "Luu") ~ "luu",
+        startsWith(ID, "Met") ~ "met",
+        startsWith(ID, "Mor") ~ "mor",
+        startsWith(ID, "Mus") ~ "mus",
+        startsWith(ID, "Myl") ~ "myl",
+        startsWith(ID, "Pam") ~ "pam",
+        startsWith(ID, "Pat") ~ "pat",
+        startsWith(ID, "Pet") ~ "pet",
+        startsWith(ID, "Puk") ~ "puk",
+        startsWith(ID, "Rus") ~ "rus",
+        startsWith(ID, "Sig") ~ "sig",
+        startsWith(ID, "Skj") ~ "skj",
+        startsWith(ID, "eSK") ~ "skj",
+        startsWith(ID, "Spk") ~ "spk",
+        startsWith(ID, "Sus") ~ "sus",
+        startsWith(ID, "Ulv") ~ "ulv",
+        startsWith(ID, "Van") ~ "van",
+        startsWith(ID, "Ves") ~ "ves"
+    ))
+```
+
+Add a `Location` column
+
+```{.r}
+input_data %>%
+    mutate(Location = case_when(
+        startsWith(ID, "Bil") ~ "Sweden",
+        startsWith(ID, "BNP") ~ "Poland",
+        startsWith(ID, "Her") ~ "SWF",
+        startsWith(ID, "Iss") ~ "NEF",
+        startsWith(ID, "Kai") ~ "NEF",
+        startsWith(ID, "Koi") ~ "NEF",
+        startsWith(ID, "Kot") ~ "SWF",
+        startsWith(ID, "Luu") ~ "SWF",
+        startsWith(ID, "Met") ~ "SWF",
+        startsWith(ID, "Mor") ~ "Norway",
+        startsWith(ID, "Mus") ~ "SWF",
+        startsWith(ID, "Myl") ~ "SWF",
+        startsWith(ID, "Pam") ~ "NEF",
+        startsWith(ID, "Pat") ~ "NEF",
+        startsWith(ID, "Pet") ~ "SWF",
+        startsWith(ID, "Puk") ~ "SWF",
+        startsWith(ID, "Rus") ~ "Russia",
+        startsWith(ID, "Sig") ~ "Norway",
+        startsWith(ID, "Skj") ~ "Norway",
+        startsWith(ID, "eSK") ~ "Norway",
+        startsWith(ID, "Spk") ~ "Norway",
+        startsWith(ID, "Sus") ~ "SWF",
+        startsWith(ID, "Ulv") ~ "NEF",
+        startsWith(ID, "Van") ~ "NEF",
+        startsWith(ID, "Ves") ~ "SWF"
+    ))
+```
+
+**A basic barplot in ggplot2**
+
+```{.r}
+ggplot(input_file, aes(x=Individual, y =MeanDepth, fill=Population)) +
+geom_bar(stat = "identity") +
+facet_wrap(~Location, scales = "free_x")
+```
+:::
+
+::: {.callout-tip collapse="true"}
+### Code snippets in python
+
+**Build metadata**
+
+This is based on polars and that it is imported as pl (`import polars as pl`).
+Load in the samples into a data frame
+
+```{.python}
+input_data = pl.read_csv("sample_ids.txt", has_header=False, new_columns=["ID"])
+```
+
+Add a `Population` column
+
+```{.python}
+population = {
+    "Bil": "bil", "BNP": "bnp", "Her": "her", "Iss": "iss", "Kai": "kai",
+    "Koi": "koi", "Kot": "kot", "Luu": "luu", "Met": "met", "Mor": "mor",
+    "Mus": "mus", "Myl": "myl", "Pam": "pam", "Pat": "pat", "Pet": "pet",
+    "Puk": "puk", "Rus": "rus", "Sig": "sig", "Skj": "skj", "eSK": "skj",
+    "Spk": "spk", "Sus": "sus", "Ulv": "ulv", "Van": "van", "Ves": "ves",
+}
+
+input_data = (
+  input_data
+  .with_columns(
+    pl.col("ID").str.slice(0, 3)
+      .replace_strict(population, default=None)
+      .alias("Population")
+  )
+)
+```
+
+Add a `Location` column
+
+```{.python}
+location = {
+    "Bil": "Sweden", "BNP": "Poland", "Her": "SWF", "Iss": "NEF", "Kai": "NEF",
+    "Koi": "NEF", "Kot": "SWF", "Luu": "SWF", "Met": "SWF", "Mor": "Norway",
+    "Mus": "SWF", "Myl": "SWF", "Pam": "NEF", "Pat": "NEF", "Pet": "SWF",
+    "Puk": "SWF", "Rus": "Russia", "Sig": "Norway", "Skj": "Norway",
+    "eSK": "Norway", "Spk": "Norway", "Sus": "SWF", "Ulv": "NEF",
+    "Van": "NEF", "Ves": "SWF",
+}
+
+input_data = (
+  input_data
+  .with_columns(
+    pl.col("ID").str.slice(0, 3)
+    .replace_strict(location, default=None)
+    .alias("Location")
+  )
+)
+```
+
+**A basic barplot in ggplot2**
+
+This is based on plotnine and you dont have to import the full package just what you use. E.g. `from plotnine import (ggplot, aes, geom_col, facet_wrap, theme, element_text)`
+
+```{.python}
+(
+    ggplot(input_file, aes(x="Individual", y="MeanDepth", fill="Population"))
+    + geom_col()
+    + facet_wrap("~Location", scales="free_x")
+    + theme(axis_text_x=element_text(angle=90, hjust=1), figure_size=(14, 5))
+)
+```
+:::
 
 In the supplementary data, the authors forgot to add the location of the kai population, so I just assigned it to NEF. Let us see if that was the correct designation.
 
@@ -141,21 +250,13 @@ Key:
 Hold on to that `kai` question. It is a small, real, checkable claim about the dataset, and by the end of tomorrow you will have two independent ways of testing it: where `kai` individuals sit in a PCA, and which ancestry cluster they are assigned in the sNMF analysis. Few exercises in a course have an answer that is genuinely unknown to the person setting them.
 :::
 
-::: {.callout-note collapse="true"}
-## You have done this in bash already
-
-On Tuesday morning you wrote a loop that pulled the sample names out of a VCF header and split them into per-population files on the same three-letter prefix. The `case_when` blocks above are the R version of that idea, and the per-population files from the bash version are what the Fst analysis later on this page needs.
-
-Two languages, one principle: never type out a mapping you can derive from the data. A typo in a hand-made population assignment will not announce itself — it will just quietly move one individual into the wrong group and bias every comparison that uses it.
-:::
-
-To change the header of a column in R
+### To change the header of a column in R
 
 ```{.r}
  names(df)[names(df) == 'old.var.name'] <- 'new.var.name'
 ```
 
-A basic barplot in ggplot. We can talk about facet wrap,
+### A basic barplot in ggplot.
 
 ```{.r}
 ggplot(input_file, aes(x=Individual, y =Mean.Depth, fill=Population)) +
@@ -170,6 +271,17 @@ facet_wrap(~Location, scales = "free_x")
 
 That is not a cosmetic question. Systematic differences in depth between the groups you intend to compare are a competing explanation for any difference you later find between them — the same point we made about the birch samples this morning, now with your own data.
 :::
+
+
+::: {.callout-note collapse="true"}
+## You have done this in bash already
+
+On Tuesday morning you might have gotten to the part about writing a loop that pulled the sample names out of a VCF header and split them into per-population files on the same three-letter prefix. The `case_when` blocks above are the R version of that idea, and the per-population files from the bash version are what the Fst analysis later on this page needs.
+
+Two languages, one principle: never type out a mapping you can derive from the data. A typo in a hand-made population assignment will not announce itself — it will just quietly move one individual into the wrong group and bias every comparison that uses it.
+:::
+
+
 
 ## Assessing quality of the VCF
 

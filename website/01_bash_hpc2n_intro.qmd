@@ -318,7 +318,9 @@ The same structure, but now doing something useful: loading a module and running
 #!/bin/bash
 #SBATCH -A hpc2nXXXX-YYY
 #SBATCH -J bcftools_stats
+#SBATCH -N 1
 #SBATCH -n 1
+#SBATCH -c 1
 #SBATCH --time=00:30:00
 #SBATCH --output=bcftools_stats.%J.out
 #SBATCH --error=bcftools_stats.%J.err

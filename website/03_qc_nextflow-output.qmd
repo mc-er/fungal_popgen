@@ -64,13 +64,13 @@ wc -l samplesheet.csv
 
 The QC reports are HTML files on the cluster, and you need a browser to read them. Three ways, in order of convenience:
 
-1. Start a session through [Open OnDemand](./course_bash_hpc2n.html) and open the file from the Files pane — this is what we set up on Tuesday
-2. Open the file in VS Code with a preview extension
-3. Copy it to your laptop with `scp` and open it locally
+1. Start a VS Code session through [Open OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html). Today we'll do mostly light tasks so `1 core` is sufficient.
+2. Open the file in VS Code with a preview extension 
+3. Or copy it to your laptop with `scp` and open it locally
 
 ```bash
 # from your laptop
-scp -r <username>@kebnekaise.hpc2n.umu.se:/proj/.../results/multiqc .
+scp -r <username>@kebnekaise.hpc2n.umu.se:/proj/.../results/multiqc /path/locally/
 ```
 
 ::: {.callout-tip}
@@ -130,7 +130,7 @@ Modern Illumina data sits around Q30–Q36 for most of the read and falls off at
 
 **Per sequence GC content.** This is the module to look at hardest, and the reason is biological. The DNA came from the tissue of a tree growing outdoors, and a tree is a habitat: endophytic fungi, epiphytes, bacteria and insects all live in and on it, and whatever came along in the sample was sequenced too. Because different organisms have different GC content, a contaminant shows up as a second peak or a conspicuous shoulder beside the expected unimodal distribution.
 
-Plant material adds a second, entirely expected source of structure here: chloroplasts and mitochondria are present in many copies per cell and have their own GC content, so organellar reads can form a distinct mode of their own.
+Plant material adds a second, entirely expected source of structure here: chloroplasts and mitochondria are present in many copies per cell and have their own GC content, so organelle reads can form a distinct mode of their own.
 
 ::: {.callout-warning}
 Contamination is not a hypothetical concern for field-collected plant material; it is routine. It also does not announce itself later in the pipeline: contaminant reads either fail to map, which looks like a low mapping rate, or map to repetitive and conserved regions, which looks like variants. A bimodal GC distribution now is much easier to deal with than a strange population structure plot on Thursday.
@@ -227,7 +227,7 @@ Three things to look at:
 
 - **Mean and median depth per sample.** These should be broadly similar across samples. If one tree has half the depth of the others, its genotypes are less certain, and it will have more missing data after filtering. Be aware that our eleven samples were *not* sequenced equally: read counts in the published data range from 32.6 to 56.2 million pairs, a spread of about 1.7-fold, so some difference in depth is expected before you even start.
 - **The cumulative coverage distribution**, in MultiQC. It answers the question you actually care about: what fraction of the genome is covered at at least *N*× in this sample?
-- **Coverage per contig.** Our subset contains only two chromosomes, so there is not much to compare — but note what you would look at in a full dataset. The full assembly includes a mitochondrion (744 kb) and a chloroplast (161 kb), and if organellar sequences are in your reference they are covered far more deeply than the nuclear genome, because a cell contains one nucleus and many mitochondria and chloroplasts. Collapsed repeats show up as unusually deep. And a whole scaffold with conspicuously different coverage in some individuals than others is worth investigating rather than ignoring: in plants that can mean a large structural variant, and it can also mean the sample is not the species you think it is.
+- **Coverage per contig.** Our subset contains only two chromosomes, so there is not much to compare — but note what you would look at in a full dataset. The full assembly includes a mitochondrion (744 kb) and a chloroplast (161 kb), and if organelle sequences are in your reference they are covered far more deeply than the nuclear genome, because a cell contains one nucleus and many mitochondria and chloroplasts. Collapsed repeats show up as unusually deep. And a whole scaffold with conspicuously different coverage in some individuals than others is worth investigating rather than ignoring: in plants that can mean a large structural variant, and it can also mean the sample is not the species you think it is.
 
 ::: {.callout-note collapse="true"}
 ## How much coverage is enough?

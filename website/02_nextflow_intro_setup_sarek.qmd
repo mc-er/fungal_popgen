@@ -183,7 +183,7 @@ Work in your group folder in the project storage, not in your home directory. Ne
 Tomorrow when we have the output it is a good idea to remove the `work/` directory since we will not need it's content anymore and it is good practice to free up space. 
 :::
 
-Today we will use VSCode through the OnDemand system at HPC2N. 
+Today we will use VS Code through the OnDemand system at HPC2N. 
 
 1. Go to: [Open OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html). We went through how to start up OnDemand sessions [yesterday](./01_bash_hpc2n_intro.html).
 
@@ -195,7 +195,7 @@ Today we will use VSCode through the OnDemand system at HPC2N.
         - Number of cores: 4 (the nextflow test run wants 4 cores)
         - Working directory: /proj/nobackup/<course-project>/
 
-2. Open a terminal (in your VSCode session)
+2. Open a terminal (in your VS Code session)
 
 ::: {.callout-note}
 Remember, since we have an OnDemand session we are not running things directly on the login node as mentioned yesterday.
@@ -569,7 +569,7 @@ Nextflow will tell you about a missing file eventually, but it is more pleasant 
 Sarek defaults to human reference bundles. For birch we switch that off entirely and give it a FASTA with two chromosomes (Chromosome 12 and Chromosome 13) from the FASTA described [above](#the-reference-genome):
 
 ```bash
---genome null --igenomes_ignore --fasta /proj/.../chr12-chr13_GCA_965285875.1.fa.gz
+--genome null --igenomes_ignore --fasta /proj/.../chr12-chr13_GCA_965285875.1.fa
 ```
 
 The FASTA is the only reference file that is required; Sarek builds the index, the `.fai` and the sequence dictionary itself. 
@@ -608,7 +608,7 @@ To make sure "the right reference" is not left to chance, CRAM records the MD5 c
 
 `M5` is a checksum of the sequence itself; `UR` is just the path the file happened to have when the CRAM was written, which for a pipeline run is somewhere inside `work/` and will not survive a cleanup. The checksum is the part that matters.
 
-#### Pros and cons
+#### BAM vs CRAM
 
 | | BAM | CRAM |
 |---|---|---|
@@ -707,19 +707,6 @@ What changed is the base qualities. Before recalibration they take a handful of 
 We skip base recalibration for a different reason — there is no trusted variant set for birch — but it is worth knowing that quality scores, not read sequences, dominate the size of a modern alignment file. It is also why the lossy quality-binning options exist, and why the people who use them are the ones storing thousands of genomes rather than eleven trees.
 :::
 
-::: {.callout-note collapse="true"}
-## Exercise for tomorrow: measure it
-
-Once your run has finished, take one sample and find out what the choice actually bought you, on your own data rather than on a rule of thumb:
-
-```bash
-cd results/preprocessing/markduplicates/<sample>/
-samtools view -b -T /proj/.../reference.fa -o /tmp/$USER.md.bam <sample>.md.cram
-ls -l <sample>.md.cram /tmp/$USER.md.bam
-```
-
-Write down the two sizes and the ratio. Then multiply by the number of samples, and then by the number of chromosomes you did *not* get — our reads cover two. That last number is the one that decides the format for a real project.
-:::
 
 ### Putting it together
 
