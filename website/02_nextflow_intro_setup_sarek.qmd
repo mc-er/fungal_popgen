@@ -197,11 +197,18 @@ Today we will use VSCode through the OnDemand system at HPC2N.
 
 2. Open a terminal (in your VSCode session)
 
+::: {.callout-note}
+Remember, since we have an OnDemand session we are not running things directly on the login node as mentioned yesterday.
+:::
+    
 3. Set one environment variables before you launch anything. This keeps the Nextflow Java process from claiming too much memory on the login node. 
 
     ```bash
     export NXF_OPTS='-Xms1g -Xmx4g'
     ```
+::: {.callout-tip}
+Put the line in your `~/.bashrc` so you do not have to remember it every time you start a new session. 
+:::
 
 4. Make a directory for the Sarek run.
 
@@ -211,10 +218,6 @@ Today we will use VSCode through the OnDemand system at HPC2N.
     cd /proj/nobackup/<course-project>/analysis/<group-name>
     mkdir -p nfcore-sarek && cd nfcore-sarek
     ```
-
-::: {.callout-tip}
-Put the line in your `~/.bashrc` so you do not have to remember it every time you start a new session. 
-:::
 
 
 ## Step 1: Nextflow and containers
@@ -335,13 +338,67 @@ What we want is for Nextflow itself to be a small, patient process that submits 
 
 ```{.groovy filename="hpc2n.config"}
 params {
-    project = 'hpc2nXXXX-YYY'
+    project = 'hpc2ncourses2026-022'
 }
 
+executor {
+    name            = 'slurm'
+    queueSize       = 100
+    submitRateLimit = '20 sec'
+    pollInterval    = '1 min'
+}
+ 
 process {
-    executor       = 'slurm'
+    executor = 'slurm'
     clusterOptions = "-A ${params.project}"
-    resourceLimits = [ cpus: 28, memory: 128.GB, time: 72.h ]
+    resourceLimits = [
+        cpus  : 28,
+        memory: 180.GB,
+        time  : 168.h
+    ]
+ 
+    // ---- Sarek-specific tuning ----
+    // ---- Marking PCR duplicates ----
+    withName: '.*:GATK4_MARKDUPLICATES' {
+        cpus   = 2
+        memory = { 12.GB * task.attempt }
+        time   = { 4.h * task.attempt }
+    }
+    // ---- Indexing reference FASTA ----
+    withName: '.*:(BWAMEM1_INDEX|BWAMEM2_INDEX|DRAGMAP_HASHTABLE)' {
+        cpus   = 1
+        memory = { 6.GB * task.attempt }
+        time   = { 4.h * task.attempt }
+    }
+    // ---- HaplotypeCaller + joint germline calling ----
+    withName: '.*:GATK4_HAPLOTYPECALLER' {
+        cpus   = 2
+        memory = { 8.GB * task.attempt }
+        time   = { 8.h * task.attempt }
+    }
+    // ---- Merges per-sample GVCFs (10 samples) per interval into a GenomicsDB ---- 
+    withName: '.*:GATK4_GENOMICSDBIMPORT' {
+        cpus   = 2
+        memory = { 12.GB * task.attempt }
+        time   = { 8.h * task.attempt }
+    }
+    withName: '.*:GATK4_GENOTYPEGVCFS' {
+        cpus   = 2
+        memory = { 8.GB * task.attempt }
+        time   = { 8.h * task.attempt }
+    }
+    // ---- Small merge/gather/index jobs  ---- 
+    withName: '.*:(GATK4_MERGEVCFS.*|BCFTOOLS_SORT.*|TABIX_.*)' {
+        cpus   = 1
+        memory = { 4.GB * task.attempt }
+        time   = { 2.h * task.attempt }
+    }
+    // ---- Map samples reds to reference FASTA ---- 
+    withName: '.*:(BWAMEM1_MEM|BWAMEM2_MEM|DRAGMAP_ALIGN)' {
+        cpus   = 8
+        memory = { 16.GB * task.attempt }
+        time   = { 4.h * task.attempt }
+    }
 }
 
 singularity {
@@ -349,19 +406,95 @@ singularity {
     autoMounts = true
 }
 ```
+### What each block does
 
-and add it with `-c`:
+Nothing in this file changes *what* the pipeline does — not a single parameter of the analysis. It only describes where the tasks run and what they are allowed to ask for. It is made of four scopes.
+
+#### `params` — your own values
+
+```{.groovy}
+params {
+    project = 'hpc2nXXXX-YYY'
+}
+```
+
+`params` is a free-form block for values you want to refer to later. Putting the HPC2N project ID here means it is written once; everything below refers to it as `${params.project}`. It is also a normal pipeline parameter, so you can override it at launch with `--project hpc2nXXXX-YYY` without editing the file — useful when the same config is shared between several people with different allocations.
+
+#### `executor` — how Nextflow talks to SLURM
+
+These settings govern the single, long-lived Nextflow process on the login node, not the jobs it submits.
+
+| Setting | What it does | Nextflow default |
+|---|---|---|
+| `name = 'slurm'` | Submit tasks with `sbatch` instead of running them where Nextflow was launched | `local` |
+| `queueSize = 100` | How many tasks may be in SLURM at the same time — queued plus running | 100 for grid executors |
+| `submitRateLimit = '20 sec'` | Maximum submission rate: 20 jobs per second | unlimited |
+| `pollInterval = '1 min'` | How often Nextflow checks whether tasks have finished | 5 s for grid executors |
+
+The last two exist to keep the scheduler happy. A pipeline with hundreds of short tasks can otherwise hammer the login node with `sbatch` and `squeue` calls, which affects everyone else using the cluster. Raising `pollInterval` from 5 seconds to 1 minute costs you, at worst, a minute of latency per task and removes most of that traffic.
+
+::: {.callout-note}
+`submitRateLimit` reads as *jobs per time unit*, not as a delay between jobs: `'20 sec'` means **up to 20 submissions per second**, not one submission every 20 seconds. This is a common misreading, and one you will find in other people's configs. If you want a genuine throttle, write the rate explicitly — `'20/1min'`.
+:::
+
+#### `process` — defaults for every task
+
+```{.groovy}
+process {
+    executor = 'slurm'
+    clusterOptions = "-A ${params.project}"
+    resourceLimits = [ cpus: 28, memory: 180.GB, time: 168.h ]
+}
+```
+
+| Setting | What it does |
+|---|---|
+| `executor` | The same statement as `executor.name` above, written per-process. Keeping both is harmless and is what most institutional configs do; either one on its own is enough |
+| `clusterOptions` | Raw text handed to `sbatch`. `-A` is the accounting project every job on Kebnekaise must be billed to. Note the **double** quotes — single quotes would pass the literal string `${params.project}` to SLURM and every job would be rejected |
+| `resourceLimits` | A ceiling. Any request above these numbers is silently clipped down to them |
+
+`resourceLimits` is what stops the pipeline asking for something the cluster cannot deliver. nf-core pipelines request resources per process and escalate them on retry, and those built-in numbers are written for large clusters — if a process asks for 256 GB, SLURM will simply never schedule it and the job sits pending forever. The limits must fit inside **one node**, because one Nextflow task is one SLURM job on one node: 28 cores and 180 GB correspond to a Kebnekaise node, and 168 h is the maximum walltime HPC2N allows.
+
+#### `withName` — overrides for individual processes
+
+```{.groovy}
+    withName: '.*:GATK4_MARKDUPLICATES' {
+        cpus   = 2
+        memory = { 12.GB * task.attempt }
+        time   = { 4.h * task.attempt }
+    }
+```
+
+A `withName` selector matches a process by name and overrides directives for it alone. Four things are going on in them:
+
+- **The `.*:` prefix.** The real name of this process is long — something like `NFCORE_SAREK:SAREK:BAM_MARKDUPLICATES:GATK4_MARKDUPLICATES`, because nf-core nests subworkflows. `.*:` is a regular expression standing for whatever that prefix happens to be in this version of the pipeline, so you only have to write the module name.
+- **The alternations.** `(BWAMEM1_INDEX|BWAMEM2_INDEX|DRAGMAP_HASHTABLE)` and `(BWAMEM1_MEM|BWAMEM2_MEM|DRAGMAP_ALIGN)` name the indexing step and the alignment step of each of the three aligners Sarek can use. Only one pair ever runs — `bwa-mem`, unless you ask for another — so the same config works whichever you choose, and the names that do not match simply cost nothing.
+- **The curly braces.** `{ 12.GB * task.attempt }` is a closure, not a number — it is evaluated afresh for each attempt. `task.attempt` is 1 the first time, 2 after a retry, and so on, so a process killed for running out of memory comes back with twice as much. nf-core pipelines already set an `errorStrategy` that retries on the relevant exit codes, which is what makes this work. Note that `time` escalates the same way, and on a shared cluster that matters at least as much: being killed at the wall-clock limit is a more common end than running out of memory. `resourceLimits` remains a ceiling on top of all of it — a closure that would reach 240 GB on its fourth attempt gets 180 GB instead — though with these values nothing comes anywhere near it.
+
+::: {.callout-warning}
+These numbers are deliberately small. They are sized for the course dataset — a handful of samples subset to two chromosomes — and the point of writing them down is that the pipeline's own defaults are not: left alone, Sarek would ask for several times what these tasks will touch, which buys a longer wait in the queue and spends course-project core-hours on cores that sit idle.
+
+The flip side is that they do not transfer. On a whole genome the index step alone wants several times this memory and more than the four hours allowed here, and the alignment would take more cores. Do not take any of them on faith in either direction: after a run, the execution report in `pipeline_info/` tells you what each process actually used, and that is what your next config should be based on.
+:::
+
+::: {.callout-note collapse="true"}
+## If `resourceLimits` seems to do nothing
+
+`resourceLimits` is a Nextflow directive, added in version 24.04. On an older Nextflow it is ignored without an error, and oversized requests go straight to SLURM. Check with `nextflow -version`; if what the module gives you is older, the equivalent for a pipeline of this generation is `--max_cpus 28 --max_memory 180.GB --max_time 168.h` on the command line.
+:::
+
+Now when you have configured how the pipeline will run add it with `-config` (or `-c`) to the command for running Sarek:
 
 ```bash
 nextflow run nf-core/sarek -r 3.12.0 \
     -profile singularity \
-    -c hpc2n.config \
+    -config hpc2n.config \
     --input samplesheet.csv \
     --outdir results
 ```
 
 ::: {.callout-warning}
-`-c` is for infrastructure only — executor, resources, container settings. Do not put pipeline parameters (`--input`, `--outdir`, `--tools`) in a `-c` config file; nf-core pipelines will either ignore them or fail in a confusing way. Parameters go on the command line or in a `-params-file`.
+`-config` is for infrastructure only — executor, resources, container settings. Do not put pipeline parameters (`--input`, `--outdir`, `--tools`) in a `-config` config file; nf-core pipelines will either ignore them or fail in a confusing way. Parameters go on the command line or in a `-params-file`.
 :::
 
 ::: {.callout-note collapse="true"}
@@ -372,13 +505,16 @@ nf-core maintains ready-made configurations for many clusters, loaded with `-pro
 The `resourceLimits` values above are a starting point, not a measurement. Check them against the node sizes in HPC2N's documentation, and against what the execution report says your processes actually used.
 :::
 
-Nextflow has to keep running for as long as the pipeline does, which can be many hours. Two ways to survive losing your connection:
+Nextflow has to keep running for as long as the pipeline does, which can be many hours or even days. Here are three ways to survive losing your connection.
 
 ```bash
-# Option 1: a tmux session on the login node, detach with Ctrl-b d
+# Option 1: write a sbatch script and submit it two the queue for max lenght of time. (What we will do).
+sbatch run_nextflow.sh
+
+# Option 2: a tmux session on the login node, detach with Ctrl-b d
 tmux new -s sarek
 
-# Option 2: let Nextflow detach itself and write to a log
+# Option 3: let Nextflow detach itself and write to a log
 nextflow run nf-core/sarek ... -bg
 ```
 
@@ -398,9 +534,9 @@ Sarek takes a CSV with one row per sample and lane. Each of our to trees was seq
 
 ```csv
 patient,sex,status,sample,lane,fastq_1,fastq_2
-SAMEA104151691,NA,0,SAMEA104151691,ERR2026087,/proj/.../SAMEA104151691_1.fq.gz,/proj/.../SAMEA104151691_2.fq.gz
-SAMEA104151870,NA,0,SAMEA104151870,ERR2026113,/proj/.../SAMEA104151870_1.fq.gz,/proj/.../SAMEA104151870_2.fq.gz
-SAMEA104151879,NA,0,SAMEA104151879,ERR2026254,/proj/.../SAMEA104151879_1.fq.gz,/proj/.../SAMEA104151879_2.fq.gz
+SAMEA104151691,NA,0,SAMEA104151691,ERR2026087,/proj/.../SAMEA104151691_R1.fq.gz,/proj/.../SAMEA104151691_R2.fq.gz
+SAMEA104151870,NA,0,SAMEA104151870,ERR2026113,/proj/.../SAMEA104151870_R1.fq.gz,/proj/.../SAMEA104151870_R2.fq.gz
+SAMEA104151879,NA,0,SAMEA104151879,ERR2026254,/proj/.../SAMEA104151879_R1.fq.gz,/proj/.../SAMEA104151879_R2.fq.gz
 ```
 
 | Column | What we put in it |
@@ -448,7 +584,7 @@ input: '/proj/nobackup/<course-project>/analysis/<group-name>/nfcore-sarek/sampl
 outdir: '/proj/nobackup/<course-project>/analysis/<group-name>/nfcore-sarek/betula-pendula_results'
 genome: null
 igenomes_ignore: true
-fasta: '/proj/nobackup/<course-project>/data/betula_pendula/reference/fasta/chr12-chr13_GCA_965285875.1.fa.gz' 
+fasta: '/proj/nobackup/<course-project>/data/betula_pendula/reference/fasta/chr12-chr13_GCA_965285875.1.fa' 
 tools: 'haplotypecaller'
 joint_germline: true
 skip_tools: 'baserecalibrator'
@@ -456,7 +592,7 @@ skip_tools: 'baserecalibrator'
 Now, put it all together in a sbatch script (`run_nextflow.sh`) so that you can start it up and leave it running over night. 
 
 ::: {.callout-note collapse="true"}
-Example of how your `run_nextflow.sh` skript can look:
+## How your file might look like
 
 ```bash
 #!/bin/bash
@@ -466,8 +602,8 @@ Example of how your `run_nextflow.sh` skript can look:
 #SBATCH -n 1
 #SBATCH -c 1
 #SBATCH --time=1-00:00:00
-#SBATCH --output=/proj/nobackup/<course-project>/analysis/<group-name>/sarek_run/nf_birch.%J.out
-#SBATCH --error=/proj/nobackup/<course-project>/analysis/<group-name>/sarek_run/nf_birch.%J.err
+#SBATCH --output=/proj/nobackup/<course-project>/analysis/<group-name>/nfcore-sarek/nf_birch.%J.out
+#SBATCH --error=/proj/nobackup/<course-project>/analysis/<group-name>/nfcore-sarek/nf_birch.%J.err
 
 cd /proj/nobackup/<course-project>/analysis/<group-name>/nfcore-sarek
 
@@ -475,7 +611,7 @@ eval "$(pixi shell-hook --manifest-path /proj/nobackup/<course-project>/pixi.tom
 
 nextflow run nf-core/sarek -r 3.12.0 \
     -profile singularity \
-    -c hpc2n.config \
+    -config hpc2n.config \
     -params-file params.yaml \
     -resume
 ```
@@ -483,7 +619,7 @@ nextflow run nf-core/sarek -r 3.12.0 \
 
 and submit the job to the queue:
 
-```
+```bash
 sbatch run_nextflow.sh
 ```
 
