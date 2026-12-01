@@ -331,6 +331,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#the-samplesheet" id="toc-the-samplesheet" class="nav-link" data-scroll-target="#the-samplesheet">The samplesheet</a></li>
   <li><a href="#pointing-it-at-the-reference" id="toc-pointing-it-at-the-reference" class="nav-link" data-scroll-target="#pointing-it-at-the-reference">Pointing it at the reference</a></li>
+  <li><a href="#bam-or-cram-choosing-the-output-format" id="toc-bam-or-cram-choosing-the-output-format" class="nav-link" data-scroll-target="#bam-or-cram-choosing-the-output-format">BAM or CRAM: choosing the output format</a></li>
   <li><a href="#putting-it-together" id="toc-putting-it-together" class="nav-link" data-scroll-target="#putting-it-together">Putting it together</a></li>
   </ul></li>
   <li><a href="#before-we-stop" id="toc-before-we-stop" class="nav-link" data-scroll-target="#before-we-stop">Before we stop</a></li>
@@ -1334,20 +1335,243 @@ Tip
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">--genome</span> null <span class="at">--igenomes_ignore</span> <span class="at">--fasta</span> /proj/.../chr12-chr13_GCA_965285875.1.fa.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The FASTA is the only reference file that is required; Sarek builds the index, the <code>.fai</code> and the sequence dictionary itself.</p>
 </section>
+<section id="bam-or-cram-choosing-the-output-format" class="level3">
+<h3 class="anchored" data-anchor-id="bam-or-cram-choosing-the-output-format">BAM or CRAM: choosing the output format</h3>
+<p>The reference you just pointed at is not only used for mapping. By default, Sarek also uses it to <em>store</em> the alignments, and the result is a CRAM file rather than a BAM file. This is the one output decision you have to make before launching, because it decides what is waiting for you tomorrow morning:</p>
+<pre><code>results/preprocessing/markduplicates/SAMEA104151691/SAMEA104151691.md.cram
+results/preprocessing/markduplicates/SAMEA104151691/SAMEA104151691.md.cram.crai</code></pre>
+<p>or, if you ask for BAM:</p>
+<pre><code>results/preprocessing/markduplicates/SAMEA104151691/SAMEA104151691.md.bam
+results/preprocessing/markduplicates/SAMEA104151691/SAMEA104151691.md.bam.bai</code></pre>
+<section id="the-same-records-stored-differently" class="level4">
+<h4 class="anchored" data-anchor-id="the-same-records-stored-differently">The same records, stored differently</h4>
+<p>SAM, BAM and CRAM hold the same thing: one record per aligned read, with its position, CIGAR, sequence, base qualities and tags. They differ only in how that is written to disk.</p>
+<ul>
+<li><strong>SAM</strong> is plain text. Readable by <code>less</code>, and far too large to keep.</li>
+<li><strong>BAM</strong> is the same records in a binary, block-compressed (BGZF) form, laid out record by record. Every read carries its own sequence, so the file means something on its own.</li>
+<li><strong>CRAM</strong> stores the records column by column — all positions together, all qualities together — and compresses each column with a codec suited to it. For the sequence column it does not store the bases at all: it stores only the positions where a read <em>differs</em> from the reference. A read that matches the reference perfectly contributes almost nothing.</li>
+</ul>
+<p>That last point is where the space saving comes from, and it is also the catch. A CRAM file is a set of instructions for reconstructing reads <em>given the reference</em>. Without the right reference FASTA, the bases cannot be reconstructed at all.</p>
+<p>To make sure “the right reference” is not left to chance, CRAM records the MD5 checksum of each reference sequence in the header:</p>
+<pre><code>@SQ SN:Chromosome_12    LN:50000    M5:0688108a27dfa3523d9a32aa6c2027ea UR:/proj/.../chr12-chr13.fa</code></pre>
+<p><code>M5</code> is a checksum of the sequence itself; <code>UR</code> is just the path the file happened to have when the CRAM was written, which for a pipeline run is somewhere inside <code>work/</code> and will not survive a cleanup. The checksum is the part that matters.</p>
+</section>
+<section id="pros-and-cons" class="level4">
+<h4 class="anchored" data-anchor-id="pros-and-cons">Pros and cons</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>BAM</th>
+<th>CRAM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Size</td>
+<td>Baseline</td>
+<td>Typically 30–50% smaller for the same data (measure it on yours — see the exercise below)</td>
+</tr>
+<tr class="even">
+<td>Needs the reference to read</td>
+<td>No — self-contained</td>
+<td>Yes, the exact FASTA the file was made against</td>
+</tr>
+<tr class="odd">
+<td>Wrong reference</td>
+<td>Not detected: contig names and lengths match, so a different assembly build is read without complaint</td>
+<td>Detected: the MD5 in the header does not match and the tool refuses to decode</td>
+</tr>
+<tr class="even">
+<td>Reading cost</td>
+<td>Lower</td>
+<td>Higher — bases are reconstructed on the fly, so expect more CPU per pass</td>
+</tr>
+<tr class="odd">
+<td>Random access by region</td>
+<td><code>.bai</code> index</td>
+<td><code>.crai</code> index, equivalent in practice</td>
+</tr>
+<tr class="even">
+<td>Tool support</td>
+<td>Universal, including old and in-house scripts</td>
+<td>Good in anything built on recent htslib (samtools, bcftools, GATK, IGV); patchy in older or hand-written parsers</td>
+</tr>
+<tr class="odd">
+<td>Lossy options</td>
+<td>None</td>
+<td>Quality binning and name discarding are <em>possible</em> (Sarek does not use them)</td>
+</tr>
+<tr class="even">
+<td>Usual role</td>
+<td>Working file, intermediate, input to an odd tool</td>
+<td>Delivery and archive format; what ENA and EGA accept</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What this means with a non-model reference
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For human data, CRAM’s reference dependency is almost invisible: the MD5 of a GRCh38 chromosome resolves against a public reference registry, so a tool that is handed a CRAM can go and fetch what it needs. There is no registry entry for a birch chromosome, and there never will be for your fungus either.</p>
+<p>So for us the reference is not a detail that can be looked up later — it is part of the data. The FASTA must be kept, unchanged, alongside the results, and if anyone renames the sequences or rebuilds the file the checksums stop matching. This is the same point as the first row of <a href="#a-human-pipeline-on-a-non-model-organism">A human pipeline on a non-model organism</a>: a default that is harmless for human data has to be made explicit for everything else.</p>
+</div>
+</div>
+</section>
+<section id="how-to-choose" class="level4">
+<h4 class="anchored" data-anchor-id="how-to-choose">How to choose</h4>
+<p>One parameter, <code>save_output_as_bam</code>, switches the format of the alignment files that Sarek writes. It is <code>false</code> by default, which is why you get CRAM. To get BAM, add one line to <code>params.yaml</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">save_output_as_bam</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>or, on the command line, <code>--save_output_as_bam</code>. What it affects:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Default (CRAM)</th>
+<th>With <code>save_output_as_bam</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mapping (only published with <code>save_mapped</code>)</td>
+<td><code>&lt;sample&gt;.sorted.cram</code> + <code>.crai</code></td>
+<td><code>&lt;sample&gt;.sorted.bam</code> + <code>.bai</code></td>
+</tr>
+<tr class="even">
+<td>Mark duplicates</td>
+<td><code>&lt;sample&gt;.md.cram</code> + <code>.crai</code></td>
+<td><code>&lt;sample&gt;.md.bam</code> + <code>.bai</code></td>
+</tr>
+<tr class="odd">
+<td>Recalibration (we skip it)</td>
+<td><code>&lt;sample&gt;.recal.cram</code> + <code>.crai</code></td>
+<td><code>&lt;sample&gt;.recal.bam</code> + <code>.bai</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two things the switch does <strong>not</strong> change. The variant calls are VCF either way — this is about the alignments, not the calls. And the QC that Wednesday morning is built on (samtools stats, mosdepth, and therefore MultiQC) runs on whichever format you chose and reports the same numbers.</p>
+<p>The restart CSVs in <code>results/preprocessing/csv/</code> follow your choice: with CRAM, <code>markduplicates_no_table.csv</code> has the columns <code>patient,sex,status,sample,cram,crai</code>; with BAM the last two become <code>bam,bai</code>. Either way the file can be handed straight back to Sarek with <code>--step variant_calling</code> to re-call without re-mapping.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>What we do, and why
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Leave the default: <strong>CRAM</strong>. The reference is right there on <code>/proj/nobackup</code>, the whole group is sharing one course allocation, and the pipeline produces the files in a form you could submit to a public archive without converting anything.</p>
+<p>Choose BAM when you have a concrete reason: a downstream tool that cannot read CRAM, a collaborator who will be sent the alignments without the reference, or a reference you cannot guarantee will still exist in a year. “It is simpler” is a reason too — just make it a decision rather than an accident.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reading, converting and checking these files by hand
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>All of this is <code>samtools</code>, and all of it needs <code>-T</code> pointing at the reference when the file is CRAM:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Look at the alignments</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ex">samtools</span> view <span class="at">-T</span> reference.fa sample.md.cram <span class="kw">|</span> <span class="fu">head</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="co"># CRAM -&gt; BAM, and back again</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="ex">samtools</span> view <span class="at">-b</span> <span class="at">-T</span> reference.fa <span class="at">-o</span> sample.md.bam sample.md.cram</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="ex">samtools</span> view <span class="at">-C</span> <span class="at">-T</span> reference.fa <span class="at">-o</span> sample.md.cram sample.md.bam</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Indexes</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="ex">samtools</span> index sample.md.cram     <span class="co"># writes sample.md.cram.crai</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="ex">samtools</span> index sample.md.bam      <span class="co"># writes sample.md.bam.bai</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Is the file complete and not truncated?</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="ex">samtools</span> quickcheck <span class="at">-v</span> sample.md.cram</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Two error messages you may well meet tomorrow. Reference missing, or <code>-T</code> forgotten:</p>
+<pre><code>[E::refs_load_fai] Failed to open reference file '/proj/.../reference.fa'
+[W::cram_get_ref] Failed to populate reference for id 0</code></pre>
+<p>Reference present but not the one the file was made against — a rebuilt FASTA, renamed sequences, the wrong assembly:</p>
+<pre><code>[E::cram_decode_slice] MD5 checksum reference mismatch at Chromosome_12:7-49949
+[E::cram_decode_slice] Please check the reference given is correct</code></pre>
+<p>Note what does <em>not</em> fail: <code>samtools view -c</code> and <code>samtools flagstat</code> still work on a CRAM with no reference available, because counting records never touches the bases. A pipeline step that only counts can therefore succeed while the next one, which needs sequence, dies.</p>
+<p>The conversion is lossless in both directions — Sarek writes CRAM 3.0 with no quality binning — so a round trip gives you the same records back. The one visible difference is that <code>MD</code> and <code>NM</code> tags are regenerated when a CRAM is decoded, so they may appear on reads that did not carry them going in.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why recalibrated files are so much bigger
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-30" class="callout-30-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The Sarek documentation notes that recalibrated CRAMs are usually two to three times the size of the duplicate-marked ones. Nothing was added to them — the reads are the same reads.</p>
+<p>What changed is the base qualities. Before recalibration they take a handful of distinct values, which compresses extremely well; recalibration replaces them with many finely-graded values, which does not. Once the sequence column has been reduced to a list of mismatches, base qualities are most of what is left in a CRAM, so their entropy is what sets the file size.</p>
+<p>We skip base recalibration for a different reason — there is no trusted variant set for birch — but it is worth knowing that quality scores, not read sequences, dominate the size of a modern alignment file. It is also why the lossy quality-binning options exist, and why the people who use them are the ones storing thousands of genomes rather than eleven trees.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise for tomorrow: measure it
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-31" class="callout-31-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Once your run has finished, take one sample and find out what the choice actually bought you, on your own data rather than on a rule of thumb:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> results/preprocessing/markduplicates/<span class="op">&lt;</span>sample<span class="op">&gt;</span>/</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="ex">samtools</span> view <span class="at">-b</span> <span class="at">-T</span> /proj/.../reference.fa <span class="at">-o</span> /tmp/<span class="va">$USER</span>.md.bam <span class="op">&lt;</span>sample<span class="op">&gt;</span>.md.cram</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> <span class="op">&lt;</span>sample<span class="op">&gt;</span>.md.cram /tmp/<span class="va">$USER</span>.md.bam</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Write down the two sizes and the ratio. Then multiply by the number of samples, and then by the number of chromosomes you did <em>not</em> get — our reads cover two. That last number is the one that decides the format for a real project.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
 <section id="putting-it-together" class="level3">
 <h3 class="anchored" data-anchor-id="putting-it-together">Putting it together</h3>
 <p>Rather than a very long command line, write a parameter file, <code>params.yaml</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">input</span><span class="kw">:</span><span class="at"> </span><span class="st">'/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;/nfcore-sarek/samplesheet.csv'</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">outdir</span><span class="kw">:</span><span class="at"> </span><span class="st">'/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;/nfcore-sarek/betula-pendula_results'</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">genome</span><span class="kw">:</span><span class="at"> </span><span class="ch">null</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="fu">igenomes_ignore</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="fu">fasta</span><span class="kw">:</span><span class="at"> </span><span class="st">'/proj/nobackup/&lt;course-project&gt;/data/betula_pendula/reference/fasta/chr12-chr13_GCA_965285875.1.fa'</span><span class="at"> </span></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tools</span><span class="kw">:</span><span class="at"> </span><span class="st">'haplotypecaller'</span></span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="fu">joint_germline</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="fu">skip_tools</span><span class="kw">:</span><span class="at"> </span><span class="st">'baserecalibrator'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">input</span><span class="kw">:</span><span class="at"> </span><span class="st">'/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;/nfcore-sarek/samplesheet.csv'</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">outdir</span><span class="kw">:</span><span class="at"> </span><span class="st">'/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;/nfcore-sarek/betula-pendula_results'</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">genome</span><span class="kw">:</span><span class="at"> </span><span class="ch">null</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="fu">igenomes_ignore</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">fasta</span><span class="kw">:</span><span class="at"> </span><span class="st">'/proj/nobackup/&lt;course-project&gt;/data/betula_pendula/reference/fasta/chr12-chr13_GCA_965285875.1.fa'</span><span class="at"> </span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tools</span><span class="kw">:</span><span class="at"> </span><span class="st">'haplotypecaller'</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="fu">joint_germline</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="fu">skip_tools</span><span class="kw">:</span><span class="at"> </span><span class="st">'baserecalibrator'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Now, put it all together in a sbatch script (<code>run_nextflow.sh</code>) so that you can start it up and leave it running over night.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1356,34 +1580,34 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div id="callout-32" class="callout-32-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -A hpc2nXXXX-YYY</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -J nf_birch</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -N 1</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -n 1</span></span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -c 1</span></span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=1-00:00:00</span></span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;/nfcore-sarek/nf_birch.%J.out</span></span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;/nfcore-sarek/nf_birch.%J.err</span></span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /proj/nobackup/<span class="op">&lt;</span>course-project<span class="op">&gt;</span>/analysis/<span class="op">&lt;</span>group-name<span class="op">&gt;</span>/nfcore-sarek</span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="ex">pixi</span> shell-hook <span class="at">--manifest-path</span> /proj/nobackup/<span class="op">&lt;</span>course-project<span class="op">&gt;</span>/pixi.toml<span class="va">)</span><span class="st">"</span></span>
-<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run nf-core/sarek <span class="at">-r</span> 3.12.0 <span class="dt">\</span></span>
-<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> singularity <span class="dt">\</span></span>
-<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">-config</span> hpc2n.config <span class="dt">\</span></span>
-<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">-params-file</span> params.yaml <span class="dt">\</span></span>
-<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">-resume</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -A hpc2nXXXX-YYY</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -J nf_birch</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -N 1</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -n 1</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -c 1</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=1-00:00:00</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;/nfcore-sarek/nf_birch.%J.out</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;/nfcore-sarek/nf_birch.%J.err</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /proj/nobackup/<span class="op">&lt;</span>course-project<span class="op">&gt;</span>/analysis/<span class="op">&lt;</span>group-name<span class="op">&gt;</span>/nfcore-sarek</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="ex">pixi</span> shell-hook <span class="at">--manifest-path</span> /proj/nobackup/<span class="op">&lt;</span>course-project<span class="op">&gt;</span>/pixi.toml<span class="va">)</span><span class="st">"</span></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run nf-core/sarek <span class="at">-r</span> 3.12.0 <span class="dt">\</span></span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> singularity <span class="dt">\</span></span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">-config</span> hpc2n.config <span class="dt">\</span></span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">-params-file</span> params.yaml <span class="dt">\</span></span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">-resume</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
 <p>and submit the job to the queue:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_nextflow.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_nextflow.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1392,7 +1616,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-28" class="callout-28-contents callout-collapse collapse">
+<div id="callout-33" class="callout-33-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ul>
 <li><code>tools: 'haplotypecaller'</code> — GATK HaplotypeCaller is the general-purpose germline caller. Strelka, the default in the test profile, is tuned for human data.</li>
@@ -1453,7 +1677,7 @@ Tip
 <li><a href="https://nf-co.re/join/slack">nf-core Slack</a> — including a channel for HPC users in Sweden</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-36-contents" aria-controls="callout-36" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1462,7 +1686,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-31" class="callout-31-contents callout-collapse collapse">
+<div id="callout-36" class="callout-36-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <table class="caption-top table">
 <colgroup>
