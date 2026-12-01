@@ -46,7 +46,7 @@ Rerun Tajima's D on these VCFs/populations you have chosen. Of course, you can u
 
 FST
 ```{.bash}
-vcftools-haploid --vcf scaffold_1_noindels_biallelic.recode.vcf --weir-fst-pop pop1 --weir-fst-pop pop2 --fst-window-size --out fst_pop1_vs_pop2
+vcftools --vcf scaffold_1_noindels_biallelic.recode.vcf --weir-fst-pop pop1 --weir-fst-pop pop2 --fst-window-size --out fst_pop1_vs_pop2
 ```
 
 ## Plotting in R

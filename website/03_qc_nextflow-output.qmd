@@ -370,7 +370,7 @@ The genotype encoding uses indices into `REF` and `ALT`: `0` is the reference al
 | `0/1` | Heterozygous |
 | `1/1` | Homozygous alternative |
 | `./.` | Missing — no call could be made |
-| `0` or `1` | A haploid call, with a single allele. Not in this dataset, but you will meet these in the fungal VCF this afternoon |
+| `0` or `1` | A haploid call, with a single allele. Not in this dataset, and not in the fungal one either — but you will meet them in bacteria, in haploid yeasts, and in calls made on the mitochondrial and chloroplast sequences of any plant |
 | `0\|1` | Phased, with a known parental origin. We will not see these |
 
 Take the second record and read `0/1:5,4:9:38:38,0,112` out loud: heterozygous, 5 reads supporting the reference and 4 the alternative, 9 reads in total, genotype quality 38, and the likelihoods say the heterozygous call is best — but only modestly better than homozygous reference. Compare it with the first record's `0/0:24,0:24:72:0,72,1080`, where 24 of 24 reads agree. Both are calls. They are not equally trustworthy, and nothing but the numbers tells you so.
@@ -445,7 +445,7 @@ Question 7 deserves a comment. Ts/Tv is a standard sanity check: transitions are
 The point of the morning is the handover to this afternoon. Before we break, we decide together on the filtering thresholds we would apply, and why.
 
 ::: {.callout-important}
-One thing to be clear about: this afternoon we change dataset. The birch data you have just assessed is a diploid tree, sequenced whole-genome, and we looked at it to learn how to read pipeline output. For the population statistics you will work on a VCF from a forest fungus instead, with one chromosome assigned to each pair, because it is haploid, smaller, and comes with the population metadata that the statistics need.
+One thing to be clear about: this afternoon we change dataset. The birch data you have just assessed is eleven trees, sequenced whole-genome, and we looked at it to learn how to read pipeline output. For the population statistics you will work on a VCF from a forest fungus instead, with one chromosome assigned to each pair, because it is a smaller file, it comes with the population metadata that the statistics need, and it has the sampling design they assume: hundreds of individuals from two dozen locations rather than eleven trees. The fungus is diploid too, so the genotypes read exactly the same way — what changes is the organism, the reference, and what a single sample represents.
 
 What transfers between the two is not the numbers but the reasoning. The thresholds we agree on now are the ones you will justify, adapt and defend on a different file in an hour — which is a fair description of how this works in practice, since you will rarely assess the same dataset twice.
 :::
@@ -457,7 +457,7 @@ What transfers between the two is not the numbers but the reasoning. The thresho
 2. What minimum depth will we require for a genotype call? What maximum, and why is there a maximum at all?
 3. What minimum quality? Raw `QUAL`, or `QD`?
 4. How much missing data will we tolerate at a site before we discard the site? How much for an individual?
-5. This VCF came from a diploid organism called with a diploid model, so the genotypes mean what they say. The fungal VCF we move to this afternoon comes from a haploid organism, and some of the statistics we will calculate are defined in terms of diploid genotype counts. What has to change, and what breaks if it does not?
+5. Both this VCF and the fungal one were called with a diploid model on a diploid organism, so the genotypes mean what they say. Suppose one sample were not: if one of these trees turned out to be tetraploid *B. pubescens* rather than *B. pendula*, which of the statistics we are about to calculate would still be valid, which would be quietly wrong, and where in the output would you see it — if anywhere?
 6. Every filter removes real variants as well as artefacts. Which direction does each of our filters push the statistics we are about to calculate? A filter on minimum allele frequency, for instance, removes rare variants — and Tajima's D is a statement about exactly those.
 7. If this were your project, what would the methods paragraph say? Write three sentences.
 :::

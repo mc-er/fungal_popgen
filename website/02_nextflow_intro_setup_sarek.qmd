@@ -155,13 +155,15 @@ This is the central skill of the course: knowing what a tool assumes, and checki
 :::
 
 ::: {.callout-note}
-## Ploidy, and why you got off lightly
+## Ploidy, and where the assumption lives
 
-The germline callers in Sarek assume a diploid genome, and Sarek does not expose a ploidy parameter for them. For silver birch that assumption is correct, so the default does the right thing and there is nothing to configure.
+The germline callers in Sarek assume a diploid genome, and Sarek does not expose a ploidy parameter for them. For silver birch that assumption is correct, so the default does the right thing and there is nothing to configure. The forest fungus we move to on Wednesday afternoon is diploid as well, so the same default would have been right there too.
 
-Notice that this is luck, not design. Later in the week we work with a fungus that is haploid for most of its life cycle, and there the same default would produce diploid genotype calls for an organism with one copy of each chromosome — which is why the VCFtools build used for that dataset is a [haploid-aware version](https://github.com/jydu/vcftools).
+Notice that this is a convenience, not a law. The assumption is still in there, unannounced, and it is wrong for a great many organisms you might point this pipeline at. Bacteria, many yeasts, and the gametophyte stage of mosses and ferns carry one allele per locus; bread wheat is hexaploid; and *Betula pubescens*, which grows in the same forests as our trees and comes up again tomorrow morning, is tetraploid.
 
-Same pipeline, same default, right answer for one organism and wrong for the other. The default did not change; the organism did. Keep a note of where in a pipeline the ploidy assumption lives, because it is rarely advertised.
+What happens then is the part worth remembering. Called with a diploid model, a haploid sample is handed genotypes that claim two alleles where the organism has one. A tetraploid sample is handed genotypes that squeeze four alleles into two, so an individual carrying three reference copies and one alternative is recorded as an ordinary heterozygote and every allele frequency computed from it is wrong. Neither case produces an error message.
+
+So keep a note of where in a pipeline the ploidy assumption lives, because it is rarely advertised, and check it against your organism before you accept a single genotype.
 :::
 
 ## Before you start

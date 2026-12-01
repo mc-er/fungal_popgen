@@ -22,7 +22,7 @@ The commands are the quick part. Deciding what the numbers mean is the session.
 ::: {.callout-important}
 ## We change dataset here
 
-This morning's data was silver birch — a diploid tree, assessed to learn how to read pipeline output. From here to the end of the course we work on a forest fungus instead: haploid, smaller, and supplied with the population metadata that these statistics require.
+This morning's data was eleven silver birch trees, assessed to learn how to read pipeline output. From here to the end of the course we work on a forest fungus instead: diploid as well, but a smaller file, many more individuals, and supplied with the population metadata that these statistics require.
 
 The filtering reasoning you agreed on before lunch carries over. However, you will have to rethink the thresholds themselves.
 :::
@@ -285,16 +285,18 @@ Two languages, one principle: never type out a mapping you can derive from the d
 
 ## Assessing quality of the VCF
 
-We have a special version of VCFtools that supports haploid data (<https://github.com/jydu/vcftools>). Everything remains the same as the original version of VCFtools, with added support for haploid datasets that becomes important for some of the summary statistics. Have a look at the VCFtools manual to see the range of possible functions within this software (<https://vcftools.sourceforge.net/man_latest.html>).
+We will use VCFtools for most of this session. Have a look at the VCFtools manual to see the range of possible functions within this software (<https://vcftools.sourceforge.net/man_latest.html>).
 
-::: {.callout-warning}
-## Which binary to run, and when it matters
+::: {.callout-note collapse="true"}
+## What ploidy does to these statistics
 
-This is the point we flagged this morning, arriving in practice. Our fungus carries one copy of each chromosome, but a VCF records genotypes in a format designed for diploids, and statistics that are defined in terms of genotype counts therefore need to know which they are looking at.
+Our fungus carries two alleles at each locus, as the birch did this morning, and a VCF records genotypes in a format designed for exactly that. Standard VCFtools therefore computes everything on this page correctly, and you can stop thinking about ploidy for the rest of the day. It is still worth knowing what you are being spared.
 
 Depth and quality metrics do not care about ploidy — they count reads and read qualities. Anything derived from allele or genotype counts does: allele frequencies, nucleotide diversity, Tajima's D, Fst, and anything involving Hardy–Weinberg.
 
-Unless you are told otherwise, use the haploid-aware build for everything on this page, and be able to say which of your numbers would have changed if you had not.
+Hand standard VCFtools a genuinely haploid VCF — genotypes written `0` and `1` rather than `0/0` and `1/1` — and `--site-pi` and `--TajimaD` print `Only using fully diploid sites`, then reassure you that they kept every one of your sites after filtering, then write an output file containing nothing but a header line. The exit code is zero. Nothing stops you plotting it. A [haploid-aware fork](https://github.com/jydu/vcftools) exists for that case, adding a `--haploid` flag that changes the ploidy used by Fst, π and Tajima's D.
+
+Two lessons, neither of them about fungi. A tool that silently narrows what it uses is more dangerous than one that crashes. And "what ploidy does this statistic assume?" is worth asking of every number you report, including the ones that came out looking reasonable.
 :::
 
 In VCFtools, it is important to remember to use the --recode option if you would like to output a new VCF that is filtered or contains a subset of positions or individuals. --out only sets the name of the output file. Use concise names so that it is easy for you to see what's in the output.
@@ -302,7 +304,7 @@ In VCFtools, it is important to remember to use the --recode option if you would
 Let us start by having a look at the sequencing depth of various aspects of the VCF. From the manual, figure out what each function means. Use less to see what's in each of these output files.
 
 ```{.bash}
-vcftools-haploid --vcf --depth 
+vcftools --vcf --depth 
 ```
 
 ```{.bash}
@@ -471,7 +473,7 @@ Three things to keep in your head while you interpret your numbers:
 :::
 
 ::: {.callout-note collapse="true"}
-## Random mating, and a statistic you cannot use here
+## Random mating, and how to read a deviation from it
 
 The obvious next question is whether individuals within a population are mating at random, and the usual test is a comparison of observed and expected genotype frequencies under Hardy–Weinberg equilibrium:
 
@@ -479,11 +481,25 @@ The obvious next question is whether individuals within a population are mating 
 vcftools --vcf --hardy
 ```
 
-Try it, and then think carefully about what it can possibly mean. Hardy–Weinberg describes how two alleles at a locus combine into *genotypes* — homozygotes and heterozygotes — in a randomly mating diploid population. Our fungus is haploid for most of its life cycle. It has one allele at each locus, so there are no genotypes to count and no heterozygote deficit to measure.
+The `.hwe` file reports, per site, the observed and expected counts of the three genotypes, a p-value from an exact test, and — more useful than that two-sided p-value — separate p-values for heterozygote *deficit* and heterozygote *excess*:
 
-This is not a quirk of the software. It is a reminder that a statistic is a model of a process, and the model has to match the organism. The question "are these individuals mating at random?" is a good one for this fungus, but it has to be asked differently — through linkage disequilibrium, through the distribution of clonal genotypes, or through the structure analyses we do tomorrow.
+```
+CHR  POS  OBS(HOM1/HET/HOM2)  E(HOM1/HET/HOM2)  ChiSq_HWE  P_HWE  P_HET_DEFICIT  P_HET_EXCESS
+```
 
-For an organism where the test does apply, look back at the birch data from this morning: eleven diploid, outcrossing, wind-pollinated trees is exactly the situation Hardy–Weinberg was formulated for.
+Resist the urge to count significant sites. With this many sites, some will be significant whatever the biology is doing. What matters is whether the deviation has a consistent *direction*, and what could produce it.
+
+**Too few heterozygotes** is the usual result, and the data alone will not separate its causes for you:
+
+- **Substructure.** If what you have labelled one population is really two, pooling them produces a heterozygote deficit at every site where the two differ in allele frequency — the Wahlund effect. Tomorrow's PCA and sNMF are how you check this. Note that the deficit would then be a *consequence* of the structure rather than independent evidence for it.
+- **Inbreeding.** Mating between close relatives, or selfing where the mating system permits it.
+- **Technical.** Undercalled heterozygotes — exactly the failure mode this morning's depth discussion was about. A heterozygote needs reads from both haplotypes, and at low depth it gets called homozygous instead. Before believing any biology, check whether the sites with the strongest deficit are also the sites with the lowest depth.
+
+**Too many heterozygotes** is rarer and more interesting. A mycelium can occupy one log for decades and spread vegetatively, so if several of your samples are really the same individual, or descend clonally from one, their heterozygosity is carried along intact instead of being reshuffled by meiosis. An excess of heterozygotes is one signature of that, and for a wood-inhabiting fungus it is a serious possibility rather than a curiosity.
+
+So: which direction do your sites go, is it consistent along your scaffold, and which of these explanations can you rule out with what you already have?
+
+One caveat about the test itself. VCFtools computes HWE per site across all the individuals in the file, so run on the whole VCF it tests the pooled sample rather than a population — which guarantees the Wahlund effect whether or not anything interesting is happening. Subset with `--keep` first.
 :::
 
 PCA that will also be plotted in R. For the PCA, you will plot the eigenvalues to illustrate what each component explains in your data, as well as PC1 and PC2, Pc2 and PC3, and PC3 and PC4.
@@ -523,7 +539,7 @@ With these kinds of analyses, you are very well on the way to finding regions th
 ## Where to look things up
 
 - [VCFtools manual](https://vcftools.sourceforge.net/man_latest.html) — the authoritative list of options and what they output
-- [Haploid-aware VCFtools](https://github.com/jydu/vcftools) — the build we use here
+- [Haploid-aware VCFtools](https://github.com/jydu/vcftools) — not needed for this dataset, but the fork to reach for when your organism is haploid
 - [vcfR introduction](https://cran.r-project.org/web/packages/vcfR/vignettes/intro_to_vcfR.html) — for doing the same work inside R
 - [The paper](https://onlinelibrary.wiley.com/doi/full/10.1111/mec.16369) and its supplementary material — the analyses you are reproducing
 - [PLINK 1.9 documentation](https://www.cog-genomics.org/plink/1.9/) — for the PCA
@@ -539,5 +555,5 @@ With these kinds of analyses, you are very well on the way to finding regions th
 | A population looks smaller than it should | Names in the population file do not match the VCF exactly |
 | Fst comes out as `-nan` or blank in a window | No variable sites in that window after filtering |
 | Tajima's D or π looks wildly spiky | Windows containing very few callable sites — plot the variant count per window too |
-| A statistic looks implausible given the ploidy | The diploid VCFtools build was used where the haploid one was needed |
+| Hardy–Weinberg deviates at almost every site | Several populations pooled in one file (Wahlund), or heterozygotes lost at low depth — check depth before biology |
 :::
