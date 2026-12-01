@@ -574,6 +574,153 @@ Sarek defaults to human reference bundles. For birch we switch that off entirely
 
 The FASTA is the only reference file that is required; Sarek builds the index, the `.fai` and the sequence dictionary itself. 
 
+### BAM or CRAM: choosing the output format
+
+The reference you just pointed at is not only used for mapping. By default, Sarek also uses it to *store* the alignments, and the result is a CRAM file rather than a BAM file. This is the one output decision you have to make before launching, because it decides what is waiting for you tomorrow morning:
+
+```
+results/preprocessing/markduplicates/SAMEA104151691/SAMEA104151691.md.cram
+results/preprocessing/markduplicates/SAMEA104151691/SAMEA104151691.md.cram.crai
+```
+
+or, if you ask for BAM:
+
+```
+results/preprocessing/markduplicates/SAMEA104151691/SAMEA104151691.md.bam
+results/preprocessing/markduplicates/SAMEA104151691/SAMEA104151691.md.bam.bai
+```
+
+#### The same records, stored differently
+
+SAM, BAM and CRAM hold the same thing: one record per aligned read, with its position, CIGAR, sequence, base qualities and tags. They differ only in how that is written to disk.
+
+- **SAM** is plain text. Readable by `less`, and far too large to keep.
+- **BAM** is the same records in a binary, block-compressed (BGZF) form, laid out record by record. Every read carries its own sequence, so the file means something on its own.
+- **CRAM** stores the records column by column — all positions together, all qualities together — and compresses each column with a codec suited to it. For the sequence column it does not store the bases at all: it stores only the positions where a read *differs* from the reference. A read that matches the reference perfectly contributes almost nothing.
+
+That last point is where the space saving comes from, and it is also the catch. A CRAM file is a set of instructions for reconstructing reads *given the reference*. Without the right reference FASTA, the bases cannot be reconstructed at all.
+
+To make sure "the right reference" is not left to chance, CRAM records the MD5 checksum of each reference sequence in the header:
+
+```
+@SQ	SN:Chromosome_12	LN:50000	M5:0688108a27dfa3523d9a32aa6c2027ea	UR:/proj/.../chr12-chr13.fa
+```
+
+`M5` is a checksum of the sequence itself; `UR` is just the path the file happened to have when the CRAM was written, which for a pipeline run is somewhere inside `work/` and will not survive a cleanup. The checksum is the part that matters.
+
+#### Pros and cons
+
+| | BAM | CRAM |
+|---|---|---|
+| Size | Baseline | Typically 30–50% smaller for the same data (measure it on yours — see the exercise below) |
+| Needs the reference to read | No — self-contained | Yes, the exact FASTA the file was made against |
+| Wrong reference | Not detected: contig names and lengths match, so a different assembly build is read without complaint | Detected: the MD5 in the header does not match and the tool refuses to decode |
+| Reading cost | Lower | Higher — bases are reconstructed on the fly, so expect more CPU per pass |
+| Random access by region | `.bai` index | `.crai` index, equivalent in practice |
+| Tool support | Universal, including old and in-house scripts | Good in anything built on recent htslib (samtools, bcftools, GATK, IGV); patchy in older or hand-written parsers |
+| Lossy options | None | Quality binning and name discarding are *possible* (Sarek does not use them) |
+| Usual role | Working file, intermediate, input to an odd tool | Delivery and archive format; what ENA and EGA accept |
+
+::: {.callout-note}
+## What this means with a non-model reference
+
+For human data, CRAM's reference dependency is almost invisible: the MD5 of a GRCh38 chromosome resolves against a public reference registry, so a tool that is handed a CRAM can go and fetch what it needs. There is no registry entry for a birch chromosome, and there never will be for your fungus either.
+
+So for us the reference is not a detail that can be looked up later — it is part of the data. The FASTA must be kept, unchanged, alongside the results, and if anyone renames the sequences or rebuilds the file the checksums stop matching. This is the same point as the first row of [A human pipeline on a non-model organism](#a-human-pipeline-on-a-non-model-organism): a default that is harmless for human data has to be made explicit for everything else.
+:::
+
+#### How to choose
+
+One parameter, `save_output_as_bam`, switches the format of the alignment files that Sarek writes. It is `false` by default, which is why you get CRAM. To get BAM, add one line to `params.yaml`:
+
+```yaml
+save_output_as_bam: true
+```
+
+or, on the command line, `--save_output_as_bam`. What it affects:
+
+| Step | Default (CRAM) | With `save_output_as_bam` |
+|---|---|---|
+| Mapping (only published with `save_mapped`) | `<sample>.sorted.cram` + `.crai` | `<sample>.sorted.bam` + `.bai` |
+| Mark duplicates | `<sample>.md.cram` + `.crai` | `<sample>.md.bam` + `.bai` |
+| Recalibration (we skip it) | `<sample>.recal.cram` + `.crai` | `<sample>.recal.bam` + `.bai` |
+
+Two things the switch does **not** change. The variant calls are VCF either way — this is about the alignments, not the calls. And the QC that Wednesday morning is built on (samtools stats, mosdepth, and therefore MultiQC) runs on whichever format you chose and reports the same numbers.
+
+The restart CSVs in `results/preprocessing/csv/` follow your choice: with CRAM, `markduplicates_no_table.csv` has the columns `patient,sex,status,sample,cram,crai`; with BAM the last two become `bam,bai`. Either way the file can be handed straight back to Sarek with `--step variant_calling` to re-call without re-mapping.
+
+::: {.callout-tip}
+## What we do, and why
+
+Leave the default: **CRAM**. The reference is right there on `/proj/nobackup`, the whole group is sharing one course allocation, and the pipeline produces the files in a form you could submit to a public archive without converting anything.
+
+Choose BAM when you have a concrete reason: a downstream tool that cannot read CRAM, a collaborator who will be sent the alignments without the reference, or a reference you cannot guarantee will still exist in a year. "It is simpler" is a reason too — just make it a decision rather than an accident.
+:::
+
+::: {.callout-note collapse="true"}
+## Reading, converting and checking these files by hand
+
+All of this is `samtools`, and all of it needs `-T` pointing at the reference when the file is CRAM:
+
+```bash
+# Look at the alignments
+samtools view -T reference.fa sample.md.cram | head
+
+# CRAM -> BAM, and back again
+samtools view -b -T reference.fa -o sample.md.bam sample.md.cram
+samtools view -C -T reference.fa -o sample.md.cram sample.md.bam
+
+# Indexes
+samtools index sample.md.cram     # writes sample.md.cram.crai
+samtools index sample.md.bam      # writes sample.md.bam.bai
+
+# Is the file complete and not truncated?
+samtools quickcheck -v sample.md.cram
+```
+
+Two error messages you may well meet tomorrow. Reference missing, or `-T` forgotten:
+
+```
+[E::refs_load_fai] Failed to open reference file '/proj/.../reference.fa'
+[W::cram_get_ref] Failed to populate reference for id 0
+```
+
+Reference present but not the one the file was made against — a rebuilt FASTA, renamed sequences, the wrong assembly:
+
+```
+[E::cram_decode_slice] MD5 checksum reference mismatch at Chromosome_12:7-49949
+[E::cram_decode_slice] Please check the reference given is correct
+```
+
+Note what does *not* fail: `samtools view -c` and `samtools flagstat` still work on a CRAM with no reference available, because counting records never touches the bases. A pipeline step that only counts can therefore succeed while the next one, which needs sequence, dies.
+
+The conversion is lossless in both directions — Sarek writes CRAM 3.0 with no quality binning — so a round trip gives you the same records back. The one visible difference is that `MD` and `NM` tags are regenerated when a CRAM is decoded, so they may appear on reads that did not carry them going in.
+:::
+
+::: {.callout-note collapse="true"}
+## Why recalibrated files are so much bigger
+
+The Sarek documentation notes that recalibrated CRAMs are usually two to three times the size of the duplicate-marked ones. Nothing was added to them — the reads are the same reads.
+
+What changed is the base qualities. Before recalibration they take a handful of distinct values, which compresses extremely well; recalibration replaces them with many finely-graded values, which does not. Once the sequence column has been reduced to a list of mismatches, base qualities are most of what is left in a CRAM, so their entropy is what sets the file size.
+
+We skip base recalibration for a different reason — there is no trusted variant set for birch — but it is worth knowing that quality scores, not read sequences, dominate the size of a modern alignment file. It is also why the lossy quality-binning options exist, and why the people who use them are the ones storing thousands of genomes rather than eleven trees.
+:::
+
+::: {.callout-note collapse="true"}
+## Exercise for tomorrow: measure it
+
+Once your run has finished, take one sample and find out what the choice actually bought you, on your own data rather than on a rule of thumb:
+
+```bash
+cd results/preprocessing/markduplicates/<sample>/
+samtools view -b -T /proj/.../reference.fa -o /tmp/$USER.md.bam <sample>.md.cram
+ls -l <sample>.md.cram /tmp/$USER.md.bam
+```
+
+Write down the two sizes and the ratio. Then multiply by the number of samples, and then by the number of chromosomes you did *not* get — our reads cover two. That last number is the one that decides the format for a real project.
+:::
+
 ### Putting it together
 
 Rather than a very long command line, write a parameter file, `params.yaml`:
