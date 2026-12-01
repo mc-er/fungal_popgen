@@ -318,6 +318,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#building-a-metadata-table" id="toc-building-a-metadata-table" class="nav-link" data-scroll-target="#building-a-metadata-table">Building a metadata table</a></li>
   <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link" data-scroll-target="#before-you-start">Before you start</a></li>
   <li><a href="#step-1-assessing-quality-of-the-vcf" id="toc-step-1-assessing-quality-of-the-vcf" class="nav-link" data-scroll-target="#step-1-assessing-quality-of-the-vcf">Step 1: Assessing quality of the VCF</a></li>
+  <li><a href="#step-2-filtering-the-vcf" id="toc-step-2-filtering-the-vcf" class="nav-link" data-scroll-target="#step-2-filtering-the-vcf">Step 2: Filtering the VCF</a></li>
   <li><a href="#step-3-produce-some-stats-from-the-filtered-vcf" id="toc-step-3-produce-some-stats-from-the-filtered-vcf" class="nav-link" data-scroll-target="#step-3-produce-some-stats-from-the-filtered-vcf">Step 3: Produce some stats from the filtered VCF</a></li>
   <li><a href="#before-we-stop" id="toc-before-we-stop" class="nav-link" data-scroll-target="#before-we-stop">Before we stop</a></li>
   <li><a href="#where-to-look-things-up" id="toc-where-to-look-things-up" class="nav-link" data-scroll-target="#where-to-look-things-up">Where to look things up</a></li>
@@ -813,15 +814,15 @@ Tip
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--missing-indv</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--missing-site</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>An individual missing most of its genotypes contributes almost nothing except noise, and is a candidate for removal with <code>--remove-indv</code>. A site missing in half the individuals is a candidate for removal with <code>--max-missing</code>.</p>
+</div>
+</div>
+</div>
+</section>
 <section id="step-2-filtering-the-vcf" class="level2">
 <h2 class="anchored" data-anchor-id="step-2-filtering-the-vcf">Step 2: Filtering the VCF</h2>
 <p>Once you have decided, your filters go in one command rather than several, so that the log records the whole decision in one place:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--minDP</span> <span class="at">--minQ</span> <span class="at">--max-missing</span> <span class="at">--recode</span> <span class="at">--recode-INFO-all</span> <span class="at">--out</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>--recode-INFO-all</code> is worth knowing about: a plain <code>--recode</code> drops the <code>INFO</code> fields from the output VCF, which is a surprise you only want to have once.</p>
-</section>
-</div>
-</div>
-</div>
 </section>
 <section id="step-3-produce-some-stats-from-the-filtered-vcf" class="level2">
 <h2 class="anchored" data-anchor-id="step-3-produce-some-stats-from-the-filtered-vcf">Step 3: Produce some stats from the filtered VCF</h2>
