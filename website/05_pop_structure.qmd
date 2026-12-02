@@ -30,149 +30,18 @@ Before starting anything new, finish the plots from [Session 4](04_pop_stats.qmd
 
 Plot them one above the other on a shared axis. A region that stands out in all three is the thing you spent yesterday looking for, and it is much easier to see in aligned panels than in three separate figures. Remember to plot the number of variants per window as well, so you can tell a real feature from an empty window.
 
-One addition before you draw it: the next section adds a fourth statistic, Dxy, to the same windows. Compute it first and the figure has four panels instead of three — and, more to the point, an Fst peak in it becomes interpretable.
+There are four panels rather than three, because yesterday finished with [Dxy](04_pop_stats.qmd) in the same windows. Plot it alongside π: the two are both per-base quantities, and an Fst peak only becomes interpretable next to them.
 :::
 
-## Dxy along your scaffold
+## Plotting yesterday's statistics
 
-Yesterday you measured two kinds of thing. π and Tajima's D describe variation *within* a population. Fst describes how that variation is *partitioned* between two populations. Dxy describes a third thing that neither of them captures: the absolute number of differences between the two populations, per base of sequence.
+You have four window tables from yesterday — π, Tajima's D, Fst, and the [Dxy](04_pop_stats.qmd) you built at the end of the afternoon. Before you join them, one trap: **VCFtools does not number its windows consistently.** `.windowed.pi` and `.windowed.weir.fst` start their first bin at `BIN_START = 1`, while `.Tajima.D` starts its first bin at `BIN_START = 0`. Join those two on `BIN_START` and most rows match nothing at all, silently.
 
-VCFtools has no `--dxy` option, so we build it from per-population allele frequencies. It costs two commands and about ten lines of code, and it is what turns yesterday's Fst peaks from a curiosity into something you can interpret.
-
-::: {.callout-important}
-## Why Dxy adds something that Fst and Tajima's D cannot
-
-**Fst is a ratio, and the denominator is diversity.** Fst asks what *proportion* of the variation sits between the populations rather than within them. Written as Hudson's estimator it is
-
-$$F_{ST} \approx 1 - \frac{\bar{\pi}_{within}}{\pi_{between}}$$
-
-so there are two entirely different ways for Fst to go up in a window. The populations can genuinely become more different from each other — the numerator rises. Or the populations can each lose diversity, from a selective sweep or from background selection in a region of low recombination — the denominator falls, and Fst rises without the two gene pools having diverged at all. Fst alone cannot tell you which happened, because both show up as the same number.
-
-**Dxy has no such denominator.** It is the average number of differences per base between one sequence drawn from population 1 and one drawn from population 2, counted directly. It does not care how variable either population is internally. Under a clean split it grows with the time since the two gene pools last exchanged genes, and it carries a memory of the diversity of the ancestral population they came from. A genuine barrier to gene flow raises both Fst and Dxy. Linked selection within populations raises Fst and leaves Dxy flat.
-
-That distinction is not a technicality. A well-known reanalysis of "genomic islands of speciation" found that many reported islands were high-Fst, *low*-Dxy regions — reduced diversity rather than reduced gene flow, which is close to the opposite of the published conclusion ([Cruickshank & Hahn 2014](https://doi.org/10.1111/mec.12796)).
-
-**Tajima's D answers a different question again.** It uses only one population, and only the *shape* of its allele frequency spectrum — whether rare variants are over- or under-represented relative to a constant-size neutral population. It is sensitive to a recent sweep or a population expansion, and silent on whether the second population is involved at all. Negative D tells you something has happened inside one gene pool. Dxy tells you whether the two gene pools are actually separated.
-
-**For this species, the expectation is specific.** The paper reports high gene flow, so if the populations are exchanging genes freely they are effectively one gene pool, and Dxy should come out close to the π you measured yesterday, flat along the scaffold. A window where Fst climbs but Dxy stays at the background level is linked selection inside the populations. A window where both climb is the rarer and more interesting case, and worth taking to the gff3.
-:::
-
-### Step 1 — allele frequencies, one population at a time
-
-Use the *same two population files* you used for Fst yesterday, so that the two statistics describe the same comparison.
-
-```{.bash}
-VCF=your_scaffold_filtered.vcf
-
-vcftools --vcf "$VCF" --keep pop1 --freq --out pop1
-vcftools --vcf "$VCF" --keep pop2 --freq --out pop2
-```
-
-Each command writes a `.frq` file with one row per site in the VCF — not one row per site that is variable *in that population*, which is what makes the next step a straightforward join:
-
-```text
-CHROM       POS   N_ALLELES  N_CHR  {ALLELE:FREQ}
-scaffold_1  1030  2          12     A:0.666667  G:0.333333
-```
-
-Two things about that file matter below. Column 5 holds the reference allele in both files, so comparing column 5 to column 5 compares like with like. And `N_CHR` is the number of chromosomes actually genotyped in that population at that site — twice the number of individuals with a call — so a site where the whole population is missing gives `N_CHR` of 0 and a frequency printed as `-nan`.
-
-### Step 2 — per-site Dxy, summed into windows
-
-At a biallelic site where the reference allele has frequency $p_1$ in population 1 and $p_2$ in population 2, the probability that a sequence drawn from each population differs at that site is
-
-$$d = p_1(1 - p_2) + p_2(1 - p_1)$$
-
-— the chance of drawing the reference allele from one and the alternative from the other, either way round.
-
-Dxy for a window is the sum of $d$ over the sites in that window divided by the **number of bases in the window**, not by the number of variants in it. Invariant sites contribute nothing to the numerator, but they belong in the denominator, because Dxy is a per-base quantity. Divide by the variant count instead and you get a number that cannot be compared between windows, because a window with few variants is then scored as if each of them represented the whole window.
-
-Use the same window size you gave `--fst-window-size`. The code below reproduces VCFtools' own window labelling — 1–10000, 10001–20000 and so on — so the output joins straight onto your `.windowed.weir.fst` file.
+For the panels to line up at all, the bin size has to be the same number everywhere — the one you gave `--fst-window-size`, `--window-pi` and `--TajimaD`, and the `win` in the code below. Then give every table a window midpoint and plot against that, which sidesteps the numbering difference entirely:
 
 ```{.r}
-library(tidyverse)
+win <- 10000   # the bin size you used yesterday
 
-win <- 10000   # the same number you gave --fst-window-size
-
-read_frq <- function(file) {
-  read_delim(file, delim = "\t", skip = 1, col_names = FALSE,
-             col_types = cols(.default = "c")) %>%
-    transmute(CHROM = X1,
-              POS   = as.integer(X2),
-              N_CHR = as.integer(X4),
-              freq  = as.numeric(str_remove(X5, "^[ACGT]+:"))) %>%
-    filter(N_CHR > 0)
-}
-
-pop1 <- read_frq("pop1.frq")
-pop2 <- read_frq("pop2.frq")
-
-dxy_sites <- inner_join(pop1, pop2, by = c("CHROM", "POS"), suffix = c("_1", "_2")) %>%
-  mutate(dxy       = freq_1 * (1 - freq_2) + freq_2 * (1 - freq_1),
-         BIN_START = floor((POS - 1) / win) * win + 1)
-
-dxy_windows <- dxy_sites %>%
-  group_by(CHROM, BIN_START) %>%
-  summarise(N_VARIANTS = n(), dxy_sum = sum(dxy), .groups = "drop") %>%
-  mutate(BIN_END = BIN_START + win - 1,
-         DXY     = dxy_sum / win) %>%
-  select(CHROM, BIN_START, BIN_END, N_VARIANTS, DXY)
-
-write_tsv(dxy_windows, "dxy_windows.tsv")
-```
-
-Note the `skip = 1` and the `filter(N_CHR > 0)`. The first is there because the header line of a `.frq` file has five fields for six columns of data, so reading it as a header misaligns everything — `read.table(..., header = TRUE)` fails outright with `duplicate 'row.names' are not allowed`. The second drops the all-missing sites; leave them in and a single `-nan` turns its whole window's sum into `NA`.
-
-::: {.callout-tip collapse="true"}
-## The same thing in python
-
-```{.python}
-import polars as pl
-
-win = 10_000
-
-def read_frq(path):
-    return (
-        pl.read_csv(path, separator="\t", skip_rows=1, has_header=False,
-                    new_columns=["CHROM", "POS", "N_ALLELES", "N_CHR", "A1", "A2"])
-        .filter(pl.col("N_CHR") > 0)
-        .select(
-            "CHROM", "POS",
-            pl.col("A1").str.split(":").list.get(1).cast(pl.Float64).alias("freq"),
-        )
-    )
-
-pop1 = read_frq("pop1.frq")
-pop2 = read_frq("pop2.frq")
-
-dxy_windows = (
-    pop1.join(pop2, on=["CHROM", "POS"], suffix="_2")
-    .with_columns(
-        (pl.col("freq") * (1 - pl.col("freq_2"))
-         + pl.col("freq_2") * (1 - pl.col("freq"))).alias("dxy"),
-        (((pl.col("POS") - 1) // win) * win + 1).alias("BIN_START"),
-    )
-    .group_by("CHROM", "BIN_START")
-    .agg(pl.len().alias("N_VARIANTS"), pl.col("dxy").sum().alias("dxy_sum"))
-    .with_columns(
-        (pl.col("BIN_START") + win - 1).alias("BIN_END"),
-        (pl.col("dxy_sum") / win).alias("DXY"),
-    )
-    .select("CHROM", "BIN_START", "BIN_END", "N_VARIANTS", "DXY")
-    .sort("BIN_START")
-)
-
-dxy_windows.write_csv("dxy_windows.tsv", separator="\t")
-```
-:::
-
-### Step 3 — put it in the panel figure
-
-You now have four window tables. Before you join them, one trap: **VCFtools does not number its windows consistently.** `.windowed.pi` and `.windowed.weir.fst` start their first bin at `BIN_START = 1`, while `.Tajima.D` starts its first bin at `BIN_START = 0`. Join those two on `BIN_START` and most rows match nothing at all, silently.
-
-For the panels to line up at all, the bin size has to be the same number everywhere — the one you gave `--fst-window-size`, `--window-pi` and `--TajimaD`, and the `win` in the code above. Then give every table a window midpoint and plot against that, which sidesteps the numbering difference entirely:
-
-```{.r}
 pi   <- read_tsv("yourfile.windowed.pi")        %>% mutate(mid = (BIN_START + BIN_END) / 2)
 fst  <- read_tsv("yourfile.windowed.weir.fst")  %>% mutate(mid = (BIN_START + BIN_END) / 2)
 dxy  <- read_tsv("dxy_windows.tsv")             %>% mutate(mid = (BIN_START + BIN_END) / 2)
@@ -193,46 +62,6 @@ ggplot(stats_long, aes(x = mid, y = value)) +
 ```
 
 Plot Dxy and π on the same scale if you can — they are both per-base quantities, and seeing how close they are to each other is half the point.
-
-::: {.callout-note collapse="true"}
-## The denominator problem, and why pixy exists
-
-The division by window length above is the honest-but-approximate version of Dxy, and you should know exactly how it is wrong before you quote a number from it.
-
-Dxy needs to know how many bases were *callable* in each window: sites where you had enough data to see a difference had there been one. Your VCF only contains variant sites, so you cannot count them. Dividing by the window length assumes every base in the window was callable, which it was not — your depth, quality and missing-data filters removed some, and the pipeline never called others. The consequence is a Dxy that is systematically **too low**, by roughly the fraction of the window that was not callable.
-
-![One 12-base window, counted two ways. X1, X2 and Y1, Y2 are sequences sampled from the two populations being compared — `pop1` and `pop2` in the commands above — and every base is scored over the four between-population pairs X1–Y1, X1–Y2, X2–Y1 and X2–Y2. Redrawn for this course after Figure 1 of [Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326), which makes the same argument for π; the original is on the [pixy about page](https://pixy.readthedocs.io/en/latest/about.html).](figures/popgen/dxy_missing_data.png){.class width=100%}
-
-The figure makes the arithmetic concrete. Eight between-population differences were seen in this window, and both cases agree on that numerator. Everything hangs on what you divide it by.
-
-**Case 1 is what the code above does.** With a variants-only VCF the three shaded columns are the only rows you have. Every other base in the window is either invariant or missing and nothing in the file distinguishes the two, so you are forced to assume all twelve bases were callable in all four sequences: 12 × 4 = 48 comparisons, and Dxy = 0.167.
-
-**Case 2 is what pixy does.** Given an all-sites VCF it can see which genotypes failed the filter, so it counts only the pairs that actually exist — four comparisons at most bases, two where one sequence dropped out, none at all at the one base where every sequence failed — and divides by 38. The same eight differences now give Dxy = 0.211.
-
-The gap between those two numbers is not noise and it does not average out. It is the fraction of comparisons that were never made — 21% in this toy window — and it pushes every window in the same direction. Note also what the figure does *not* show: no amount of care with the code in Case 1 recovers the Case 2 denominator, because the information was discarded when the variants-only VCF was written.
-
-Two things follow. The *shape* of the profile along your scaffold is still informative, because the filtering was applied uniformly, so comparing windows to each other is fair as long as none of them is unusually empty — which is why you plot the variant count alongside. The *absolute value* is not something to quote in a results section, and neither is a Dxy computed this way comparable to one from another study.
-
-The proper solution is Case 2: call every site, variant and invariant, and let the tool count the comparisons it actually has. That is [pixy](https://pixy.readthedocs.io/)'s entire design brief — it computes π, Dxy and Fst in windows from an all-sites VCF, and since version 2.0 Watterson's θ and Tajima's D as well, all of them unbiased in the presence of missing data ([Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326)). If you take this kind of analysis further after the course, generating an all-sites VCF and running pixy is the step to take — it is also a good illustration of a decision made at the variant-calling stage that constrains what you can compute days later.
-
-Two smaller notes on the code. `--freq2` writes the same file with bare numbers instead of `A:0.666667`, which saves the string handling if you prefer it; the column order is the same, reference allele first. And unlike π, Dxy needs no sample-size correction: the two populations are different individuals, so the product of their allele frequencies is already an unbiased estimate, whereas π within one population compares individuals with themselves and needs the n/(n−1) term that VCFtools applies for you.
-:::
-
-::: {.callout-note collapse="true"}
-## Reading π, Tajima's D, Fst and Dxy together
-
-No one of these statistics identifies selection. The combination narrows the explanations, and this is the table to have next to your figure. Read a row as "in this window, relative to the rest of the scaffold".
-
-| π | Tajima's D | Fst | Dxy | A reading consistent with it |
-|---|---|---|---|---|
-| low | negative | high | background | A sweep, or background selection in low-recombination sequence. Fst is high because its denominator collapsed, not because the populations diverged. |
-| high | positive | high | high | Long-standing separation of the two gene pools, or balancing selection maintaining distinct alleles in each. |
-| background | ~0 | high | high | Reduced gene flow in this region with diversity intact — the pattern a real barrier would leave. |
-| low | ~0 | low | low | Functional constraint. Little variation to partition, and the populations agree because neither can tolerate change. |
-| any | any | high | high | Check the variant count first. Few variants in a window will produce a large value of almost anything. |
-
-Three cautions. Your two populations are a pairwise comparison, so a pattern seen in one pair is weaker evidence than the same pattern across several. A single scaffold shows you a fragment of the genome-wide background that outliers have to be measured against, which is the reason to compare with the other groups. And none of the four rows above is a conclusion — each is a hypothesis you would then test with the gff3, with another pair of populations, or with a dataset built for the purpose.
-:::
 
 ## PCA
 
@@ -599,17 +428,15 @@ If both say NEF, the guess was good. If they disagree with each other, think abo
 3. Which K does the cross-entropy curve favour? How different do the admixture plots look either side of it?
 4. Do the PCA and the sNMF plot tell the same story? Where exactly do they disagree?
 5. How does your mean Dxy compare with yesterday's mean π? What would it mean if the two were almost identical, and what would it mean if Dxy were substantially larger?
-6. Do your Fst peaks sit on top of peaks in Dxy, or on top of troughs in π? Which of the two explanations for a high-Fst window does your scaffold support?
-7. Yesterday's Fst between your populations was presumably low. Is that consistent with what you see today?
-8. The paper reports high gene flow. Having now seen the structure yourself, what in your output supports that, and what would you want before you believed it?
-9. Each group analysed a different scaffold. Should structure estimated from one scaffold agree between groups? What would it mean if it did not?
+6. Yesterday's Fst between your populations was presumably low. Is that consistent with what you see today?
+7. The paper reports high gene flow. Having now seen the structure yourself, what in your output supports that, and what would you want before you believed it?
+8. Each group analysed a different scaffold. Should structure estimated from one scaffold agree between groups? What would it mean if it did not?
 :::
 
 ## Before we stop
 
 - [ ] Yesterday's statistics are plotted along my scaffold, in aligned panels
-- [ ] Dxy is computed in the same windows as Fst, divided by window length, and plotted alongside π
-- [ ] I can say what a high-Fst window with a flat Dxy means, and what it does not mean
+- [ ] π, Tajima's D, Fst and Dxy are all in that figure, plotted against a window midpoint
 - [ ] I have a PCA, with the eigenvalues plotted as well as the components
 - [ ] My PCA is coloured by population and by at least one technical variable
 - [ ] I have an sNMF run with `ploidy = 2`, and a cross-entropy plot
@@ -621,9 +448,6 @@ If both say NEF, the guess was good. If they disagree with each other, think abo
 - [LEA package documentation](https://bioconductor.org/packages/release/bioc/html/LEA.html) — `vcf2geno`, `snmf`, `cross.entropy` and `Q`
 - [vcf2geno reference](https://rdrr.io/bioc/LEA/man/vcf2geno.html) — the example code above
 - [PLINK 1.9 documentation](https://www.cog-genomics.org/plink/1.9/) — `--pca`, `--allow-extra-chr`, `--double-id`, `--r2`
-- [pixy documentation](https://pixy.readthedocs.io/) — π, Dxy and Fst done properly, from an all-sites VCF
-- [Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326) — why missing data biases Dxy, and what pixy does about it
-- [Cruickshank & Hahn 2014](https://doi.org/10.1111/mec.12796) — the reanalysis behind the Fst-versus-Dxy argument on this page
 - [The paper](https://onlinelibrary.wiley.com/doi/full/10.1111/mec.16369) — compare your structure results with theirs
 - [Session 4](04_pop_stats.qmd) — the statistics these plots sit alongside
 
@@ -639,8 +463,5 @@ If both say NEF, the guess was good. If they disagree with each other, think abo
 | sNMF gives different answers each time | Too few repetitions, or genuinely unstable at that K |
 | Ancestry proportions look plausible but odd | `ploidy` does not match the data, or K is too small |
 | The cross-entropy curve never levels off | Little real structure, or K not extended far enough |
-| `read.table` on a `.frq` file gives `duplicate 'row.names' are not allowed` | Its header line has five fields for six columns — read with `skip = 1` and no header |
-| One window of Dxy comes out as `NA` | An all-missing site in it (`N_CHR` of 0, frequency `-nan`) — filter on `N_CHR > 0` |
 | Tajima's D will not join onto the other window tables | `.Tajima.D` numbers bins from 0, `.windowed.pi` and `.windowed.weir.fst` from 1 — join on a midpoint |
-| Dxy looks implausibly low | Divided by window length while much of the window was never callable — see the denominator box |
 :::
