@@ -62,11 +62,7 @@ wc -l samplesheet.csv
 
 ### Opening HTML reports
 
-The QC reports are HTML files on the cluster, and you need a browser to read them. Three ways, in order of convenience:
-
-1. Start a VS Code session through [Open OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html). Today we'll do mostly light tasks so `1 core` is sufficient.
-2. Open the file in VS Code with a preview extension 
-3. Or copy it to your laptop with `scp` and open it locally
+The QC reports are HTML files on the cluster, and you need a browser to read them. Copy the file to your laptop with `scp` and open it locally
 
 ```bash
 # from your laptop
@@ -76,6 +72,7 @@ scp -r <username>@kebnekaise.hpc2n.umu.se:/proj/.../results/multiqc /path/locall
 ::: {.callout-tip}
 MultiQC reports are self-contained single HTML files, so copying one to your laptop gives you a report that still works offline. FastQC reports are the same. This is a good format to send to a collaborator, or to attach to a thesis appendix.
 :::
+
 
 ## Part 1: FastQC
 
@@ -245,16 +242,31 @@ What is *not* acceptable is coverage that varies systematically with something y
 
 ## Part 4: The VCF
 
+### Before you start
+
+1. Start another VS Code session [OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html).
+
+2. Open a terminal (in your VS Code session)
+
+3. Activate the pixi environment
+
+4. `cd` to the `nfcore-sarek` in your groups directory
+
+
+### Have a look at the VCF file.
+
 Everything above was about whether to trust the data. Now we look at the data itself.
 
 ```bash
 ls results/variant_calling/haplotypecaller/joint_variant_calling/
 ```
 
-::: {.callout-warning}
-You may find two VCFs here: `joint_germline.vcf.gz` and `joint_germline_recalibrated.vcf.gz`. The second has had GATK's variant quality score recalibration (VQSR) applied, which is a machine-learning filter trained on curated sets of known true variants.
+`results` might be a different name, it depends on the `outdir` in the `params.yaml` file you used to run the pipeline yesterday.
 
-Those training sets exist for humans. They do not exist for birch. Use the unrecalibrated `joint_germline.vcf.gz`, and filter it ourselves on explicit, defensible thresholds this afternoon — which is what we would have to do anyway for any non-model organism.
+::: {.callout-note}
+If the `GATK BaseRecalibrator` step was included when running the pipeline you may find two VCFs here: `joint_germline.vcf.gz` and `joint_germline_recalibrated.vcf.gz`. The second has had GATK's variant quality score recalibration (VQSR) applied, which is a machine-learning filter trained on curated sets of known true variants.
+
+Those training sets exist for humans. They do not exist for birch. You should only have `joint_germline.vcf.gz`.
 :::
 
 ### Looking at a VCF without regretting it
@@ -400,6 +412,8 @@ So an unusual pattern of heterozygosity in one sample is a question worth taking
 :::
 
 ### Hands-on
+
+Again, have a look at what the different options do. Either directly in the terminal `bcftools --help` or in the [BCFtools manual](https://samtools.github.io/bcftools/bcftools.html).
 
 ```bash
 VCF=results/variant_calling/haplotypecaller/joint_variant_calling/joint_germline.vcf.gz
