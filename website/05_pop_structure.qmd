@@ -33,11 +33,20 @@ Plot them one above the other on a shared axis. A region that stands out in all 
 There are four panels rather than three, because yesterday finished with [Dxy](04_pop_stats.qmd) in the same windows. Plot it alongside π: the two are both per-base quantities, and an Fst peak only becomes interpretable next to them.
 :::
 
+## Before you start
+
+Today, for the plotting we'll use Rstudio OnDemand (if you rather use python let me know and I can help you set it up in VS Code).
+
+1. Start a Rstudio session [OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html).
+
+
 ## Plotting yesterday's statistics
 
 You have four window tables from yesterday — π, Tajima's D, Fst, and the [Dxy](04_pop_stats.qmd) you built at the end of the afternoon. Before you join them, one trap: **VCFtools does not number its windows consistently.** `.windowed.pi` and `.windowed.weir.fst` start their first bin at `BIN_START = 1`, while `.Tajima.D` starts its first bin at `BIN_START = 0`. Join those two on `BIN_START` and most rows match nothing at all, silently.
 
 For the panels to line up at all, the bin size has to be the same number everywhere — the one you gave `--fst-window-size`, `--window-pi` and `--TajimaD`, and the `win` in the code below. Then give every table a window midpoint and plot against that, which sidesteps the numbering difference entirely:
+
+### π, Tajima's D, Fst, and Dxy
 
 ```{.r}
 win <- 10000   # the bin size you used yesterday
@@ -63,129 +72,23 @@ ggplot(stats_long, aes(x = mid, y = value)) +
 
 Plot Dxy and π on the same scale if you can — they are both per-base quantities, and seeing how close they are to each other is half the point.
 
-## PCA
-
-Replace underscores with nothing
-
-```{.bash}
-VCF=your_scaffold_filtered.vcf
-sed "s/_//g" "$VCF" > "${VCF%.vcf}_renamed.vcf"
-```
-
-Run PCA generation through plink
-
-```{.bash}
-plink --vcf "${VCF%.vcf}_renamed.vcf" --allow-extra-chr --pca
-```
-
-::: {.callout-note collapse="true"}
-## Why the underscores have to go, and a shell trap in the original
-
-PLINK reads a VCF's sample names into a `.fam` file with two identifier columns, a family ID and an individual ID, and it splits names containing an underscore between the two. Watch what it does to our naming convention:
-
-```text
-sample in VCF      FID     IID
-Bil_01       ->    Bil     01
-Her_03       ->    Her     03
-```
-
-The sample is now called `01`, in a family called `Bil`. Every downstream step that matches on the individual name then fails or, worse, silently matches the wrong thing. Stripping the underscores first keeps each name whole, so `Bil01` appears as both the family and the individual ID — which is exactly what the R code below depends on when it reads column `V1` and calls it `ID`.
-
-There is a cleaner, more surgical alternative worth knowing:
-
-```{.bash}
-plink --vcf "$VCF" --allow-extra-chr --double-id --pca
-```
-
-`--double-id` tells PLINK to use the whole sample name for both ID columns and not split on the underscore at all, which leaves your VCF untouched.
-
-**The shell trap.** The original form of the first command was:
-
-```{.bash}
-sed "s/_//g" $VCF > $VCF_renamed.vcf
-```
-
-In bash, `$VCF_renamed` is not "the variable `VCF` followed by the text `_renamed`" — it is a *different variable*, named `VCF_renamed`, which does not exist. It expands to nothing, so the command writes to a file called `.vcf` and your real output never appears. Underscores are legal in variable names, which is precisely why this fails silently. If you want to append text to a variable, brace it: `${VCF}_renamed.vcf`.
-
-Also note what the `sed` affects: it removes every underscore in the whole file, including from chromosome and scaffold names. If your scaffold is called `scaffold_12` it is now `scaffold12`, which matters when you cross-reference positions against the GFF3.
-:::
-
-::: {.callout-tip}
-
-plink v1.9 is a lot better and more reliable than plink v2. Always check which version of your software is best suited to your needs!
-
-:::
-
-::: {.callout-note collapse="true"}
-## What `--allow-extra-chr` is for, and the warning you will see
-
-PLINK was written for human data and expects chromosomes named 1–22, X, Y and MT. A scaffold name from a fungal assembly is none of those, and without `--allow-extra-chr` PLINK stops rather than guessing. This is the same human-centric assumption we met in the pipeline on Tuesday, in a different tool.
-
-You will also probably see a warning recommending a minor allele frequency filter. Take it seriously: a PCA is strongly influenced by rare variants, and singletons — variants seen in exactly one individual — can pull that individual away from everyone else and produce a component that describes nothing but sequencing noise. Try the PCA with and without `--maf`, and see whether your conclusions survive.
-:::
+### PCA
 
 ```{.r}
 #PCA
-pca_eigenval = read.table("teaching/forest_popgen/plink.eigenval", header = F, sep = " ")
-pca_eigenvec = read.delim("teaching/forest_popgen/plink.eigenvec", header = F, sep = " ")
+pca_eigenval = read.table("plink.eigenval", header = F, sep = " ")
+pca_eigenvec = read.delim("plink.eigenvec", header = F, sep = " ")
 
 names(pca_eigenvec)[names(pca_eigenvec) == 'V1'] <- 'ID'
-pca_eigenvec = pca_eigenvec %>%
-  mutate(Population = case_when(
-    startsWith(ID, "BIL") ~ "bil",
-    startsWith(ID, "BNP") ~ "bnp",
-    startsWith(ID, "Her") ~ "her",
-    startsWith(ID, "Iss") ~ "iss",
-    startsWith(ID, "Kai") ~ "kai",
-    startsWith(ID, "Koi") ~ "koi",
-    startsWith(ID, "Kot") ~ "kot",
-    startsWith(ID, "Luu") ~ "luu",
-    startsWith(ID, "Met") ~ "met",
-    startsWith(ID, "Mor") ~ "mor",
-    startsWith(ID, "Mus") ~ "mus",
-    startsWith(ID, "Myl") ~ "myl",
-    startsWith(ID, "Pam") ~ "pam",
-    startsWith(ID, "Pat") ~ "pat",
-    startsWith(ID, "Pet") ~ "pet",
-    startsWith(ID, "Puk") ~ "puk",
-    startsWith(ID, "Rus") ~ "rus",
-    startsWith(ID, "Sig") ~ "sig",
-    startsWith(ID, "Skj") ~ "skj",
-    startsWith(ID, "eSK") ~ "skj",
-    startsWith(ID, "Spk") ~ "spk",
-    startsWith(ID, "Sus") ~ "sus",
-    startsWith(ID, "Ulv") ~ "ulv",
-    startsWith(ID, "Van") ~ "van",
-    startsWith(ID, "Ves") ~ "ves"))
+
+# metadata.tsv has one row per sample: ID, Population, Location
+metadata = read.delim("metadata.tsv", header = T, sep = "\t")
 
 pca_eigenvec = pca_eigenvec %>%
-  mutate(Location = case_when(
-    startsWith(ID, "BIL") ~ "Sweden",
-    startsWith(ID, "BNP") ~ "Poland",
-    startsWith(ID, "Her") ~ "SWF",
-    startsWith(ID, "Iss") ~ "NEF",
-    startsWith(ID, "Kai") ~ "NEF",
-    startsWith(ID, "Koi") ~ "NEF",
-    startsWith(ID, "Kot") ~ "SWF",
-    startsWith(ID, "Luu") ~ "SWF",
-    startsWith(ID, "Met") ~ "SWF",
-    startsWith(ID, "Mor") ~ "Norway",
-    startsWith(ID, "Mus") ~ "SWF",
-    startsWith(ID, "Myl") ~ "SWF",
-    startsWith(ID, "Pam") ~ "NEF",
-    startsWith(ID, "Pat") ~ "NEF",
-    startsWith(ID, "Pet") ~ "SWF",
-    startsWith(ID, "Puk") ~ "SWF",
-    startsWith(ID, "Rus") ~ "Russia",
-    startsWith(ID, "Sig") ~ "Norway",
-    startsWith(ID, "Skj") ~ "Norway",
-    startsWith(ID, "eSK") ~ "Norway",
-    startsWith(ID, "Spk") ~ "Norway",
-    startsWith(ID, "Sus") ~ "SWF",
-    startsWith(ID, "Ulv") ~ "NEF",
-    startsWith(ID, "Van") ~ "NEF",
-    startsWith(ID, "Ves") ~ "SWF"
-  ))
+  left_join(metadata, by = "ID")
+
+# check that every sample got a population assigned
+sum(is.na(pca_eigenvec$Population))
 
 row_id <- seq(1, nrow(pca_eigenval))
 pca_eigenval$row_id = row_id
@@ -198,32 +101,6 @@ ggplot(pca_eigenval, aes(x = row_id, y = V1)) +
 ggplot(pca_eigenvec, aes(x= V4, y= V3, col = Population)) +
   geom_point()
 ```
-
-::: {.callout-note collapse="true"}
-## Which column is which
-
-`--pca` writes two files, and knowing their layout saves a lot of confusion:
-
-| File | Contents |
-|---|---|
-| `plink.eigenval` | One row per component, holding its eigenvalue |
-| `plink.eigenvec` | One row per individual: family ID, individual ID, then one column per component |
-
-So in `plink.eigenvec`, read as a headerless table:
-
-| Column | Holds |
-|---|---|
-| `V1` | Family ID — the sample name, once the underscores are gone |
-| `V2` | Individual ID — the same name again |
-| `V3` | PC1 |
-| `V4` | PC2 |
-| `V5` | PC3 |
-| `V6` | PC4 |
-
-The plot in the code above therefore puts PC2 on the x axis and PC1 on the y. For the other pairs you were asked for, PC2 against PC3 is `V4` and `V5`, and PC3 against PC4 is `V5` and `V6`.
-
-Two notes on the code as written. The file paths are from my machine, so change them to yours. And a PCA has no inherent orientation — the sign of a component is arbitrary, so your plot may be a mirror image of your neighbour's even when the analysis is identical. That is not a mistake, and it is a good reason never to describe a result as "on the left".
-:::
 
 ::: {.callout-note collapse="true"}
 ## What a PCA of genotypes is actually doing
@@ -244,7 +121,7 @@ So before concluding anything: colour your PCA by sequencing depth and by missin
 Use scaffolds where _ are removed. This step is usually very memory intensive, so splitting the dataset into scaffolds is usually necessary. Under normal assumptions you would not expect unique chromosomes to be linked
 
 ```{.bash}
-plink --vcf $VCF_renamed.vcf --allow-extra-chr --out plink-test --r2 --ld-window-r2 0 --ld-window 0 --ld-window-kb 8000 
+plink --vcf --allow-extra-chr --out plink-test --r2 --ld-window-r2 0 --ld-window 0 --ld-window-kb 8000 
 ```
 
 ```{.r}
