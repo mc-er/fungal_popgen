@@ -250,22 +250,10 @@ Key:
 Hold on to that `kai` question. It is a small, real, checkable claim about the dataset, and by the end of tomorrow you will have two independent ways of testing it: where `kai` individuals sit in a PCA, and which ancestry cluster they are assigned in the sNMF analysis. Few exercises in a course have an answer that is genuinely unknown to the person setting them.
 :::
 
-### To change the header of a column in R
-
-```{.r}
- names(df)[names(df) == 'old.var.name'] <- 'new.var.name'
-```
-
-### A basic barplot in ggplot.
-
-```{.r}
-ggplot(input_file, aes(x=Individual, y =Mean.Depth, fill=Population)) +
-geom_bar(stat = "identity") +
-facet_wrap(~Location, scales = "free_x")
-```
+Which ever way you make the `metadata` table, save it as a `metadata.tsv` (similar as a `csv` but tab separated instead of comma separated). We will use this information tomorrow too.
 
 ::: {.callout-note collapse="true"}
-## What `facet_wrap` buys you here
+## What `facet_wrap` does for you in the plot examples above
 
 `facet_wrap(~Location, scales = "free_x")` splits one crowded plot into one small panel per location, each with its own x axis. With twenty-five populations on a single axis the labels are unreadable and nothing is comparable; split by location, you can see at a glance whether, say, the Norwegian samples were sequenced more deeply than the Finnish ones.
 
@@ -281,9 +269,46 @@ On Tuesday morning you might have gotten to the part about writing a loop that p
 Two languages, one principle: never type out a mapping you can derive from the data. A typo in a hand-made population assignment will not announce itself — it will just quietly move one individual into the wrong group and bias every comparison that uses it.
 :::
 
+## Before you start
+
+The first thing we will do is to extract your groups scaffold form the vcf file provided by the paper.
+
+1. Start another VS Code session [OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html).
+
+2. Open a terminal (in your VS Code session)
+
+3. Activate the pixi environment
+
+4. Subset the vcf file and save your vcf in your group directory. 
+
+    We can do three steps simultaneously here.
+    - Extract your scaffold `--chr`
+    - Remove indels, we do not need them for downstream analyses `--remove-indels`
+    - Keep only bi-allelic sites `--min-alleles 2 --max-alleles 2`
+
+    ```{.bash}
+    vcftools --vcf --chr --remove-indels --min-alleles 2 --max-alleles 2 --recode
+    ```
+5. Choose two populations and make population files for the Fst calculation. You can of course choose more populations if you feel like you have time.
+
+::: {.callout-tip}
+You can use the metadata file you created earlier and use `grep` and `cut` to extract the samples for your populations of interest. 
+:::
+
+::: {.callout-note collapse="true"}
+## Why remove indels, and why only two alleles?
+
+Neither of these is housekeeping — both are assumptions you are choosing to make.
+
+**Indels** are harder to call correctly from short reads than substitutions, because they require the aligner to have placed a gap in exactly the right position. In repetitive sequence it frequently does not. Most of the statistics below are also *defined* for single-nucleotide polymorphisms, so an indel in the input is at best ignored and at worst mishandled.
+
+**Bi-allelic sites** are sites with exactly one alternative allele. Tajima's D, Fst and the site frequency spectrum are all formulated in terms of two alleles at a site, so sites with three or more are excluded rather than approximated. Genuine tri-allelic sites exist, but at the depth and sample size we have, a third allele is more often a mapping artefact than biology.
+
+Both filters make your data cleaner and your dataset smaller. Note in your log how many sites each one removed.
+:::
 
 
-## Assessing quality of the VCF
+## Step 1: Assessing quality of the VCF
 
 We will use VCFtools for most of this session. Have a look at the VCFtools manual to see the range of possible functions within this software (<https://vcftools.sourceforge.net/man_latest.html>).
 
@@ -321,7 +346,7 @@ Next, we want to see what the quality per site is
 vcftools --vcf --site-quality
 ```
 
-I prefer analysing these outputs in R. From there, decide on upper and lower boundaries to filter the variants on your scaffold. Justify why you think these filtering criteria are suitable.
+I prefer analysing these outputs in python but feel free to use R if you are more at home with it. From there, decide on upper and lower boundaries to filter the variants on your scaffold. Justify why you think these filtering criteria are suitable.
 
 ::: {.callout-note collapse="true"}
 ## Which file each option writes
@@ -357,6 +382,9 @@ vcftools --vcf --missing-site
 ```
 
 An individual missing most of its genotypes contributes almost nothing except noise, and is a candidate for removal with `--remove-indv`. A site missing in half the individuals is a candidate for removal with `--max-missing`.
+:::
+
+## Step 2: Filtering the VCF
 
 Once you have decided, your filters go in one command rather than several, so that the log records the whole decision in one place:
 
@@ -365,39 +393,9 @@ vcftools --vcf --minDP --minQ --max-missing --recode --recode-INFO-all --out
 ```
 
 `--recode-INFO-all` is worth knowing about: a plain `--recode` drops the `INFO` fields from the output VCF, which is a surprise you only want to have once.
-:::
 
-## Statistics per Chromosome
 
-Keep only the scaffold your group is working on in your folder
-
-```{.bash}
-vcftools --vcf --chr --recode
-```
-
-For downstream analyses, we need to remove all indels from the VCF
-
-```{.bash}
-vcftools --vcf --remove-indels --recode
-```
-
-For most analyses, we only consider bi-allelic sites
-
-```{.bash}
-vcftools --vcf --min-alleles 2 --max-alleles 2 --recode
-```
-
-::: {.callout-note collapse="true"}
-## Why remove indels, and why only two alleles?
-
-Neither of these is housekeeping — both are assumptions you are choosing to make.
-
-**Indels** are harder to call correctly from short reads than substitutions, because they require the aligner to have placed a gap in exactly the right position. In repetitive sequence it frequently does not. Most of the statistics below are also *defined* for single-nucleotide polymorphisms, so an indel in the input is at best ignored and at worst mishandled.
-
-**Bi-allelic sites** are sites with exactly one alternative allele. Tajima's D, Fst and the site frequency spectrum are all formulated in terms of two alleles at a site, so sites with three or more are excluded rather than approximated. Genuine tri-allelic sites exist, but at the depth and sample size we have, a third allele is more often a mapping artefact than biology.
-
-Both filters make your data cleaner and your dataset smaller. Note in your log how many sites each one removed.
-:::
+## Step 3: Produce a couple of statistics from the filtered VCF
 
 Look at allele frequency
 
@@ -446,7 +444,7 @@ Window size is a choice you are making, not a detail. Too small and each window 
 Watch out for one trap in particular: a window containing almost no callable sites can show spuriously high or low diversity. Always plot the number of variants per window alongside π, so you can see which points are supported by data.
 :::
 
-Fst. Here, create a file of individuals from 6 populations (2 SWF, 2 NEF, Sweden, Poland) that you will use as pop1 and pop2 to do a pairwise Fst analysis to determine what the fixation index is. I have made a list of the individuals per population that you can find in the course repo on Github.
+Fst. Use the population files you made earlier as pop1 and pop2 to do a pairwise Fst analysis to determine what the fixation index is. If you have more than two populations run this command for each population pair.
 
 ```{.bash}
 vcftools --vcf --weir-fst-pop pop1 --weir-fst-pop pop2 --fst-window-size
@@ -605,7 +603,7 @@ dxy_windows.write_csv("dxy_windows.tsv", separator="\t")
 ```
 :::
 
-::: {.callout-note collapse="true"}
+::: {.callout-note}
 ## The denominator problem, and why pixy exists
 
 The division by window length above is the honest-but-approximate version of Dxy, and you should know exactly how it is wrong before you quote a number from it.
@@ -629,7 +627,7 @@ The proper solution is Case 2: call every site, variant and invariant, and let t
 Two smaller notes on the code. `--freq2` writes the same file with bare numbers instead of `A:0.666667`, which saves the string handling if you prefer it; the column order is the same, reference allele first. And unlike π, Dxy needs no sample-size correction: the two populations are different individuals, so the product of their allele frequencies is already an unbiased estimate, whereas π within one population compares individuals with themselves and needs the n/(n−1) term that VCFtools applies for you.
 :::
 
-::: {.callout-note collapse="true"}
+::: {.callout-note}
 ## Reading π, Tajima's D, Fst and Dxy together
 
 No one of these statistics identifies selection. The combination narrows the explanations, and this is the table to have beside the figure you will build from these windows tomorrow morning. Read a row as "in this window, relative to the rest of the scaffold".
