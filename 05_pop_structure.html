@@ -110,6 +110,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -313,6 +342,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#dxy-along-your-scaffold" id="toc-dxy-along-your-scaffold" class="nav-link" data-scroll-target="#dxy-along-your-scaffold">Dxy along your scaffold</a>
+  <ul class="collapse">
+  <li><a href="#step-1-allele-frequencies-one-population-at-a-time" id="toc-step-1-allele-frequencies-one-population-at-a-time" class="nav-link" data-scroll-target="#step-1-allele-frequencies-one-population-at-a-time">Step 1 — allele frequencies, one population at a time</a></li>
+  <li><a href="#step-2-per-site-dxy-summed-into-windows" id="toc-step-2-per-site-dxy-summed-into-windows" class="nav-link" data-scroll-target="#step-2-per-site-dxy-summed-into-windows">Step 2 — per-site Dxy, summed into windows</a></li>
+  <li><a href="#step-3-put-it-in-the-panel-figure" id="toc-step-3-put-it-in-the-panel-figure" class="nav-link" data-scroll-target="#step-3-put-it-in-the-panel-figure">Step 3 — put it in the panel figure</a></li>
+  </ul></li>
   <li><a href="#pca" id="toc-pca" class="nav-link" data-scroll-target="#pca">PCA</a></li>
   <li><a href="#ld-we-are-not-going-to-do-this-in-the-course-today" id="toc-ld-we-are-not-going-to-do-this-in-the-course-today" class="nav-link" data-scroll-target="#ld-we-are-not-going-to-do-this-in-the-course-today">LD (We are not going to do this in the course today)</a></li>
   <li><a href="#population-structure" id="toc-population-structure" class="nav-link" data-scroll-target="#population-structure">Population Structure</a></li>
@@ -358,7 +393,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Finish plotting the statistics from yesterday — π, Tajima’s D and Fst along your scaffold</li>
+<li>Add Dxy to yesterday’s windowed statistics, and plot all four — π, Tajima’s D, Fst and Dxy — along your scaffold</li>
 <li>Run a PCA on the genotypes and plot it</li>
 <li>Run sNMF, choose a value of K, and make an admixture plot</li>
 <li>Put the two side by side and decide what they are telling you, and what they are not</li>
@@ -391,18 +426,269 @@ Note
 <div class="callout-body-container callout-body">
 <p>Before starting anything new, finish the plots from <a href="./04_pop_stats.html">Session 4</a>: nucleotide diversity, Tajima’s D and Fst along your scaffold, with the position on the x axis.</p>
 <p>Plot them one above the other on a shared axis. A region that stands out in all three is the thing you spent yesterday looking for, and it is much easier to see in aligned panels than in three separate figures. Remember to plot the number of variants per window as well, so you can tell a real feature from an empty window.</p>
+<p>One addition before you draw it: the next section adds a fourth statistic, Dxy, to the same windows. Compute it first and the figure has four panels instead of three — and, more to the point, an Fst peak in it becomes interpretable.</p>
 </div>
 </div>
+</section>
+<section id="dxy-along-your-scaffold" class="level2">
+<h2 class="anchored" data-anchor-id="dxy-along-your-scaffold">Dxy along your scaffold</h2>
+<p>Yesterday you measured two kinds of thing. π and Tajima’s D describe variation <em>within</em> a population. Fst describes how that variation is <em>partitioned</em> between two populations. Dxy describes a third thing that neither of them captures: the absolute number of differences between the two populations, per base of sequence.</p>
+<p>VCFtools has no <code>--dxy</code> option, so we build it from per-population allele frequencies. It costs two commands and about ten lines of code, and it is what turns yesterday’s Fst peaks from a curiosity into something you can interpret.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Why Dxy adds something that Fst and Tajima’s D cannot
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Fst is a ratio, and the denominator is diversity.</strong> Fst asks what <em>proportion</em> of the variation sits between the populations rather than within them. Written as Hudson’s estimator it is</p>
+<p><span class="math display">\[F_{ST} \approx 1 - \frac{\bar{\pi}_{within}}{\pi_{between}}\]</span></p>
+<p>so there are two entirely different ways for Fst to go up in a window. The populations can genuinely become more different from each other — the numerator rises. Or the populations can each lose diversity, from a selective sweep or from background selection in a region of low recombination — the denominator falls, and Fst rises without the two gene pools having diverged at all. Fst alone cannot tell you which happened, because both show up as the same number.</p>
+<p><strong>Dxy has no such denominator.</strong> It is the average number of differences per base between one sequence drawn from population 1 and one drawn from population 2, counted directly. It does not care how variable either population is internally. Under a clean split it grows with the time since the two gene pools last exchanged genes, and it carries a memory of the diversity of the ancestral population they came from. A genuine barrier to gene flow raises both Fst and Dxy. Linked selection within populations raises Fst and leaves Dxy flat.</p>
+<p>That distinction is not a technicality. A well-known reanalysis of “genomic islands of speciation” found that many reported islands were high-Fst, <em>low</em>-Dxy regions — reduced diversity rather than reduced gene flow, which is close to the opposite of the published conclusion (<a href="https://doi.org/10.1111/mec.12796">Cruickshank &amp; Hahn 2014</a>).</p>
+<p><strong>Tajima’s D answers a different question again.</strong> It uses only one population, and only the <em>shape</em> of its allele frequency spectrum — whether rare variants are over- or under-represented relative to a constant-size neutral population. It is sensitive to a recent sweep or a population expansion, and silent on whether the second population is involved at all. Negative D tells you something has happened inside one gene pool. Dxy tells you whether the two gene pools are actually separated.</p>
+<p><strong>For this species, the expectation is specific.</strong> The paper reports high gene flow, so if the populations are exchanging genes freely they are effectively one gene pool, and Dxy should come out close to the π you measured yesterday, flat along the scaffold. A window where Fst climbs but Dxy stays at the background level is linked selection inside the populations. A window where both climb is the rarer and more interesting case, and worth taking to the gff3.</p>
+</div>
+</div>
+<section id="step-1-allele-frequencies-one-population-at-a-time" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-allele-frequencies-one-population-at-a-time">Step 1 — allele frequencies, one population at a time</h3>
+<p>Use the <em>same two population files</em> you used for Fst yesterday, so that the two statistics describe the same comparison.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">VCF</span><span class="op">=</span>your_scaffold_filtered.vcf</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="at">--keep</span> pop1 <span class="at">--freq</span> <span class="at">--out</span> pop1</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="at">--keep</span> pop2 <span class="at">--freq</span> <span class="at">--out</span> pop2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each command writes a <code>.frq</code> file with one row per site in the VCF — not one row per site that is variable <em>in that population</em>, which is what makes the next step a straightforward join:</p>
+<pre class="text"><code>CHROM       POS   N_ALLELES  N_CHR  {ALLELE:FREQ}
+scaffold_1  1030  2          12     A:0.666667  G:0.333333</code></pre>
+<p>Two things about that file matter below. Column 5 holds the reference allele in both files, so comparing column 5 to column 5 compares like with like. And <code>N_CHR</code> is the number of chromosomes actually genotyped in that population at that site — twice the number of individuals with a call — so a site where the whole population is missing gives <code>N_CHR</code> of 0 and a frequency printed as <code>-nan</code>.</p>
+</section>
+<section id="step-2-per-site-dxy-summed-into-windows" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-per-site-dxy-summed-into-windows">Step 2 — per-site Dxy, summed into windows</h3>
+<p>At a biallelic site where the reference allele has frequency <span class="math inline">\(p_1\)</span> in population 1 and <span class="math inline">\(p_2\)</span> in population 2, the probability that a sequence drawn from each population differs at that site is</p>
+<p><span class="math display">\[d = p_1(1 - p_2) + p_2(1 - p_1)\]</span></p>
+<p>— the chance of drawing the reference allele from one and the alternative from the other, either way round.</p>
+<p>Dxy for a window is the sum of <span class="math inline">\(d\)</span> over the sites in that window divided by the <strong>number of bases in the window</strong>, not by the number of variants in it. Invariant sites contribute nothing to the numerator, but they belong in the denominator, because Dxy is a per-base quantity. Divide by the variant count instead and you get a number that cannot be compared between windows, because a window with few variants is then scored as if each of them represented the whole window.</p>
+<p>Use the same window size you gave <code>--fst-window-size</code>. The code below reproduces VCFtools’ own window labelling — 1–10000, 10001–20000 and so on — so the output joins straight onto your <code>.windowed.weir.fst</code> file.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>win <span class="ot">&lt;-</span> <span class="dv">10000</span>   <span class="co"># the same number you gave --fst-window-size</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>read_frq <span class="ot">&lt;-</span> <span class="cf">function</span>(file) {</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_delim</span>(file, <span class="at">delim =</span> <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>, <span class="at">skip =</span> <span class="dv">1</span>, <span class="at">col_names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transmute</span>(<span class="at">CHROM =</span> X1,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>              <span class="at">POS   =</span> <span class="fu">as.integer</span>(X2),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">N_CHR =</span> <span class="fu">as.integer</span>(X4),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">freq  =</span> <span class="fu">as.numeric</span>(<span class="fu">str_remove</span>(X5, <span class="st">"^[ACGT]+:"</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(N_CHR <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>pop1 <span class="ot">&lt;-</span> <span class="fu">read_frq</span>(<span class="st">"pop1.frq"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>pop2 <span class="ot">&lt;-</span> <span class="fu">read_frq</span>(<span class="st">"pop2.frq"</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>dxy_sites <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(pop1, pop2, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"CHROM"</span>, <span class="st">"POS"</span>), <span class="at">suffix =</span> <span class="fu">c</span>(<span class="st">"_1"</span>, <span class="st">"_2"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">dxy       =</span> freq_1 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> freq_2) <span class="sc">+</span> freq_2 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> freq_1),</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">BIN_START =</span> <span class="fu">floor</span>((POS <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> win) <span class="sc">*</span> win <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>dxy_windows <span class="ot">&lt;-</span> dxy_sites <span class="sc">%&gt;%</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(CHROM, BIN_START) <span class="sc">%&gt;%</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">N_VARIANTS =</span> <span class="fu">n</span>(), <span class="at">dxy_sum =</span> <span class="fu">sum</span>(dxy), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">BIN_END =</span> BIN_START <span class="sc">+</span> win <span class="sc">-</span> <span class="dv">1</span>,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">DXY     =</span> dxy_sum <span class="sc">/</span> win) <span class="sc">%&gt;%</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(CHROM, BIN_START, BIN_END, N_VARIANTS, DXY)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="fu">write_tsv</span>(dxy_windows, <span class="st">"dxy_windows.tsv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Note the <code>skip = 1</code> and the <code>filter(N_CHR &gt; 0)</code>. The first is there because the header line of a <code>.frq</code> file has five fields for six columns of data, so reading it as a header misaligns everything — <code>read.table(..., header = TRUE)</code> fails outright with <code>duplicate 'row.names' are not allowed</code>. The second drops the all-missing sites; leave them in and a single <code>-nan</code> turns its whole window’s sum into <code>NA</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>The same thing in python
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>win <span class="op">=</span> <span class="dv">10_000</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_frq(path):</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        pl.read_csv(path, separator<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, skip_rows<span class="op">=</span><span class="dv">1</span>, has_header<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                    new_columns<span class="op">=</span>[<span class="st">"CHROM"</span>, <span class="st">"POS"</span>, <span class="st">"N_ALLELES"</span>, <span class="st">"N_CHR"</span>, <span class="st">"A1"</span>, <span class="st">"A2"</span>])</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">filter</span>(pl.col(<span class="st">"N_CHR"</span>) <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        .select(</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"CHROM"</span>, <span class="st">"POS"</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            pl.col(<span class="st">"A1"</span>).<span class="bu">str</span>.split(<span class="st">":"</span>).<span class="bu">list</span>.get(<span class="dv">1</span>).cast(pl.Float64).alias(<span class="st">"freq"</span>),</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>pop1 <span class="op">=</span> read_frq(<span class="st">"pop1.frq"</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>pop2 <span class="op">=</span> read_frq(<span class="st">"pop2.frq"</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>dxy_windows <span class="op">=</span> (</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    pop1.join(pop2, on<span class="op">=</span>[<span class="st">"CHROM"</span>, <span class="st">"POS"</span>], suffix<span class="op">=</span><span class="st">"_2"</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"freq"</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pl.col(<span class="st">"freq_2"</span>))</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> pl.col(<span class="st">"freq_2"</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pl.col(<span class="st">"freq"</span>))).alias(<span class="st">"dxy"</span>),</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        (((pl.col(<span class="st">"POS"</span>) <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> win) <span class="op">*</span> win <span class="op">+</span> <span class="dv">1</span>).alias(<span class="st">"BIN_START"</span>),</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    .group_by(<span class="st">"CHROM"</span>, <span class="st">"BIN_START"</span>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    .agg(pl.<span class="bu">len</span>().alias(<span class="st">"N_VARIANTS"</span>), pl.col(<span class="st">"dxy"</span>).<span class="bu">sum</span>().alias(<span class="st">"dxy_sum"</span>))</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"BIN_START"</span>) <span class="op">+</span> win <span class="op">-</span> <span class="dv">1</span>).alias(<span class="st">"BIN_END"</span>),</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"dxy_sum"</span>) <span class="op">/</span> win).alias(<span class="st">"DXY"</span>),</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"CHROM"</span>, <span class="st">"BIN_START"</span>, <span class="st">"BIN_END"</span>, <span class="st">"N_VARIANTS"</span>, <span class="st">"DXY"</span>)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"BIN_START"</span>)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>dxy_windows.write_csv(<span class="st">"dxy_windows.tsv"</span>, separator<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="step-3-put-it-in-the-panel-figure" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-put-it-in-the-panel-figure">Step 3 — put it in the panel figure</h3>
+<p>You now have four window tables. Before you join them, one trap: <strong>VCFtools does not number its windows consistently.</strong> <code>.windowed.pi</code> and <code>.windowed.weir.fst</code> start their first bin at <code>BIN_START = 1</code>, while <code>.Tajima.D</code> starts its first bin at <code>BIN_START = 0</code>. Join those two on <code>BIN_START</code> and most rows match nothing at all, silently.</p>
+<p>For the panels to line up at all, the bin size has to be the same number everywhere — the one you gave <code>--fst-window-size</code>, <code>--window-pi</code> and <code>--TajimaD</code>, and the <code>win</code> in the code above. Then give every table a window midpoint and plot against that, which sidesteps the numbering difference entirely:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pi   <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.pi"</span>)        <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (BIN_START <span class="sc">+</span> BIN_END) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fst  <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.weir.fst"</span>)  <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (BIN_START <span class="sc">+</span> BIN_END) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>dxy  <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"dxy_windows.tsv"</span>)             <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (BIN_START <span class="sc">+</span> BIN_END) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>taj  <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"yourfile.Tajima.D"</span>)           <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> BIN_START <span class="sc">+</span> win <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>stats_long <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  pi  <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"pi"</span>,         <span class="at">value =</span> PI),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  taj <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Tajima's D"</span>, <span class="at">value =</span> TajimaD),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  fst <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Fst"</span>,        <span class="at">value =</span> WEIGHTED_FST),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  dxy <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Dxy"</span>,        <span class="at">value =</span> DXY),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  dxy <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"variants"</span>,   <span class="at">value =</span> N_VARIANTS)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(stats_long, <span class="fu">aes</span>(<span class="at">x =</span> mid, <span class="at">y =</span> value)) <span class="sc">+</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(statistic <span class="sc">~</span> ., <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="sc">+</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Plot Dxy and π on the same scale if you can — they are both per-base quantities, and seeing how close they are to each other is half the point.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The denominator problem, and why pixy exists
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The division by window length above is the honest-but-approximate version of Dxy, and you should know exactly how it is wrong before you quote a number from it.</p>
+<p>Dxy needs to know how many bases were <em>callable</em> in each window: sites where you had enough data to see a difference had there been one. Your VCF only contains variant sites, so you cannot count them. Dividing by the window length assumes every base in the window was callable, which it was not — your depth, quality and missing-data filters removed some, and the pipeline never called others. The consequence is a Dxy that is systematically <strong>too low</strong>, by roughly the fraction of the window that was not callable.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/popgen/dxy_missing_data.png" class="class img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>One 12-base window, counted two ways. X1, X2 and Y1, Y2 are sequences sampled from the two populations being compared — <code>pop1</code> and <code>pop2</code> in the commands above — and every base is scored over the four between-population pairs X1–Y1, X1–Y2, X2–Y1 and X2–Y2. Redrawn for this course after Figure 1 of <a href="https://doi.org/10.1111/1755-0998.13326">Korunes &amp; Samuk 2021</a>, which makes the same argument for π; the original is on the <a href="https://pixy.readthedocs.io/en/latest/about.html">pixy about page</a>.</figcaption>
+</figure>
+</div>
+<p>The figure makes the arithmetic concrete. Eight between-population differences were seen in this window, and both cases agree on that numerator. Everything hangs on what you divide it by.</p>
+<p><strong>Case 1 is what the code above does.</strong> With a variants-only VCF the three shaded columns are the only rows you have. Every other base in the window is either invariant or missing and nothing in the file distinguishes the two, so you are forced to assume all twelve bases were callable in all four sequences: 12 × 4 = 48 comparisons, and Dxy = 0.167.</p>
+<p><strong>Case 2 is what pixy does.</strong> Given an all-sites VCF it can see which genotypes failed the filter, so it counts only the pairs that actually exist — four comparisons at most bases, two where one sequence dropped out, none at all at the one base where every sequence failed — and divides by 38. The same eight differences now give Dxy = 0.211.</p>
+<p>The gap between those two numbers is not noise and it does not average out. It is the fraction of comparisons that were never made — 21% in this toy window — and it pushes every window in the same direction. Note also what the figure does <em>not</em> show: no amount of care with the code in Case 1 recovers the Case 2 denominator, because the information was discarded when the variants-only VCF was written.</p>
+<p>Two things follow. The <em>shape</em> of the profile along your scaffold is still informative, because the filtering was applied uniformly, so comparing windows to each other is fair as long as none of them is unusually empty — which is why you plot the variant count alongside. The <em>absolute value</em> is not something to quote in a results section, and neither is a Dxy computed this way comparable to one from another study.</p>
+<p>The proper solution is Case 2: call every site, variant and invariant, and let the tool count the comparisons it actually has. That is <a href="https://pixy.readthedocs.io/">pixy</a>’s entire design brief — it computes π, Dxy and Fst in windows from an all-sites VCF, and since version 2.0 Watterson’s θ and Tajima’s D as well, all of them unbiased in the presence of missing data (<a href="https://doi.org/10.1111/1755-0998.13326">Korunes &amp; Samuk 2021</a>). If you take this kind of analysis further after the course, generating an all-sites VCF and running pixy is the step to take — it is also a good illustration of a decision made at the variant-calling stage that constrains what you can compute days later.</p>
+<p>Two smaller notes on the code. <code>--freq2</code> writes the same file with bare numbers instead of <code>A:0.666667</code>, which saves the string handling if you prefer it; the column order is the same, reference allele first. And unlike π, Dxy needs no sample-size correction: the two populations are different individuals, so the product of their allele frequencies is already an unbiased estimate, whereas π within one population compares individuals with themselves and needs the n/(n−1) term that VCFtools applies for you.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reading π, Tajima’s D, Fst and Dxy together
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>No one of these statistics identifies selection. The combination narrows the explanations, and this is the table to have next to your figure. Read a row as “in this window, relative to the rest of the scaffold”.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>π</th>
+<th>Tajima’s D</th>
+<th>Fst</th>
+<th>Dxy</th>
+<th>A reading consistent with it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>low</td>
+<td>negative</td>
+<td>high</td>
+<td>background</td>
+<td>A sweep, or background selection in low-recombination sequence. Fst is high because its denominator collapsed, not because the populations diverged.</td>
+</tr>
+<tr class="even">
+<td>high</td>
+<td>positive</td>
+<td>high</td>
+<td>high</td>
+<td>Long-standing separation of the two gene pools, or balancing selection maintaining distinct alleles in each.</td>
+</tr>
+<tr class="odd">
+<td>background</td>
+<td>~0</td>
+<td>high</td>
+<td>high</td>
+<td>Reduced gene flow in this region with diversity intact — the pattern a real barrier would leave.</td>
+</tr>
+<tr class="even">
+<td>low</td>
+<td>~0</td>
+<td>low</td>
+<td>low</td>
+<td>Functional constraint. Little variation to partition, and the populations agree because neither can tolerate change.</td>
+</tr>
+<tr class="odd">
+<td>any</td>
+<td>any</td>
+<td>high</td>
+<td>high</td>
+<td>Check the variant count first. Few variants in a window will produce a large value of almost anything.</td>
+</tr>
+</tbody>
+</table>
+<p>Three cautions. Your two populations are a pairwise comparison, so a pattern seen in one pair is weaker evidence than the same pattern across several. A single scaffold shows you a fragment of the genome-wide background that outliers have to be measured against, which is the reason to compare with the other groups. And none of the four rows above is a conclusion — each is a hypothesis you would then test with the gff3, with another pair of populations, or with a dataset built for the purpose.</p>
+</div>
+</div>
+</div>
+</section>
 </section>
 <section id="pca" class="level2">
 <h2 class="anchored" data-anchor-id="pca">PCA</h2>
 <p>Replace underscores with nothing</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">VCF</span><span class="op">=</span>your_scaffold_filtered.vcf</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">"s/_//g"</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="op">&gt;</span> <span class="st">"</span><span class="va">${VCF</span><span class="op">%</span>.vcf<span class="va">}</span><span class="st">_renamed.vcf"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">VCF</span><span class="op">=</span>your_scaffold_filtered.vcf</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">"s/_//g"</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="op">&gt;</span> <span class="st">"</span><span class="va">${VCF</span><span class="op">%</span>.vcf<span class="va">}</span><span class="st">_renamed.vcf"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Run PCA generation through plink</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">${VCF</span><span class="op">%</span>.vcf<span class="va">}</span><span class="st">_renamed.vcf"</span> <span class="at">--allow-extra-chr</span> <span class="at">--pca</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">${VCF</span><span class="op">%</span>.vcf<span class="va">}</span><span class="st">_renamed.vcf"</span> <span class="at">--allow-extra-chr</span> <span class="at">--pca</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -411,7 +697,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>PLINK reads a VCF’s sample names into a <code>.fam</code> file with two identifier columns, a family ID and an individual ID, and it splits names containing an underscore between the two. Watch what it does to our naming convention:</p>
 <pre class="text"><code>sample in VCF      FID     IID
@@ -419,10 +705,10 @@ Bil_01       -&gt;    Bil     01
 Her_03       -&gt;    Her     03</code></pre>
 <p>The sample is now called <code>01</code>, in a family called <code>Bil</code>. Every downstream step that matches on the individual name then fails or, worse, silently matches the wrong thing. Stripping the underscores first keeps each name whole, so <code>Bil01</code> appears as both the family and the individual ID — which is exactly what the R code below depends on when it reads column <code>V1</code> and calls it <code>ID</code>.</p>
 <p>There is a cleaner, more surgical alternative worth knowing:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="at">--allow-extra-chr</span> <span class="at">--double-id</span> <span class="at">--pca</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="at">--allow-extra-chr</span> <span class="at">--double-id</span> <span class="at">--pca</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>--double-id</code> tells PLINK to use the whole sample name for both ID columns and not split on the underscore at all, which leaves your VCF untouched.</p>
 <p><strong>The shell trap.</strong> The original form of the first command was:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">"s/_//g"</span> <span class="va">$VCF</span> <span class="op">&gt;</span> <span class="va">$VCF_renamed</span>.vcf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">"s/_//g"</span> <span class="va">$VCF</span> <span class="op">&gt;</span> <span class="va">$VCF_renamed</span>.vcf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>In bash, <code>$VCF_renamed</code> is not “the variable <code>VCF</code> followed by the text <code>_renamed</code>” — it is a <em>different variable</em>, named <code>VCF_renamed</code>, which does not exist. It expands to nothing, so the command writes to a file called <code>.vcf</code> and your real output never appears. Underscores are legal in variable names, which is precisely why this fails silently. If you want to append text to a variable, brace it: <code>${VCF}_renamed.vcf</code>.</p>
 <p>Also note what the <code>sed</code> affects: it removes every underscore in the whole file, including from chromosome and scaffold names. If your scaffold is called <code>scaffold_12</code> it is now <code>scaffold12</code>, which matters when you cross-reference positions against the GFF3.</p>
 </div>
@@ -442,7 +728,7 @@ Tip
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -451,87 +737,87 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>PLINK was written for human data and expects chromosomes named 1–22, X, Y and MT. A scaffold name from a fungal assembly is none of those, and without <code>--allow-extra-chr</code> PLINK stops rather than guessing. This is the same human-centric assumption we met in the pipeline on Tuesday, in a different tool.</p>
 <p>You will also probably see a warning recommending a minor allele frequency filter. Take it seriously: a PCA is strongly influenced by rare variants, and singletons — variants seen in exactly one individual — can pull that individual away from everyone else and produce a component that describes nothing but sequencing noise. Try the PCA with and without <code>--maf</code>, and see whether your conclusions survive.</p>
 </div>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#PCA</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>pca_eigenval <span class="ot">=</span> <span class="fu">read.table</span>(<span class="st">"teaching/forest_popgen/plink.eigenval"</span>, <span class="at">header =</span> F, <span class="at">sep =</span> <span class="st">" "</span>)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>pca_eigenvec <span class="ot">=</span> <span class="fu">read.delim</span>(<span class="st">"teaching/forest_popgen/plink.eigenvec"</span>, <span class="at">header =</span> F, <span class="at">sep =</span> <span class="st">" "</span>)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(pca_eigenvec)[<span class="fu">names</span>(pca_eigenvec) <span class="sc">==</span> <span class="st">'V1'</span>] <span class="ot">&lt;-</span> <span class="st">'ID'</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>pca_eigenvec <span class="ot">=</span> pca_eigenvec <span class="sc">%&gt;%</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Population =</span> <span class="fu">case_when</span>(</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"BIL"</span>) <span class="sc">~</span> <span class="st">"bil"</span>,</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"BNP"</span>) <span class="sc">~</span> <span class="st">"bnp"</span>,</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Her"</span>) <span class="sc">~</span> <span class="st">"her"</span>,</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Iss"</span>) <span class="sc">~</span> <span class="st">"iss"</span>,</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Kai"</span>) <span class="sc">~</span> <span class="st">"kai"</span>,</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Koi"</span>) <span class="sc">~</span> <span class="st">"koi"</span>,</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Kot"</span>) <span class="sc">~</span> <span class="st">"kot"</span>,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Luu"</span>) <span class="sc">~</span> <span class="st">"luu"</span>,</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Met"</span>) <span class="sc">~</span> <span class="st">"met"</span>,</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Mor"</span>) <span class="sc">~</span> <span class="st">"mor"</span>,</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Mus"</span>) <span class="sc">~</span> <span class="st">"mus"</span>,</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Myl"</span>) <span class="sc">~</span> <span class="st">"myl"</span>,</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pam"</span>) <span class="sc">~</span> <span class="st">"pam"</span>,</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pat"</span>) <span class="sc">~</span> <span class="st">"pat"</span>,</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pet"</span>) <span class="sc">~</span> <span class="st">"pet"</span>,</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Puk"</span>) <span class="sc">~</span> <span class="st">"puk"</span>,</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Rus"</span>) <span class="sc">~</span> <span class="st">"rus"</span>,</span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Sig"</span>) <span class="sc">~</span> <span class="st">"sig"</span>,</span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Skj"</span>) <span class="sc">~</span> <span class="st">"skj"</span>,</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"eSK"</span>) <span class="sc">~</span> <span class="st">"skj"</span>,</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Spk"</span>) <span class="sc">~</span> <span class="st">"spk"</span>,</span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Sus"</span>) <span class="sc">~</span> <span class="st">"sus"</span>,</span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Ulv"</span>) <span class="sc">~</span> <span class="st">"ulv"</span>,</span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Van"</span>) <span class="sc">~</span> <span class="st">"van"</span>,</span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Ves"</span>) <span class="sc">~</span> <span class="st">"ves"</span>))</span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>pca_eigenvec <span class="ot">=</span> pca_eigenvec <span class="sc">%&gt;%</span></span>
-<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Location =</span> <span class="fu">case_when</span>(</span>
-<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"BIL"</span>) <span class="sc">~</span> <span class="st">"Sweden"</span>,</span>
-<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"BNP"</span>) <span class="sc">~</span> <span class="st">"Poland"</span>,</span>
-<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Her"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Iss"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
-<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Kai"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
-<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Koi"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
-<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Kot"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Luu"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Met"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Mor"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
-<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Mus"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Myl"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pam"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
-<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pat"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
-<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pet"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Puk"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Rus"</span>) <span class="sc">~</span> <span class="st">"Russia"</span>,</span>
-<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Sig"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
-<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Skj"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
-<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"eSK"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
-<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Spk"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
-<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Sus"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
-<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Ulv"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
-<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Van"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
-<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Ves"</span>) <span class="sc">~</span> <span class="st">"SWF"</span></span>
-<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a>  ))</span>
-<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a>row_id <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">nrow</span>(pca_eigenval))</span>
-<span id="cb6-64"><a href="#cb6-64" aria-hidden="true" tabindex="-1"></a>pca_eigenval<span class="sc">$</span>row_id <span class="ot">=</span> row_id</span>
-<span id="cb6-65"><a href="#cb6-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-66"><a href="#cb6-66" aria-hidden="true" tabindex="-1"></a><span class="co">#Plot eigenval </span></span>
-<span id="cb6-67"><a href="#cb6-67" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pca_eigenval, <span class="fu">aes</span>(<span class="at">x =</span> row_id, <span class="at">y =</span> V1)) <span class="sc">+</span></span>
-<span id="cb6-68"><a href="#cb6-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">stat =</span> <span class="st">"identity"</span>)</span>
-<span id="cb6-69"><a href="#cb6-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-70"><a href="#cb6-70" aria-hidden="true" tabindex="-1"></a><span class="co">#Plot eigenved</span></span>
-<span id="cb6-71"><a href="#cb6-71" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pca_eigenvec, <span class="fu">aes</span>(<span class="at">x=</span> V4, <span class="at">y=</span> V3, <span class="at">col =</span> Population)) <span class="sc">+</span></span>
-<span id="cb6-72"><a href="#cb6-72" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#PCA</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pca_eigenval <span class="ot">=</span> <span class="fu">read.table</span>(<span class="st">"teaching/forest_popgen/plink.eigenval"</span>, <span class="at">header =</span> F, <span class="at">sep =</span> <span class="st">" "</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>pca_eigenvec <span class="ot">=</span> <span class="fu">read.delim</span>(<span class="st">"teaching/forest_popgen/plink.eigenvec"</span>, <span class="at">header =</span> F, <span class="at">sep =</span> <span class="st">" "</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(pca_eigenvec)[<span class="fu">names</span>(pca_eigenvec) <span class="sc">==</span> <span class="st">'V1'</span>] <span class="ot">&lt;-</span> <span class="st">'ID'</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>pca_eigenvec <span class="ot">=</span> pca_eigenvec <span class="sc">%&gt;%</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Population =</span> <span class="fu">case_when</span>(</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"BIL"</span>) <span class="sc">~</span> <span class="st">"bil"</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"BNP"</span>) <span class="sc">~</span> <span class="st">"bnp"</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Her"</span>) <span class="sc">~</span> <span class="st">"her"</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Iss"</span>) <span class="sc">~</span> <span class="st">"iss"</span>,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Kai"</span>) <span class="sc">~</span> <span class="st">"kai"</span>,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Koi"</span>) <span class="sc">~</span> <span class="st">"koi"</span>,</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Kot"</span>) <span class="sc">~</span> <span class="st">"kot"</span>,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Luu"</span>) <span class="sc">~</span> <span class="st">"luu"</span>,</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Met"</span>) <span class="sc">~</span> <span class="st">"met"</span>,</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Mor"</span>) <span class="sc">~</span> <span class="st">"mor"</span>,</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Mus"</span>) <span class="sc">~</span> <span class="st">"mus"</span>,</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Myl"</span>) <span class="sc">~</span> <span class="st">"myl"</span>,</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pam"</span>) <span class="sc">~</span> <span class="st">"pam"</span>,</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pat"</span>) <span class="sc">~</span> <span class="st">"pat"</span>,</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pet"</span>) <span class="sc">~</span> <span class="st">"pet"</span>,</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Puk"</span>) <span class="sc">~</span> <span class="st">"puk"</span>,</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Rus"</span>) <span class="sc">~</span> <span class="st">"rus"</span>,</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Sig"</span>) <span class="sc">~</span> <span class="st">"sig"</span>,</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Skj"</span>) <span class="sc">~</span> <span class="st">"skj"</span>,</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"eSK"</span>) <span class="sc">~</span> <span class="st">"skj"</span>,</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Spk"</span>) <span class="sc">~</span> <span class="st">"spk"</span>,</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Sus"</span>) <span class="sc">~</span> <span class="st">"sus"</span>,</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Ulv"</span>) <span class="sc">~</span> <span class="st">"ulv"</span>,</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Van"</span>) <span class="sc">~</span> <span class="st">"van"</span>,</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Ves"</span>) <span class="sc">~</span> <span class="st">"ves"</span>))</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>pca_eigenvec <span class="ot">=</span> pca_eigenvec <span class="sc">%&gt;%</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Location =</span> <span class="fu">case_when</span>(</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"BIL"</span>) <span class="sc">~</span> <span class="st">"Sweden"</span>,</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"BNP"</span>) <span class="sc">~</span> <span class="st">"Poland"</span>,</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Her"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Iss"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Kai"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Koi"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Kot"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Luu"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Met"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Mor"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Mus"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Myl"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pam"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pat"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Pet"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Puk"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Rus"</span>) <span class="sc">~</span> <span class="st">"Russia"</span>,</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Sig"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Skj"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"eSK"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Spk"</span>) <span class="sc">~</span> <span class="st">"Norway"</span>,</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Sus"</span>) <span class="sc">~</span> <span class="st">"SWF"</span>,</span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Ulv"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Van"</span>) <span class="sc">~</span> <span class="st">"NEF"</span>,</span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    <span class="fu">startsWith</span>(ID, <span class="st">"Ves"</span>) <span class="sc">~</span> <span class="st">"SWF"</span></span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>row_id <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">nrow</span>(pca_eigenval))</span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>pca_eigenval<span class="sc">$</span>row_id <span class="ot">=</span> row_id</span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a><span class="co">#Plot eigenval </span></span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pca_eigenval, <span class="fu">aes</span>(<span class="at">x =</span> row_id, <span class="at">y =</span> V1)) <span class="sc">+</span></span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">stat =</span> <span class="st">"identity"</span>)</span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a><span class="co">#Plot eigenved</span></span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pca_eigenvec, <span class="fu">aes</span>(<span class="at">x=</span> V4, <span class="at">y=</span> V3, <span class="at">col =</span> Population)) <span class="sc">+</span></span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -540,7 +826,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>--pca</code> writes two files, and knowing their layout saves a lot of confusion:</p>
 <table class="caption-top table">
@@ -606,7 +892,7 @@ Tip
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -615,7 +901,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Each individual is a long vector of genotypes. A PCA finds the directions in that high-dimensional space along which individuals differ most, and gives you each individual’s position along those directions. No population labels go in; any grouping you see in the output came out of the genotypes themselves.</p>
 <p>That is its strength and its limitation.</p>
@@ -629,26 +915,26 @@ Tip
 <section id="ld-we-are-not-going-to-do-this-in-the-course-today" class="level2">
 <h2 class="anchored" data-anchor-id="ld-we-are-not-going-to-do-this-in-the-course-today">LD (We are not going to do this in the course today)</h2>
 <p>Use scaffolds where _ are removed. This step is usually very memory intensive, so splitting the dataset into scaffolds is usually necessary. Under normal assumptions you would not expect unique chromosomes to be linked</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="va">$VCF_renamed</span>.vcf <span class="at">--allow-extra-chr</span> <span class="at">--out</span> plink-test <span class="at">--r2</span> <span class="at">--ld-window-r2</span> 0 <span class="at">--ld-window</span> 0 <span class="at">--ld-window-kb</span> 8000 </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#from https://www.biostars.org/p/300381/</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>dfr <span class="ot">&lt;-</span><span class="fu">read.delim</span>(<span class="st">"in_file"</span>,<span class="at">sep=</span><span class="st">""</span>,<span class="at">header=</span>F,<span class="at">check.names=</span>F,<span class="at">stringsAsFactors=</span>F)</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(dfr) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"dist"</span>,<span class="st">"rsq"</span>)</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>dfr<span class="sc">$</span>distc <span class="ot">&lt;-</span> <span class="fu">cut</span>(dfr<span class="sc">$</span>dist,<span class="at">breaks=</span><span class="fu">seq</span>(<span class="at">from=</span><span class="fu">min</span>(dfr<span class="sc">$</span>dist)<span class="sc">-</span><span class="dv">1</span>,<span class="at">to=</span><span class="fu">max</span>(dfr<span class="sc">$</span>dist)<span class="sc">+</span><span class="dv">1</span>,<span class="at">by=</span><span class="dv">10000</span>))</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>dfr1 <span class="ot">&lt;-</span> dfr <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(distc) <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(<span class="at">mean=</span><span class="fu">mean</span>(rsq),<span class="at">median=</span><span class="fu">median</span>(rsq))</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>dfr1 <span class="ot">&lt;-</span> dfr1 <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">start=</span><span class="fu">as.integer</span>(<span class="fu">str_extract</span>(<span class="fu">str_replace_all</span>(distc,<span class="st">"[</span><span class="sc">\\</span><span class="st">(</span><span class="sc">\\</span><span class="st">)</span><span class="sc">\\</span><span class="st">[</span><span class="sc">\\</span><span class="st">]]"</span>,<span class="st">""</span>),<span class="st">"^[0-9-e+.]+"</span>)),</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="at">end=</span><span class="fu">as.integer</span>(<span class="fu">str_extract</span>(<span class="fu">str_replace_all</span>(distc,<span class="st">"[</span><span class="sc">\\</span><span class="st">(</span><span class="sc">\\</span><span class="st">)</span><span class="sc">\\</span><span class="st">[</span><span class="sc">\\</span><span class="st">]]"</span>,<span class="st">""</span>),<span class="st">"[0-9-e+.]+$"</span>)),</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="at">mid=</span>start<span class="sc">+</span>((end<span class="sc">-</span>start)<span class="sc">/</span><span class="dv">2</span>))</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">#Plot</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(dfr1, <span class="fu">aes</span>(<span class="at">x=</span>start,<span class="at">y=</span>mean))<span class="sc">+</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">plink</span> <span class="at">--vcf</span> <span class="va">$VCF_renamed</span>.vcf <span class="at">--allow-extra-chr</span> <span class="at">--out</span> plink-test <span class="at">--r2</span> <span class="at">--ld-window-r2</span> 0 <span class="at">--ld-window</span> 0 <span class="at">--ld-window-kb</span> 8000 </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#from https://www.biostars.org/p/300381/</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>dfr <span class="ot">&lt;-</span><span class="fu">read.delim</span>(<span class="st">"in_file"</span>,<span class="at">sep=</span><span class="st">""</span>,<span class="at">header=</span>F,<span class="at">check.names=</span>F,<span class="at">stringsAsFactors=</span>F)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(dfr) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"dist"</span>,<span class="st">"rsq"</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>dfr<span class="sc">$</span>distc <span class="ot">&lt;-</span> <span class="fu">cut</span>(dfr<span class="sc">$</span>dist,<span class="at">breaks=</span><span class="fu">seq</span>(<span class="at">from=</span><span class="fu">min</span>(dfr<span class="sc">$</span>dist)<span class="sc">-</span><span class="dv">1</span>,<span class="at">to=</span><span class="fu">max</span>(dfr<span class="sc">$</span>dist)<span class="sc">+</span><span class="dv">1</span>,<span class="at">by=</span><span class="dv">10000</span>))</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>dfr1 <span class="ot">&lt;-</span> dfr <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(distc) <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(<span class="at">mean=</span><span class="fu">mean</span>(rsq),<span class="at">median=</span><span class="fu">median</span>(rsq))</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>dfr1 <span class="ot">&lt;-</span> dfr1 <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">start=</span><span class="fu">as.integer</span>(<span class="fu">str_extract</span>(<span class="fu">str_replace_all</span>(distc,<span class="st">"[</span><span class="sc">\\</span><span class="st">(</span><span class="sc">\\</span><span class="st">)</span><span class="sc">\\</span><span class="st">[</span><span class="sc">\\</span><span class="st">]]"</span>,<span class="st">""</span>),<span class="st">"^[0-9-e+.]+"</span>)),</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="at">end=</span><span class="fu">as.integer</span>(<span class="fu">str_extract</span>(<span class="fu">str_replace_all</span>(distc,<span class="st">"[</span><span class="sc">\\</span><span class="st">(</span><span class="sc">\\</span><span class="st">)</span><span class="sc">\\</span><span class="st">[</span><span class="sc">\\</span><span class="st">]]"</span>,<span class="st">""</span>),<span class="st">"[0-9-e+.]+$"</span>)),</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="at">mid=</span>start<span class="sc">+</span>((end<span class="sc">-</span>start)<span class="sc">/</span><span class="dv">2</span>))</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co">#Plot</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(dfr1, <span class="fu">aes</span>(<span class="at">x=</span>start,<span class="at">y=</span>mean))<span class="sc">+</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -657,7 +943,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Linkage disequilibrium is the association between alleles at different positions. Two variants that are inherited together more often than chance are in LD, and because recombination breaks those associations up over time, LD decays with physical distance along a chromosome. The code above bins pairs of variants by the distance between them and plots mean r² against that distance.</p>
 <p>The shape of that decay is informative in itself. LD that decays within a few kilobases indicates frequent recombination, which in a fungus means regular sexual reproduction and outcrossing. LD that stays high over long distances indicates the opposite: clonal or highly selfing reproduction, where whole haplotypes are passed on intact.</p>
@@ -670,92 +956,92 @@ Tip
 <h2 class="anchored" data-anchor-id="population-structure">Population Structure</h2>
 <p>There are many ways to determine population structure. We will use sNMF.</p>
 <p>Convert the VCF to a .geno file with LEA in R. Here is some <a href="https://rdrr.io/bioc/LEA/man/vcf2geno.html">example code</a></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(LEA)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Creation of a file called "example.vcf"</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># with 4 SNPs for 3 individuals.</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"example_vcf"</span>)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">write.table</span>(example_vcf,<span class="st">"example.vcf"</span>,<span class="at">col.names =</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"#CHROM"</span>, <span class="st">"POS"</span>, <span class="st">"ID"</span>, <span class="st">"REF"</span>, <span class="st">"ALT"</span>, <span class="st">"QUAL"</span>, <span class="st">"FILTER"</span>, <span class="st">"INFO"</span>,</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"FORMAT"</span>, <span class="st">"SAMPLE0"</span>, <span class="st">"SAMPLE1"</span>, <span class="st">"SAMPLE2"</span>),</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">quote =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Conversion    from the vcf format ("example.vcf") </span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co">#               to the geno format ("example.geno").</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># By default,   the name of the output file is the same name</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co">#               as the input file with a .geno extension.</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Create files: "example.geno",</span></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="co">#               "example.vcfsnp" - SNP informations,</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co">#               "example.removed" - removed lines. </span></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>output <span class="ot">=</span> <span class="fu">vcf2geno</span>(<span class="st">"example.vcf"</span>)</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Conversion    from the vcf format ("example.vcf")</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="co">#               to the geno format with the output file called "plop.geno".</span></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Create files: "plop.geno",</span></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="co">#               "plop.vcfsnp" - SNP informations,</span></span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="co">#               "plop.removed" - removed lines. </span></span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>output <span class="ot">=</span> <span class="fu">vcf2geno</span>(<span class="st">"example.vcf"</span>, <span class="st">"plop.geno"</span>)</span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="co"># As force = false and the file "example.geno" already exists,</span></span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="co"># nothing happens.</span></span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>output <span class="ot">=</span> <span class="fu">vcf2geno</span>(<span class="st">"example.vcf"</span>, <span class="at">force =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(LEA)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Creation of a file called "example.vcf"</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># with 4 SNPs for 3 individuals.</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"example_vcf"</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">write.table</span>(example_vcf,<span class="st">"example.vcf"</span>,<span class="at">col.names =</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"#CHROM"</span>, <span class="st">"POS"</span>, <span class="st">"ID"</span>, <span class="st">"REF"</span>, <span class="st">"ALT"</span>, <span class="st">"QUAL"</span>, <span class="st">"FILTER"</span>, <span class="st">"INFO"</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"FORMAT"</span>, <span class="st">"SAMPLE0"</span>, <span class="st">"SAMPLE1"</span>, <span class="st">"SAMPLE2"</span>),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">quote =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Conversion    from the vcf format ("example.vcf") </span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="co">#               to the geno format ("example.geno").</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="co"># By default,   the name of the output file is the same name</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co">#               as the input file with a .geno extension.</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Create files: "example.geno",</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="co">#               "example.vcfsnp" - SNP informations,</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="co">#               "example.removed" - removed lines. </span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>output <span class="ot">=</span> <span class="fu">vcf2geno</span>(<span class="st">"example.vcf"</span>)</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Conversion    from the vcf format ("example.vcf")</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a><span class="co">#               to the geno format with the output file called "plop.geno".</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Create files: "plop.geno",</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="co">#               "plop.vcfsnp" - SNP informations,</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a><span class="co">#               "plop.removed" - removed lines. </span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>output <span class="ot">=</span> <span class="fu">vcf2geno</span>(<span class="st">"example.vcf"</span>, <span class="st">"plop.geno"</span>)</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="co"># As force = false and the file "example.geno" already exists,</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="co"># nothing happens.</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>output <span class="ot">=</span> <span class="fu">vcf2geno</span>(<span class="st">"example.vcf"</span>, <span class="at">force =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The converted file can be used by sNMF to create the admixture plots</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(LEA)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="do">### Example of analysis using snmf </span><span class="al">###</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Creation of the genotype file: genotypes.geno.</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The data contain 400 SNPs for 50 individuals.</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">#data("tutorial")</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">#write.geno(tutorial.R, "genotypes.geno")</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="do">################</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co"># running snmf #</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="do">################</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>project.snmf <span class="ot">=</span> <span class="fu">snmf</span>(<span class="st">"yourfiles.GT.FORMAT.geno"</span>,</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="at">K =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>,</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="at">entropy =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="at">ploidy =</span> <span class="dv">2</span>,</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="at">repetitions =</span> <span class="dv">10</span>,</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="at">project =</span> <span class="st">"new"</span>)</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># plot cross-entropy criterion of all runs of the project</span></span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(project.snmf, <span class="at">cex =</span> <span class="fl">1.2</span>, <span class="at">col =</span> <span class="st">"lightblue"</span>, <span class="at">pch =</span> <span class="dv">19</span>)</span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="co"># get the cross-entropy of the 10 runs for K = 4</span></span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>ce <span class="ot">=</span> <span class="fu">cross.entropy</span>(project.snmf, <span class="at">K =</span> <span class="dv">4</span>)</span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="co"># select the run with the lowest cross-entropy for K = 4</span></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>best <span class="ot">=</span> <span class="fu">which.min</span>(ce)</span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="co">#add names</span></span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>metadata <span class="ot">=</span> <span class="fu">read.table</span>(<span class="st">"your .d file"</span>, <span class="at">header =</span>T)</span>
-<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>indv_snmf <span class="ot">=</span> <span class="fu">read_tsv</span>(<span class="st">"your isolate name filet"</span>, <span class="at">col_names =</span> F)</span>
-<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(indv_snmf) <span class="ot">=</span> <span class="st">"Sample"</span></span>
-<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>datalist <span class="ot">=</span> <span class="fu">list</span>()</span>
-<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>)){</span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>best <span class="ot">=</span> <span class="fu">which.min</span>(<span class="fu">cross.entropy</span>(project.snmf, <span class="at">K =</span> i))</span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>temp <span class="ot">=</span> <span class="fu">as.data.frame</span>(<span class="fu">Q</span>(project.snmf, i, best))</span>
-<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>temp<span class="ot">=</span> <span class="fu">cbind</span>(indv_snmf, temp)</span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>temp <span class="ot">=</span> temp <span class="sc">%&gt;%</span></span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a><span class="fu">gather</span>(<span class="st">"Cluster"</span>, <span class="st">"Admix_coef"</span>, <span class="sc">-</span><span class="st">"Sample"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(<span class="at">K=</span>i)</span>
-<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>datalist[[i]] <span class="ot">=</span> <span class="fu">as.tibble</span>(temp)</span>
-<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>snmf_results_per_K <span class="ot">=</span> <span class="fu">bind_rows</span>(datalist)<span class="sc">%&gt;%</span></span>
-<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a><span class="fu">inner_join</span>(., metadata, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Sample"</span> <span class="ot">=</span> <span class="st">"Isolate"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a><span class="fu">unite</span>(ID, Country, Location, Host, <span class="at">col =</span> <span class="st">"for_display"</span>, <span class="at">remove =</span> F)</span>
-<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(snmf_results_per_K, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(Sample, ID), <span class="at">y =</span> Admix_coef, <span class="at">fill =</span> Cluster,</span>
-<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a><span class="at">text =</span> for_display)) <span class="sc">+</span></span>
-<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a><span class="fu">geom_bar</span>(<span class="at">position =</span> <span class="st">"stack"</span>, <span class="at">stat =</span> <span class="st">"identity"</span>, <span class="at">show.legend =</span> F) <span class="sc">+</span></span>
-<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a><span class="fu">facet_grid</span>(K<span class="sc">~</span>.) <span class="sc">+</span></span>
-<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a><span class="fu">theme</span>(<span class="at">axis.title =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a><span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">60</span>, <span class="at">hjust =</span> <span class="dv">1</span>),</span>
-<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a><span class="at">legend.title =</span> <span class="fu">element_blank</span>())</span>
-<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a><span class="co"># display the Q-matrix</span></span>
-<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a><span class="co">#my.colors &lt;- c("tomato", "lightblue",</span></span>
-<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a><span class="co">#"olivedrab", "gold")</span></span>
-<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a><span class="co">#barchart(project.snmf, K = 4, run = best,</span></span>
-<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a><span class="co">#border = NA, space = 0, col = my.colors,</span></span>
-<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a><span class="co">#xlab = "Individuals", ylab = "Ancestry proportions",</span></span>
-<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a><span class="co">#main = "Ancestry matrix") -&gt; bp</span></span>
-<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a><span class="co">#axis(1, at = 1:length(bp$order),</span></span>
-<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a><span class="co">#labels = bp$order, las = 3, cex.axis = .4)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(LEA)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="do">### Example of analysis using snmf </span><span class="al">###</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Creation of the genotype file: genotypes.geno.</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The data contain 400 SNPs for 50 individuals.</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co">#data("tutorial")</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co">#write.geno(tutorial.R, "genotypes.geno")</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="do">################</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co"># running snmf #</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="do">################</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>project.snmf <span class="ot">=</span> <span class="fu">snmf</span>(<span class="st">"yourfiles.GT.FORMAT.geno"</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="at">K =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="at">entropy =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="at">ploidy =</span> <span class="dv">2</span>,</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="at">repetitions =</span> <span class="dv">10</span>,</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="at">project =</span> <span class="st">"new"</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="co"># plot cross-entropy criterion of all runs of the project</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(project.snmf, <span class="at">cex =</span> <span class="fl">1.2</span>, <span class="at">col =</span> <span class="st">"lightblue"</span>, <span class="at">pch =</span> <span class="dv">19</span>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a><span class="co"># get the cross-entropy of the 10 runs for K = 4</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>ce <span class="ot">=</span> <span class="fu">cross.entropy</span>(project.snmf, <span class="at">K =</span> <span class="dv">4</span>)</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a><span class="co"># select the run with the lowest cross-entropy for K = 4</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>best <span class="ot">=</span> <span class="fu">which.min</span>(ce)</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a><span class="co">#add names</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>metadata <span class="ot">=</span> <span class="fu">read.table</span>(<span class="st">"your .d file"</span>, <span class="at">header =</span>T)</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>indv_snmf <span class="ot">=</span> <span class="fu">read_tsv</span>(<span class="st">"your isolate name filet"</span>, <span class="at">col_names =</span> F)</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(indv_snmf) <span class="ot">=</span> <span class="st">"Sample"</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>datalist <span class="ot">=</span> <span class="fu">list</span>()</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>)){</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>best <span class="ot">=</span> <span class="fu">which.min</span>(<span class="fu">cross.entropy</span>(project.snmf, <span class="at">K =</span> i))</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>temp <span class="ot">=</span> <span class="fu">as.data.frame</span>(<span class="fu">Q</span>(project.snmf, i, best))</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>temp<span class="ot">=</span> <span class="fu">cbind</span>(indv_snmf, temp)</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>temp <span class="ot">=</span> temp <span class="sc">%&gt;%</span></span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a><span class="fu">gather</span>(<span class="st">"Cluster"</span>, <span class="st">"Admix_coef"</span>, <span class="sc">-</span><span class="st">"Sample"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(<span class="at">K=</span>i)</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>datalist[[i]] <span class="ot">=</span> <span class="fu">as.tibble</span>(temp)</span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>snmf_results_per_K <span class="ot">=</span> <span class="fu">bind_rows</span>(datalist)<span class="sc">%&gt;%</span></span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a><span class="fu">inner_join</span>(., metadata, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Sample"</span> <span class="ot">=</span> <span class="st">"Isolate"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a><span class="fu">unite</span>(ID, Country, Location, Host, <span class="at">col =</span> <span class="st">"for_display"</span>, <span class="at">remove =</span> F)</span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(snmf_results_per_K, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(Sample, ID), <span class="at">y =</span> Admix_coef, <span class="at">fill =</span> Cluster,</span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a><span class="at">text =</span> for_display)) <span class="sc">+</span></span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a><span class="fu">geom_bar</span>(<span class="at">position =</span> <span class="st">"stack"</span>, <span class="at">stat =</span> <span class="st">"identity"</span>, <span class="at">show.legend =</span> F) <span class="sc">+</span></span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a><span class="fu">facet_grid</span>(K<span class="sc">~</span>.) <span class="sc">+</span></span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a><span class="fu">theme</span>(<span class="at">axis.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a><span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">60</span>, <span class="at">hjust =</span> <span class="dv">1</span>),</span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a><span class="at">legend.title =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a><span class="co"># display the Q-matrix</span></span>
+<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a><span class="co">#my.colors &lt;- c("tomato", "lightblue",</span></span>
+<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a><span class="co">#"olivedrab", "gold")</span></span>
+<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a><span class="co">#barchart(project.snmf, K = 4, run = best,</span></span>
+<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a><span class="co">#border = NA, space = 0, col = my.colors,</span></span>
+<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a><span class="co">#xlab = "Individuals", ylab = "Ancestry proportions",</span></span>
+<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a><span class="co">#main = "Ancestry matrix") -&gt; bp</span></span>
+<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a><span class="co">#axis(1, at = 1:length(bp$order),</span></span>
+<span id="cb15-56"><a href="#cb15-56" aria-hidden="true" tabindex="-1"></a><span class="co">#labels = bp$order, las = 3, cex.axis = .4)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -785,7 +1071,7 @@ Tip
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -794,7 +1080,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>sNMF estimates, for each individual, the proportion of its genome attributable to each of K ancestral genetic clusters. You choose K. The cross-entropy criterion — the thing plotted by <code>plot(project.snmf, ...)</code> in the code above — helps, by measuring how well each K predicts genotypes that were masked during fitting. Lower is better, and the usual advice is to take the K at which the curve levels off.</p>
 <p>Be careful how much weight you put on that.</p>
@@ -838,6 +1124,8 @@ Tip
 <li>Does your PCA correlate with anything technical — depth, missingness, the scaffold you were assigned?</li>
 <li>Which K does the cross-entropy curve favour? How different do the admixture plots look either side of it?</li>
 <li>Do the PCA and the sNMF plot tell the same story? Where exactly do they disagree?</li>
+<li>How does your mean Dxy compare with yesterday’s mean π? What would it mean if the two were almost identical, and what would it mean if Dxy were substantially larger?</li>
+<li>Do your Fst peaks sit on top of peaks in Dxy, or on top of troughs in π? Which of the two explanations for a high-Fst window does your scaffold support?</li>
 <li>Yesterday’s Fst between your populations was presumably low. Is that consistent with what you see today?</li>
 <li>The paper reports high gene flow. Having now seen the structure yourself, what in your output supports that, and what would you want before you believed it?</li>
 <li>Each group analysed a different scaffold. Should structure estimated from one scaffold agree between groups? What would it mean if it did not?</li>
@@ -849,6 +1137,8 @@ Tip
 <h2 class="anchored" data-anchor-id="before-we-stop">Before we stop</h2>
 <ul class="task-list">
 <li><label><input type="checkbox">Yesterday’s statistics are plotted along my scaffold, in aligned panels</label></li>
+<li><label><input type="checkbox">Dxy is computed in the same windows as Fst, divided by window length, and plotted alongside π</label></li>
+<li><label><input type="checkbox">I can say what a high-Fst window with a flat Dxy means, and what it does not mean</label></li>
 <li><label><input type="checkbox">I have a PCA, with the eigenvalues plotted as well as the components</label></li>
 <li><label><input type="checkbox">My PCA is coloured by population and by at least one technical variable</label></li>
 <li><label><input type="checkbox">I have an sNMF run with <code>ploidy = 2</code>, and a cross-entropy plot</label></li>
@@ -862,11 +1152,14 @@ Tip
 <li><a href="https://bioconductor.org/packages/release/bioc/html/LEA.html">LEA package documentation</a> — <code>vcf2geno</code>, <code>snmf</code>, <code>cross.entropy</code> and <code>Q</code></li>
 <li><a href="https://rdrr.io/bioc/LEA/man/vcf2geno.html">vcf2geno reference</a> — the example code above</li>
 <li><a href="https://www.cog-genomics.org/plink/1.9/">PLINK 1.9 documentation</a> — <code>--pca</code>, <code>--allow-extra-chr</code>, <code>--double-id</code>, <code>--r2</code></li>
+<li><a href="https://pixy.readthedocs.io/">pixy documentation</a> — π, Dxy and Fst done properly, from an all-sites VCF</li>
+<li><a href="https://doi.org/10.1111/1755-0998.13326">Korunes &amp; Samuk 2021</a> — why missing data biases Dxy, and what pixy does about it</li>
+<li><a href="https://doi.org/10.1111/mec.12796">Cruickshank &amp; Hahn 2014</a> — the reanalysis behind the Fst-versus-Dxy argument on this page</li>
 <li><a href="https://onlinelibrary.wiley.com/doi/full/10.1111/mec.16369">The paper</a> — compare your structure results with theirs</li>
 <li><a href="./04_pop_stats.html">Session 4</a> — the statistics these plots sit alongside</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -875,7 +1168,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <table class="caption-top table">
 <colgroup>
@@ -916,6 +1209,22 @@ Tip
 <tr class="odd">
 <td>The cross-entropy curve never levels off</td>
 <td>Little real structure, or K not extended far enough</td>
+</tr>
+<tr class="even">
+<td><code>read.table</code> on a <code>.frq</code> file gives <code>duplicate 'row.names' are not allowed</code></td>
+<td>Its header line has five fields for six columns — read with <code>skip = 1</code> and no header</td>
+</tr>
+<tr class="odd">
+<td>One window of Dxy comes out as <code>NA</code></td>
+<td>An all-missing site in it (<code>N_CHR</code> of 0, frequency <code>-nan</code>) — filter on <code>N_CHR &gt; 0</code></td>
+</tr>
+<tr class="even">
+<td>Tajima’s D will not join onto the other window tables</td>
+<td><code>.Tajima.D</code> numbers bins from 0, <code>.windowed.pi</code> and <code>.windowed.weir.fst</code> from 1 — join on a midpoint</td>
+</tr>
+<tr class="odd">
+<td>Dxy looks implausibly low</td>
+<td>Divided by window length while much of the window was never callable — see the denominator box</td>
 </tr>
 </tbody>
 </table>
