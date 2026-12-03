@@ -885,6 +885,7 @@ Tip
 </section>
 <section id="step-3-produce-a-couple-of-statistics-from-the-filtered-vcf" class="level2">
 <h2 class="anchored" data-anchor-id="step-3-produce-a-couple-of-statistics-from-the-filtered-vcf">Step 3: Produce a couple of statistics from the filtered VCF</h2>
+<p>You can run each of the three statistics (allele frequency, Tajima’s D and π) for each population.</p>
 <p>Look at allele frequency</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--freq</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Tajima’s D in bins</p>
@@ -911,9 +912,9 @@ Tip
 </div>
 </div>
 </div>
-<p>Pi per site</p>
+<p>π per site</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--site-pi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Pi per window</p>
+<p>π per window</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--window-pi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
@@ -921,7 +922,7 @@ Tip
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Pi, per site and per window
+<span class="screen-reader-only">Note</span>π, per site and per window
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -1006,34 +1007,54 @@ Warning
 <section id="running-it-with-genopop" class="level3">
 <h3 class="anchored" data-anchor-id="running-it-with-genopop">Running it with GenoPop</h3>
 <p><a href="https://rdrr.io/cran/GenoPop/man/Dxy.html"><code>Dxy()</code></a> in the CRAN package <a href="https://cran.r-project.org/package=GenoPop">GenoPop</a> computes exactly that, window by window, straight from a VCF — and it handles missing genotypes the way <a href="https://doi.org/10.1111/1755-0998.13326">Korunes &amp; Samuk 2021</a> argue they should be handled, counting only the pairs of sequences that were actually called at each site. Prefer it to a loop of your own: it is less code to get wrong, and someone else has already made the decisions you would otherwise have to defend.</p>
-<p>Its dependencies are Bioconductor packages, so a plain <code>install.packages("GenoPop")</code> stops with <code>dependencies 'Rsamtools', 'GenomicRanges', 'IRanges' are not available</code>. Add them to your Pixi environment first:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> add bioconductor-rsamtools bioconductor-genomicranges bioconductor-iranges r-foreach r-doparallel r-missforest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>and then run <code>install.packages("GenoPop")</code> inside R. Outside Pixi the usual route is <code>install.packages("BiocManager")</code> followed by <code>BiocManager::install("GenoPop")</code>, which knows where to find the Bioconductor half — but it builds <code>Rsamtools</code> from source and needs a compiler toolchain to do it, which is exactly the kind of thing Pixi exists to spare you.</p>
-<p>If R answers that the library is not writable — likely on a shared module installation — install into a personal one instead:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"~/R/library"</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"GenoPop"</span>, <span class="at">lib =</span> <span class="st">"~/R/library"</span>)</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(GenoPop, <span class="at">lib.loc =</span> <span class="st">"~/R/library"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>GenoPop reads the VCF through a tabix index rather than loading it whole, so compress and index your filtered file first:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">bgzip</span> <span class="at">-c</span> your_scaffold_filtered.vcf <span class="op">&gt;</span> your_scaffold_filtered.vcf.gz</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tabix</span> <span class="at">-p</span> vcf your_scaffold_filtered.vcf.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">bgzip</span> your_scaffold_filtered_dxy.vcf</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tabix</span> <span class="at">-p</span> vcf your_scaffold_filtered_dxy.vcf.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Both <code>bgzip</code> and <code>tabix</code> should be in the pixi environment, you can however, also access them by loading the module <code>htslib</code>.</p>
+</div>
+</div>
+<p>It is generally a good idea to keep your vcf files compressed as <code>.vcf.gz</code> and indexed. Many tools rely on an index and compressing the file saves you sapce.</p>
 <p>The calculation is then one call, using the same two population files you used for Fst:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(GenoPop)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>win <span class="ot">&lt;-</span> <span class="dv">5000</span>   <span class="co"># change to the same number you gave --fst-window-size</span></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>dxy_windows <span class="ot">&lt;-</span> <span class="fu">Dxy</span>(</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">vcf_path         =</span> <span class="st">"your_scaffold_filtered.vcf.gz"</span>,</span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">pop1_individuals =</span> <span class="fu">readLines</span>(<span class="st">"pop1"</span>),</span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">pop2_individuals =</span> <span class="fu">readLines</span>(<span class="st">"pop2"</span>),</span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">seq_length       =</span> <span class="dv">1234567</span>,   <span class="co"># length of your scaffold — required, but unused in window mode</span></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">window_size      =</span> win,</span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">skip_size        =</span> <span class="dv">0</span>,</span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">threads          =</span> <span class="dv">4</span></span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(Start, End, Dxy), as.numeric))</span>
-<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a><span class="fu">write_tsv</span>(dxy_windows, <span class="st">"dxy_windows.tsv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(GenoPop)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>win <span class="ot">&lt;-</span> <span class="dv">5000</span>   <span class="co"># change to the same number you gave --fst-window-size</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>dxy_windows <span class="ot">&lt;-</span> <span class="fu">Dxy</span>(</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">vcf_path         =</span> <span class="st">"your_scaffold_filtered.vcf.gz"</span>,</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">pop1_individuals =</span> <span class="fu">readLines</span>(<span class="st">"pop1"</span>),</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">pop2_individuals =</span> <span class="fu">readLines</span>(<span class="st">"pop2"</span>),</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">seq_length       =</span> <span class="dv">1234567</span>,   <span class="co"># length of your scaffold — required, but unused in window mode, </span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">window_size      =</span> win,</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">skip_size        =</span> <span class="dv">0</span>,</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">threads          =</span> <span class="dv">4</span>          <span class="co"># set the number you have for your OnDemand session</span></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(Start, End, Dxy), as.numeric))</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="fu">write_tsv</span>(dxy_windows, <span class="st">"dxy_windows.tsv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The header of the vcf keeps a record of scaffold lenghts. Look for a <code>##contig=&lt;ID=your_scaffold_id,</code> line.</p>
+</div>
+</div>
 <p>Four things about that call are worth knowing now rather than discovering tomorrow:</p>
 <ul>
 <li><strong><code>skip_size</code> is the gap between windows, not the step.</strong> <code>skip_size = 0</code> gives contiguous windows labelled 1–10000, 10001–20000 and so on, which is the same labelling as <code>.windowed.weir.fst</code>. Set <code>skip_size = win</code> and you silently get every <em>other</em> window.</li>
@@ -1043,7 +1064,7 @@ Warning
 </ul>
 <p>Speed is not a concern at this scale: 20,000 variants across 30 individuals took half a minute on one thread, and a quarter of that with <code>threads = 4</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1052,102 +1073,100 @@ Warning
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Worth reading even if you use the package, because it is ten lines and it shows you precisely what the package is doing — and if GenoPop will not install, this is your route.</p>
+<p>Worth reading even if you use the package, because it is ten lines and it shows you precisely what the package is doing.</p>
 <p><strong>Allele frequencies, one population at a time.</strong></p>
 <p>Use the <em>same two population files</em> you have just used for Fst, so that the two statistics describe the same comparison. Unlike the commands further up this page these two are complete, because the exercise here is the arithmetic that follows rather than the manual.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="va">VCF</span><span class="op">=</span>your_scaffold_filtered.vcf</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="at">--keep</span> pop1 <span class="at">--freq</span> <span class="at">--out</span> pop1</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="at">--keep</span> pop2 <span class="at">--freq</span> <span class="at">--out</span> pop2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="va">VCF</span><span class="op">=</span>your_scaffold_filtered.vcf</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="at">--keep</span> pop1 <span class="at">--freq</span> <span class="at">--out</span> pop1</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="st">"</span><span class="va">$VCF</span><span class="st">"</span> <span class="at">--keep</span> pop2 <span class="at">--freq</span> <span class="at">--out</span> pop2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Each command writes a <code>.frq</code> file with one row per site in the VCF — not one row per site that is variable <em>in that population</em>, which is what makes the next step a straightforward join:</p>
 <pre class="text"><code>CHROM       POS   N_ALLELES  N_CHR  {ALLELE:FREQ}
 scaffold_1  1030  2          12     A:0.666667  G:0.333333</code></pre>
 <p>Two things about that file matter below. Column 5 holds the reference allele in both files, so comparing column 5 to column 5 compares like with like. And <code>N_CHR</code> is the number of chromosomes actually genotyped in that population at that site — twice the number of individuals with a call — so a site where the whole population is missing gives <code>N_CHR</code> of 0 and a frequency printed as <code>-nan</code>.</p>
 <p>Use the same window size you gave <code>--fst-window-size</code>. The code below reproduces VCFtools’ own window labelling — 1–10000, 10001–20000 and so on — so the output joins straight onto your <code>.windowed.weir.fst</code> file.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>win <span class="ot">&lt;-</span> <span class="dv">10000</span>   <span class="co"># the same number you gave --fst-window-size</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>read_frq <span class="ot">&lt;-</span> <span class="cf">function</span>(file) {</span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_delim</span>(file, <span class="at">delim =</span> <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>, <span class="at">skip =</span> <span class="dv">1</span>, <span class="at">col_names =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transmute</span>(<span class="at">CHROM =</span> X1,</span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>              <span class="at">POS   =</span> <span class="fu">as.integer</span>(X2),</span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">N_CHR =</span> <span class="fu">as.integer</span>(X4),</span>
-<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">freq  =</span> <span class="fu">as.numeric</span>(<span class="fu">str_remove</span>(X5, <span class="st">"^[ACGT]+:"</span>))) <span class="sc">%&gt;%</span></span>
-<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(N_CHR <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>pop1 <span class="ot">&lt;-</span> <span class="fu">read_frq</span>(<span class="st">"pop1.frq"</span>)</span>
-<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>pop2 <span class="ot">&lt;-</span> <span class="fu">read_frq</span>(<span class="st">"pop2.frq"</span>)</span>
-<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>dxy_sites <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(pop1, pop2, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"CHROM"</span>, <span class="st">"POS"</span>), <span class="at">suffix =</span> <span class="fu">c</span>(<span class="st">"_1"</span>, <span class="st">"_2"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">dxy       =</span> freq_1 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> freq_2) <span class="sc">+</span> freq_2 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> freq_1),</span>
-<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">BIN_START =</span> <span class="fu">floor</span>((POS <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> win) <span class="sc">*</span> win <span class="sc">+</span> <span class="dv">1</span>)</span>
-<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>dxy_windows <span class="ot">&lt;-</span> dxy_sites <span class="sc">%&gt;%</span></span>
-<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(CHROM, BIN_START) <span class="sc">%&gt;%</span></span>
-<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">N_VARIANTS =</span> <span class="fu">n</span>(), <span class="at">dxy_sum =</span> <span class="fu">sum</span>(dxy), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">BIN_END =</span> BIN_START <span class="sc">+</span> win <span class="sc">-</span> <span class="dv">1</span>,</span>
-<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">DXY     =</span> dxy_sum <span class="sc">/</span> win) <span class="sc">%&gt;%</span></span>
-<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(CHROM, BIN_START, BIN_END, N_VARIANTS, DXY)</span>
-<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a><span class="fu">write_tsv</span>(dxy_windows, <span class="st">"dxy_windows.tsv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>win <span class="ot">&lt;-</span> <span class="dv">5000</span>   <span class="co"># the same number you gave --fst-window-size</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>read_frq <span class="ot">&lt;-</span> <span class="cf">function</span>(file) {</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_delim</span>(file, <span class="at">delim =</span> <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>, <span class="at">skip =</span> <span class="dv">1</span>, <span class="at">col_names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transmute</span>(<span class="at">CHROM =</span> X1,</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>              <span class="at">POS   =</span> <span class="fu">as.integer</span>(X2),</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">N_CHR =</span> <span class="fu">as.integer</span>(X4),</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">freq  =</span> <span class="fu">as.numeric</span>(<span class="fu">str_remove</span>(X5, <span class="st">"^[ACGT]+:"</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(N_CHR <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>pop1 <span class="ot">&lt;-</span> <span class="fu">read_frq</span>(<span class="st">"pop1.frq"</span>)</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>pop2 <span class="ot">&lt;-</span> <span class="fu">read_frq</span>(<span class="st">"pop2.frq"</span>)</span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>dxy_sites <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(pop1, pop2, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"CHROM"</span>, <span class="st">"POS"</span>), <span class="at">suffix =</span> <span class="fu">c</span>(<span class="st">"_1"</span>, <span class="st">"_2"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">dxy       =</span> freq_1 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> freq_2) <span class="sc">+</span> freq_2 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> freq_1),</span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">BIN_START =</span> <span class="fu">floor</span>((POS <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> win) <span class="sc">*</span> win <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>dxy_windows <span class="ot">&lt;-</span> dxy_sites <span class="sc">%&gt;%</span></span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(CHROM, BIN_START) <span class="sc">%&gt;%</span></span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">N_VARIANTS =</span> <span class="fu">n</span>(), <span class="at">dxy_sum =</span> <span class="fu">sum</span>(dxy), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">BIN_END =</span> BIN_START <span class="sc">+</span> win <span class="sc">-</span> <span class="dv">1</span>,</span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">DXY     =</span> dxy_sum <span class="sc">/</span> win) <span class="sc">%&gt;%</span></span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(CHROM, BIN_START, BIN_END, N_VARIANTS, DXY)</span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a><span class="fu">write_tsv</span>(dxy_windows, <span class="st">"dxy_windows.tsv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Note the <code>skip = 1</code> and the <code>filter(N_CHR &gt; 0)</code>. The first is there because the header line of a <code>.frq</code> file has five fields for six columns of data, so reading it as a header misaligns everything — <code>read.table(..., header = TRUE)</code> fails outright with <code>duplicate 'row.names' are not allowed</code>. The second drops the all-missing sites; leave them in and a single <code>-nan</code> turns its whole window’s sum into <code>NA</code>.</p>
 <p><strong>The same thing in python.</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>win <span class="op">=</span> <span class="dv">10_000</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_frq(path):</span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>        pl.read_csv(path, separator<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, skip_rows<span class="op">=</span><span class="dv">1</span>, has_header<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>                    new_columns<span class="op">=</span>[<span class="st">"CHROM"</span>, <span class="st">"POS"</span>, <span class="st">"N_ALLELES"</span>, <span class="st">"N_CHR"</span>, <span class="st">"A1"</span>, <span class="st">"A2"</span>])</span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">filter</span>(pl.col(<span class="st">"N_CHR"</span>) <span class="op">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>        .select(</span>
-<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"CHROM"</span>, <span class="st">"POS"</span>,</span>
-<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>            pl.col(<span class="st">"A1"</span>).<span class="bu">str</span>.split(<span class="st">":"</span>).<span class="bu">list</span>.get(<span class="dv">1</span>).cast(pl.Float64).alias(<span class="st">"freq"</span>),</span>
-<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>pop1 <span class="op">=</span> read_frq(<span class="st">"pop1.frq"</span>)</span>
-<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>pop2 <span class="op">=</span> read_frq(<span class="st">"pop2.frq"</span>)</span>
-<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>dxy_windows <span class="op">=</span> (</span>
-<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>    pop1.join(pop2, on<span class="op">=</span>[<span class="st">"CHROM"</span>, <span class="st">"POS"</span>], suffix<span class="op">=</span><span class="st">"_2"</span>)</span>
-<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
-<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"freq"</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pl.col(<span class="st">"freq_2"</span>))</span>
-<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> pl.col(<span class="st">"freq_2"</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pl.col(<span class="st">"freq"</span>))).alias(<span class="st">"dxy"</span>),</span>
-<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a>        (((pl.col(<span class="st">"POS"</span>) <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> win) <span class="op">*</span> win <span class="op">+</span> <span class="dv">1</span>).alias(<span class="st">"BIN_START"</span>),</span>
-<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb30-26"><a href="#cb30-26" aria-hidden="true" tabindex="-1"></a>    .group_by(<span class="st">"CHROM"</span>, <span class="st">"BIN_START"</span>)</span>
-<span id="cb30-27"><a href="#cb30-27" aria-hidden="true" tabindex="-1"></a>    .agg(pl.<span class="bu">len</span>().alias(<span class="st">"N_VARIANTS"</span>), pl.col(<span class="st">"dxy"</span>).<span class="bu">sum</span>().alias(<span class="st">"dxy_sum"</span>))</span>
-<span id="cb30-28"><a href="#cb30-28" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
-<span id="cb30-29"><a href="#cb30-29" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"BIN_START"</span>) <span class="op">+</span> win <span class="op">-</span> <span class="dv">1</span>).alias(<span class="st">"BIN_END"</span>),</span>
-<span id="cb30-30"><a href="#cb30-30" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"dxy_sum"</span>) <span class="op">/</span> win).alias(<span class="st">"DXY"</span>),</span>
-<span id="cb30-31"><a href="#cb30-31" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb30-32"><a href="#cb30-32" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"CHROM"</span>, <span class="st">"BIN_START"</span>, <span class="st">"BIN_END"</span>, <span class="st">"N_VARIANTS"</span>, <span class="st">"DXY"</span>)</span>
-<span id="cb30-33"><a href="#cb30-33" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"BIN_START"</span>)</span>
-<span id="cb30-34"><a href="#cb30-34" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb30-35"><a href="#cb30-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-36"><a href="#cb30-36" aria-hidden="true" tabindex="-1"></a>dxy_windows.write_csv(<span class="st">"dxy_windows.tsv"</span>, separator<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>win <span class="op">=</span> <span class="dv">10_000</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_frq(path):</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>        pl.read_csv(path, separator<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, skip_rows<span class="op">=</span><span class="dv">1</span>, has_header<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>                    new_columns<span class="op">=</span>[<span class="st">"CHROM"</span>, <span class="st">"POS"</span>, <span class="st">"N_ALLELES"</span>, <span class="st">"N_CHR"</span>, <span class="st">"A1"</span>, <span class="st">"A2"</span>])</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">filter</span>(pl.col(<span class="st">"N_CHR"</span>) <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>        .select(</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"CHROM"</span>, <span class="st">"POS"</span>,</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>            pl.col(<span class="st">"A1"</span>).<span class="bu">str</span>.split(<span class="st">":"</span>).<span class="bu">list</span>.get(<span class="dv">1</span>).cast(pl.Float64).alias(<span class="st">"freq"</span>),</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>pop1 <span class="op">=</span> read_frq(<span class="st">"pop1.frq"</span>)</span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>pop2 <span class="op">=</span> read_frq(<span class="st">"pop2.frq"</span>)</span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>dxy_windows <span class="op">=</span> (</span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a>    pop1.join(pop2, on<span class="op">=</span>[<span class="st">"CHROM"</span>, <span class="st">"POS"</span>], suffix<span class="op">=</span><span class="st">"_2"</span>)</span>
+<span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"freq"</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pl.col(<span class="st">"freq_2"</span>))</span>
+<span id="cb28-23"><a href="#cb28-23" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> pl.col(<span class="st">"freq_2"</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pl.col(<span class="st">"freq"</span>))).alias(<span class="st">"dxy"</span>),</span>
+<span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>        (((pl.col(<span class="st">"POS"</span>) <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> win) <span class="op">*</span> win <span class="op">+</span> <span class="dv">1</span>).alias(<span class="st">"BIN_START"</span>),</span>
+<span id="cb28-25"><a href="#cb28-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb28-26"><a href="#cb28-26" aria-hidden="true" tabindex="-1"></a>    .group_by(<span class="st">"CHROM"</span>, <span class="st">"BIN_START"</span>)</span>
+<span id="cb28-27"><a href="#cb28-27" aria-hidden="true" tabindex="-1"></a>    .agg(pl.<span class="bu">len</span>().alias(<span class="st">"N_VARIANTS"</span>), pl.col(<span class="st">"dxy"</span>).<span class="bu">sum</span>().alias(<span class="st">"dxy_sum"</span>))</span>
+<span id="cb28-28"><a href="#cb28-28" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb28-29"><a href="#cb28-29" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"BIN_START"</span>) <span class="op">+</span> win <span class="op">-</span> <span class="dv">1</span>).alias(<span class="st">"BIN_END"</span>),</span>
+<span id="cb28-30"><a href="#cb28-30" aria-hidden="true" tabindex="-1"></a>        (pl.col(<span class="st">"dxy_sum"</span>) <span class="op">/</span> win).alias(<span class="st">"DXY"</span>),</span>
+<span id="cb28-31"><a href="#cb28-31" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb28-32"><a href="#cb28-32" aria-hidden="true" tabindex="-1"></a>    .select(<span class="st">"CHROM"</span>, <span class="st">"BIN_START"</span>, <span class="st">"BIN_END"</span>, <span class="st">"N_VARIANTS"</span>, <span class="st">"DXY"</span>)</span>
+<span id="cb28-33"><a href="#cb28-33" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"BIN_START"</span>)</span>
+<span id="cb28-34"><a href="#cb28-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-35"><a href="#cb28-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-36"><a href="#cb28-36" aria-hidden="true" tabindex="-1"></a>dxy_windows.write_csv(<span class="st">"dxy_windows.tsv"</span>, separator<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>One honest note on comparing the two. This hand-rolled version gives values a few per cent <strong>higher</strong> than <code>Dxy()</code> on the same data — on the test file used to check this page, 5–11% higher, tracking the amount of missing data. Neither is wrong. This code averages the per-site estimates with every base weighted equally; GenoPop sums differences and comparisons across the window before dividing, so a site where half the genotypes are missing contributes half as much to the denominator. The second is the convention in the literature. The difference between them is small next to the one the next box is about.</p>
 </div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
 <span class="screen-reader-only">Note</span>The denominator problem, and why pixy exists
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The division by window length above is the honest-but-approximate version of Dxy, and you should know exactly how it is wrong before you quote a number from it.</p>
 <p>Dxy needs to know how many bases were <em>callable</em> in each window: sites where you had enough data to see a difference had there been one. Your VCF only contains variant sites, so you cannot count them. Dividing by the window length assumes every base in the window was callable, which it was not — your depth, quality and missing-data filters removed some, and the pipeline never called others. The consequence is a Dxy that is systematically <strong>too low</strong>, by roughly the fraction of the window that was not callable.</p>
@@ -1165,7 +1184,6 @@ scaffold_1  1030  2          12     A:0.666667  G:0.333333</code></pre>
 <p>Two things follow. The <em>shape</em> of the profile along your scaffold is still informative, because the filtering was applied uniformly, so comparing windows to each other is fair as long as none of them is unusually empty — which is why you plot the variant count alongside. The <em>absolute value</em> is not something to quote in a results section, and neither is a Dxy computed this way comparable to one from another study.</p>
 <p>The proper solution is Case 2: call every site, variant and invariant, and let the tool count the comparisons it actually has. That is <a href="https://pixy.readthedocs.io/">pixy</a>’s entire design brief — it computes π, Dxy and Fst in windows from an all-sites VCF, and since version 2.0 Watterson’s θ and Tajima’s D as well, all of them unbiased in the presence of missing data (<a href="https://doi.org/10.1111/1755-0998.13326">Korunes &amp; Samuk 2021</a>). If you take this kind of analysis further after the course, generating an all-sites VCF and running pixy is the step to take — it is also a good illustration of a decision made at the variant-calling stage that constrains what you can compute days later.</p>
 <p>Two smaller notes on the code. <code>--freq2</code> writes the same file with bare numbers instead of <code>A:0.666667</code>, which saves the string handling if you prefer it; the column order is the same, reference allele first. And unlike π, Dxy needs no sample-size correction: the two populations are different individuals, so the product of their allele frequencies is already an unbiased estimate, whereas π within one population compares individuals with themselves and needs the n/(n−1) term that VCFtools applies for you.</p>
-</div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -1238,7 +1256,7 @@ scaffold_1  1030  2          12     A:0.666667  G:0.333333</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1247,10 +1265,10 @@ scaffold_1  1030  2          12     A:0.666667  G:0.333333</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The obvious next question is whether individuals within a population are mating at random, and the usual test is a comparison of observed and expected genotype frequencies under Hardy–Weinberg equilibrium:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--hardy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> <span class="at">--hardy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>.hwe</code> file reports, per site, the observed and expected counts of the three genotypes, a p-value from an exact test, and — more useful than that two-sided p-value — separate p-values for heterozygote <em>deficit</em> and heterozygote <em>excess</em>:</p>
 <pre><code>CHR  POS  OBS(HOM1/HET/HOM2)  E(HOM1/HET/HOM2)  ChiSq_HWE  P_HWE  P_HET_DEFICIT  P_HET_EXCESS</code></pre>
 <p>Resist the urge to count significant sites. With this many sites, some will be significant whatever the biology is doing. What matters is whether the deviation has a consistent <em>direction</em>, and what could produce it.</p>
@@ -1330,7 +1348,7 @@ Tip
 <li><a href="https://doi.org/10.1111/mec.12796">Cruickshank &amp; Hahn 2014</a> — the reanalysis behind the Fst-versus-Dxy argument on this page</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1339,7 +1357,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <table class="caption-top table">
 <colgroup>
