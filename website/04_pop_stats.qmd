@@ -289,6 +289,8 @@ Key:
 
 ::: {.callout-tip}
 Hold on to that `kai` question. It is a small, real, checkable claim about the dataset, and by the end of tomorrow you will have two independent ways of testing it: where `kai` individuals sit in a PCA, and which ancestry cluster they are assigned in the sNMF analysis. Few exercises in a course have an answer that is genuinely unknown to the person setting them.
+
+The two samples `Kuoaho` and `Raa` excist in the vcf file but we do not have any information about them. You can choose if you want to keep them as NA or test to assign them and see if you are correct. 
 :::
 
 Which ever way you make the `metadata` table, save it as a `metadata.tsv` (similar as a `csv` but tab separated instead of comma separated). We will use this information tomorrow too.
