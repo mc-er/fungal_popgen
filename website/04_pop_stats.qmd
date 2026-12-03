@@ -88,6 +88,7 @@ The first thing we will do is to extract your groups scaffold form the vcf file 
     ```{.bash}
     vcftools --vcf --chr --remove-indels --min-alleles 2 --max-alleles 2 --recode
     ```
+
 6. Choose two populations and make population files for the Fst calculation. You can of course choose more populations if you feel like you have time.
 
 ::: {.callout-tip}
@@ -399,6 +400,8 @@ vcftools --vcf --minDP --minQ --max-missing --recode --recode-INFO-all --out
 
 ## Step 3: Produce a couple of statistics from the filtered VCF
 
+You can run each of the three statistics (allele frequency, Tajima's D and π) for each population. 
+
 Look at allele frequency
 
 ```{.bash}
@@ -424,20 +427,20 @@ One estimate comes from the *number* of variable sites, which is sensitive to ra
 Two cautions that matter more than the interpretation. First, demography affects the whole genome, while selection affects particular regions — so a genome-wide shift in D is a demographic story, and only an *outlier region against that background* is a candidate for selection. With one scaffold you are seeing a small part of that background, which is one reason to compare with other groups. Second, D is sensitive to how you filtered: discarding rare variants with a minor allele frequency cut-off removes exactly the variants that make D negative.
 :::
 
-Pi per site
+π per site
 
 ```{.bash}
 vcftools --vcf --site-pi
 ```
 
-Pi per window
+π per window
 
 ```{.bash}
 vcftools --vcf --window-pi
 ```
 
 ::: {.callout-note collapse="true"}
-## Pi, per site and per window
+## π, per site and per window
 
 Nucleotide diversity, π, is the average number of differences per base between two randomly chosen sequences from the population. Per site it is a small number computed at each variable position; per window it is averaged over a stretch of sequence, which is almost always the more useful view.
 
@@ -510,28 +513,18 @@ Dxy for a window is the sum of $d$ over the sites in that window divided by the 
 
 [`Dxy()`](https://rdrr.io/cran/GenoPop/man/Dxy.html) in the CRAN package [GenoPop](https://cran.r-project.org/package=GenoPop) computes exactly that, window by window, straight from a VCF — and it handles missing genotypes the way [Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326) argue they should be handled, counting only the pairs of sequences that were actually called at each site. Prefer it to a loop of your own: it is less code to get wrong, and someone else has already made the decisions you would otherwise have to defend.
 
-Its dependencies are Bioconductor packages, so a plain `install.packages("GenoPop")` stops with `dependencies 'Rsamtools', 'GenomicRanges', 'IRanges' are not available`. Add them to your Pixi environment first:
-
-```{.bash}
-pixi add bioconductor-rsamtools bioconductor-genomicranges bioconductor-iranges r-foreach r-doparallel r-missforest
-```
-
-and then run `install.packages("GenoPop")` inside R. Outside Pixi the usual route is `install.packages("BiocManager")` followed by `BiocManager::install("GenoPop")`, which knows where to find the Bioconductor half — but it builds `Rsamtools` from source and needs a compiler toolchain to do it, which is exactly the kind of thing Pixi exists to spare you.
-
-If R answers that the library is not writable — likely on a shared module installation — install into a personal one instead:
-
-```{.r}
-dir.create("~/R/library", recursive = TRUE)
-install.packages("GenoPop", lib = "~/R/library")
-library(GenoPop, lib.loc = "~/R/library")
-```
-
 GenoPop reads the VCF through a tabix index rather than loading it whole, so compress and index your filtered file first:
 
 ```{.bash}
-bgzip -c your_scaffold_filtered.vcf > your_scaffold_filtered.vcf.gz
-tabix -p vcf your_scaffold_filtered.vcf.gz
+bgzip your_scaffold_filtered_dxy.vcf
+tabix -p vcf your_scaffold_filtered_dxy.vcf.gz
 ```
+
+::: {.callout-tip}
+Both `bgzip` and `tabix` should be in the pixi environment, you can however, also access them by loading the module `htslib`.
+:::
+
+It is generally a good idea to keep your vcf files compressed as `.vcf.gz` and indexed. Many tools rely on an index and compressing the file saves you sapce. 
 
 The calculation is then one call, using the same two population files you used for Fst:
 
@@ -545,15 +538,19 @@ dxy_windows <- Dxy(
   vcf_path         = "your_scaffold_filtered.vcf.gz",
   pop1_individuals = readLines("pop1"),
   pop2_individuals = readLines("pop2"),
-  seq_length       = 1234567,   # length of your scaffold — required, but unused in window mode
+  seq_length       = 1234567,   # length of your scaffold — required, but unused in window mode, 
   window_size      = win,
   skip_size        = 0,
-  threads          = 4
+  threads          = 4          # set the number you have for your OnDemand session
 ) %>%
   mutate(across(c(Start, End, Dxy), as.numeric))
 
 write_tsv(dxy_windows, "dxy_windows.tsv")
 ```
+
+::: {.callout-tip}
+The header of the vcf keeps a record of scaffold lenghts. Look for a `##contig=<ID=your_scaffold_id,` line.
+:::
 
 Four things about that call are worth knowing now rather than discovering tomorrow:
 
@@ -567,7 +564,7 @@ Speed is not a concern at this scale: 20,000 variants across 30 individuals took
 ::: {.callout-note collapse="true"}
 ## Doing it yourself from `vcftools --freq`
 
-Worth reading even if you use the package, because it is ten lines and it shows you precisely what the package is doing — and if GenoPop will not install, this is your route.
+Worth reading even if you use the package, because it is ten lines and it shows you precisely what the package is doing.
 
 **Allele frequencies, one population at a time.**
 
@@ -594,7 +591,7 @@ Use the same window size you gave `--fst-window-size`. The code below reproduces
 ```{.r}
 library(tidyverse)
 
-win <- 10000   # the same number you gave --fst-window-size
+win <- 5000   # the same number you gave --fst-window-size
 
 read_frq <- function(file) {
   read_delim(file, delim = "\t", skip = 1, col_names = FALSE,
@@ -669,7 +666,7 @@ dxy_windows.write_csv("dxy_windows.tsv", separator="\t")
 One honest note on comparing the two. This hand-rolled version gives values a few per cent **higher** than `Dxy()` on the same data — on the test file used to check this page, 5–11% higher, tracking the amount of missing data. Neither is wrong. This code averages the per-site estimates with every base weighted equally; GenoPop sums differences and comparisons across the window before dividing, so a site where half the genotypes are missing contributes half as much to the denominator. The second is the convention in the literature. The difference between them is small next to the one the next box is about.
 :::
 
-::: {.callout-note collapse="true"}
+::: {.callout-note}
 ## The denominator problem, and why pixy exists
 
 The division by window length above is the honest-but-approximate version of Dxy, and you should know exactly how it is wrong before you quote a number from it.
