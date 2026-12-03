@@ -195,7 +195,7 @@ pca_eigenvec = read.delim("plink.eigenvec", header = F, sep = " ")
 names(pca_eigenvec) <- c("ID", paste0("PC", seq(1, ncol(pca_eigenvec)-2)))
 
 # metadata.tsv has one row per sample: ID, Population, Location
-metadata = read.delim("/proj/nobackup/fungal_popgen_course/backup/mimmie/analysis/fungal/metadata.tsv", header = T, sep = "\t")
+metadata = read.delim("metadata.tsv", header = T, sep = "\t")
 
 pca_eigenvec = pca_eigenvec %>%
   left_join(metadata, by = "ID")
@@ -269,33 +269,25 @@ Convert the VCF to a .geno file with LEA in R. Here is some [example code](https
 ```{.r}
 library(LEA)
 library(tidyverse)
-# Creation of a file called "example.vcf"
-# with 4 SNPs for 3 individuals.
-data("example_vcf")
-write.table(example_vcf,"example.vcf",col.names =
-    c("#CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO",
-    "FORMAT", "SAMPLE0", "SAMPLE1", "SAMPLE2"),
-    row.names = FALSE, quote = FALSE)
-
-# Conversion    from the vcf format ("example.vcf") 
-#               to the geno format ("example.geno").
+# Conversion    from the vcf format ("your_scaffold_filtered.vcf") 
+#               to the geno format ("your_scaffold_filtered.geno").
 # By default,   the name of the output file is the same name
 #               as the input file with a .geno extension.
-# Create files: "example.geno",
-#               "example.vcfsnp" - SNP informations,
-#               "example.removed" - removed lines. 
-output = vcf2geno("example.vcf")
+# Create files: "your_scaffold_filtered.geno",
+#               "your_scaffold_filtered.vcfsnp" - SNP informations,
+#               "your_scaffold_filtered.removed" - removed lines. 
+output = vcf2geno("your_scaffold_filtered.vcf.gz")
 
-# Conversion    from the vcf format ("example.vcf")
+# Conversion    from the vcf format ("your_scaffold_filtered.vcf")
 #               to the geno format with the output file called "plop.geno".
 # Create files: "plop.geno",
 #               "plop.vcfsnp" - SNP informations,
 #               "plop.removed" - removed lines. 
-output = vcf2geno("example.vcf", "plop.geno")
+output = vcf2geno("your_scaffold_filtered.vcf", "plop.geno")
 
-# As force = false and the file "example.geno" already exists,
+# As force = false and the file "your_scaffold_filtered.geno" already exists,
 # nothing happens.
-output = vcf2geno("example.vcf", force = FALSE)
+output = vcf2geno("your_scaffold_filtered.vcf", force = FALSE)
 ```
 
 The converted file can be used by sNMF to create the admixture plots
@@ -304,14 +296,10 @@ The converted file can be used by sNMF to create the admixture plots
 library(LEA)
 library(tidyverse)
 ### Example of analysis using snmf ###
-# Creation of the genotype file: genotypes.geno.
-# The data contain 400 SNPs for 50 individuals.
-#data("tutorial")
-#write.geno(tutorial.R, "genotypes.geno")
 ################
 # running snmf #
 ################
-project.snmf = snmf("yourfiles.GT.FORMAT.geno",
+project.snmf = snmf("your_scaffold_filtered.geno",
 K = 1:20,
 entropy = TRUE,
 ploidy = 2,
@@ -368,11 +356,9 @@ Write it anyway, for the same reason you write down any assumption you are relyi
 :::
 
 ::: {.callout-warning}
-## Run this on the cluster
+## Run the Cross validation as a sbatch job
 
-`K = 1:20` with `repetitions = 10` is 200 separate runs of the algorithm. On a real dataset that is not a thing to run in an interactive R session while twenty other people are doing the same on the same login node.
-
-Put it in a batch script, as you learned on Tuesday, and submit it. While it runs, plot your PCA. If you want results sooner, narrow the range of K — there is rarely a reason to test twenty clusters for twenty-five populations' worth of individuals, and you can always extend the range afterwards.
+`K = 1:20` with `repetitions = 10` is 200 separate runs of the algorithm. On a real dataset this can take quite some time and is best suited to be run through the SLURM queue. This is an excellent oppertunity for you to use the knowledge you learned on [Tuesday](01_bash_hpc2n_intro.html). Put it in a batch script and submit it. While it runs, plot your PCA. If you want results sooner, narrow the range of K — there is rarely a reason to test twenty clusters for twenty-five populations' worth of individuals, and you can always extend the range afterwards.
 :::
 
 ::: {.callout-note collapse="true"}
