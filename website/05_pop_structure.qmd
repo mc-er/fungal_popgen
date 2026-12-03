@@ -11,7 +11,7 @@ Two complementary methods answer that. A PCA makes no assumptions about populati
 ::: {.callout-note}
 ## Plan for the session
 
-1. Add Dxy to yesterday's windowed statistics, and plot all four — π, Tajima's D, Fst and Dxy — along your scaffold
+1. Plot all four of yesterday's windowed statistics — π, Tajima's D, Fst and Dxy — along your scaffold
 2. Run a PCA on the genotypes and plot it
 3. Run sNMF, choose a value of K, and make an admixture plot
 4. Put the two side by side and decide what they are telling you, and what they are not
@@ -53,19 +53,32 @@ win <- 5000   # change to the bin size you used yesterday
 pi   <- read_tsv("yourfile.windowed.pi")        %>% mutate(mid = (BIN_START + BIN_END) / 2)
 fst  <- read_tsv("yourfile.windowed.weir.fst")  %>% mutate(mid = (BIN_START + BIN_END) / 2)
 dxy  <- read_tsv("dxy_windows.tsv")             %>% mutate(mid = (Start + End) / 2)
-taj  <- read_tsv("yourfile.Tajima.D")           %>% mutate(mid = BIN_START + win / 2)
+
+# Tajima's D is a within-population statistic, so you have one file per population.
+# Read both and keep a column saying which is which.
+taj <- bind_rows(
+  read_tsv("yourfile.Tajima.D_pop1") %>% mutate(population = "pop1"),
+  read_tsv("yourfile.Tajima.D_pop2") %>% mutate(population = "pop2")
+) %>% mutate(mid = BIN_START + win / 2)
+
+pi <- bind_rows(
+  read_tsv("yourfile.windowed.pi_pop1") %>% mutate(population = "pop1"),
+  read_tsv("yourfile.windowed.pi_pop2") %>% mutate(population = "pop2"),
+) %>% mutate(mid = (BIN_START + BIN_END) / 2)
 
 stats_long <- bind_rows(
-  pi  %>% transmute(mid, statistic = "pi",         value = PI),
-  taj %>% transmute(mid, statistic = "Tajima's D", value = TajimaD),
-  fst %>% transmute(mid, statistic = "Fst",        value = WEIGHTED_FST),
-  dxy %>% transmute(mid, statistic = "Dxy",        value = Dxy),
-  pi  %>% transmute(mid, statistic = "variants",   value = N_VARIANTS)
+  pi  %>% transmute(mid, statistic = "pi",         value = PI,           population),
+  taj %>% transmute(mid, statistic = "Tajima's D", value = TajimaD,      population),
+  fst %>% transmute(mid, statistic = "Fst",        value = WEIGHTED_FST, population = "across both populations"),
+  dxy %>% transmute(mid, statistic = "Dxy",        value = Dxy,          population = "across both populations"),
+  pi  %>% transmute(mid, statistic = "variants",   value = N_VARIANTS,   population)
 )
 
-ggplot(stats_long, aes(x = mid, y = value)) +
+ggplot(stats_long, aes(x = mid, y = value, colour = population)) +
   geom_line() +
   facet_grid(statistic ~ ., scales = "free_y") +
+  scale_colour_manual(values = c("across both populations" = "black",
+                                 "pop1" = "#9928c6", "pop2" = "#ffe70c")) +
   theme_bw()
 ```
 
@@ -87,7 +100,7 @@ sed "s/_//g" "$VCF" > "${VCF%.vcf}_renamed.vcf"
 Run PCA generation through plink
 
 ```{.bash}
-plink --vcf --allow-extra-chr --pca
+plink --vcf --allow-extra-chr --pca --out
 ```
 
 ::: {.callout-note collapse="true"}
@@ -165,31 +178,33 @@ Two notes on the code as written. The file paths are from my machine, so change 
 ### Plot the PCA
 
 ```{.r}
-#PCA
-pca_eigenval = read.table("plink.eigenval", header = F, sep = " ")
-pca_eigenvec = read.delim("plink.eigenvec", header = F, sep = " ")
 
-names(pca_eigenvec)[names(pca_eigenvec) == 'V1'] <- 'ID'
+pca_eigenval = read.table("plink.eigenval", header = F, sep = " ")
+# make a column with the PC1, PC2, ..., PCn
+pca_eigenval$pc <- factor(paste0("PC", seq(1, nrow(pca_eigenval))), levels = paste0("PC", seq(1, nrow(pca_eigenval))))
+
+#Plot eigenval, or the variance explained by each PC
+ggplot(pca_eigenval, aes(x = pc, y = V1)) +
+  geom_bar(stat = "identity") +
+  theme_bw()
+
+
+pca_eigenvec = read.delim("plink.eigenvec", header = F, sep = " ")
+# Rename the column names to easier to understand names.
+# If plink was run with --double-id do: c("ID", "ID2", paste0("PC", seq(1, ncol(pca_eigenvec)-2)))
+names(pca_eigenvec) <- c("ID", paste0("PC", seq(1, ncol(pca_eigenvec)-2)))
 
 # metadata.tsv has one row per sample: ID, Population, Location
-metadata = read.delim("metadata.tsv", header = T, sep = "\t")
+metadata = read.delim("/proj/nobackup/fungal_popgen_course/backup/mimmie/analysis/fungal/metadata.tsv", header = T, sep = "\t")
 
 pca_eigenvec = pca_eigenvec %>%
   left_join(metadata, by = "ID")
 
-# check that every sample got a population assigned
-sum(is.na(pca_eigenvec$Population))
-
-row_id <- seq(1, nrow(pca_eigenval))
-pca_eigenval$row_id = row_id
-
-#Plot eigenval 
-ggplot(pca_eigenval, aes(x = row_id, y = V1)) +
-  geom_bar(stat = "identity")
-
 #Plot eigenved
-ggplot(pca_eigenvec, aes(x= V4, y= V3, col = Population)) +
-  geom_point()
+ggplot(pca_eigenvec, aes(x= PC1, y= PC2, col = Population)) +
+  labs(x = "PC1", y = "PC2") +
+  geom_point()+
+  theme_bw()
 ```
 
 ::: {.callout-note collapse="true"}
