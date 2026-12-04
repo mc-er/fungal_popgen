@@ -753,10 +753,10 @@ With these kinds of analyses, you are very well on the way to finding regions th
 ## Discussion
 
 1. Where did you set your depth and quality thresholds, and how many sites did each filter remove? Did any of them remove more than you expected?
-2. What is the mean Fst between your two populations? Is it small, and if so, what does that tell you about this species?
+2. What is the mean Fst between your two populations? Is it small, and if so, what does that tell you about this species? (Only if you use more than two populations)
 3. Is Tajima's D on your scaffold mostly positive, mostly negative, or centred on zero? Is that a statement about the population or about this region of the genome?
 4. Do your Tajima's D and Fst outliers coincide? If a window stands out in both, what would you need in order to claim it is under selection — and what else could produce the same pattern?
-5. Do your Fst peaks sit on top of peaks in Dxy, or on top of troughs in π? Which of the two explanations for a high-Fst window does your scaffold support?
+5. Do your Fst peaks occur where Dxy is high, or where π is low? Which of the two explanations for a high-Fst window does your scaffold support?
 6. Compare with the group next to you. Does your scaffold look like theirs?
 7. Which of your filtering decisions would most change your answer to question 3 if you had chosen differently?
 :::

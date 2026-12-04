@@ -292,6 +292,12 @@ output = vcf2geno("your_scaffold_filtered.vcf", force = FALSE)
 
 The converted file can be used by sNMF to create the admixture plots
 
+::: {.callout-warning}
+## Run the Cross validation as a sbatch job
+
+`K = 1:20` with `repetitions = 10` is 200 separate runs of the algorithm. On a real dataset this can take quite some time and is best suited to be run through the SLURM queue. This is an excellent oppertunity for you to use the knowledge you learned on [Tuesday](01_bash_hpc2n_intro.html). Put it in a batch script and submit it. While it runs, plot your PCA. If you want results sooner, narrow the range of K — there is rarely a reason to test twenty clusters for twenty-five populations' worth of individuals, and you can always extend the range afterwards.
+:::
+
 ```{.r}
 library(LEA)
 library(tidyverse)
@@ -355,11 +361,6 @@ Note that argument in the `snmf()` call. The model has to know how many alleles 
 Write it anyway, for the same reason you write down any assumption you are relying on: the wrong value does not produce an error. Set `ploidy = 1` on this dataset and sNMF runs happily and returns ancestry coefficients that look entirely plausible. This is the last and smallest instance of the thing the whole week has been about — a default that encodes an assumption about your organism. Here it happens to be the right one. For a bacterium, or a collection of haploid yeast strains, it would not be, and nothing in the output would say so.
 :::
 
-::: {.callout-warning}
-## Run the Cross validation as a sbatch job
-
-`K = 1:20` with `repetitions = 10` is 200 separate runs of the algorithm. On a real dataset this can take quite some time and is best suited to be run through the SLURM queue. This is an excellent oppertunity for you to use the knowledge you learned on [Tuesday](01_bash_hpc2n_intro.html). Put it in a batch script and submit it. While it runs, plot your PCA. If you want results sooner, narrow the range of K — there is rarely a reason to test twenty clusters for twenty-five populations' worth of individuals, and you can always extend the range afterwards.
-:::
 
 ::: {.callout-note collapse="true"}
 ## Choosing K, and what the admixture plot does and does not show
