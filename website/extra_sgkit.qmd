@@ -1,0 +1,509 @@
+---
+title: "Extra: Zarr and sgkit"
+---
+ 
+## Introduction
+ 
+All week you have worked with VCF files. VCF is a good format for exchanging variants, and an awkward one for analysing them. This page shows you an alternative: the same data stored as [Zarr](https://zarr.dev), and analysed in Python with [sgkit](https://sgkit-dev.github.io/sgkit/0.10.0/index.html).
+ 
+You will repeat analyses from sessions 4 and 5 on your own scaffold. You already know roughly what the answers should be, so you can concentrate on how the tools work, and on checking whether they agree.
+ 
+::: {.callout-note}
+## Plan
+ 
+1. Convert your VCF to Zarr, and look at what is inside
+2. Open it in sgkit
+3. Quality control and filtering
+4. π, Fst and Dxy for all populations at once, and a trap with Tajima's D
+5. PCA
+ 
+This is self-study material, so work at your own pace. Everything here runs in seconds on one scaffold.
+:::
+ 
+::: {.callout-important}
+## The gaps are deliberate
+ 
+Some commands have gaps, marked with `___`. Try to fill them in from the [sgkit API reference](https://sgkit-dev.github.io/sgkit/0.10.0/api.html) before you open the solution below each one.
+:::
+ 
+## Why another format?
+ 
+A VCF is a text table with one row per variant. Everything about a variant sits in the same row: position, quality, and for each individual the genotype, the depth and whatever else the caller wrote. Suppose you want only the depths, or only one individual. The program still has to read and decompress every row, split the text, and throw most of it away.
+ 
+Zarr stores each field as an array of its own, cut into compressed blocks called chunks.
+ 
+| | VCF | Zarr |
+|---|---|---|
+| Layout | One row per variant, all fields together | One array per field |
+| On disk | One (compressed) text file | A directory of many small files |
+| To read one field | Read everything | Read that array |
+| To read one region or some samples | An index finds the region, but not the samples | Read the chunks that contain them |
+| Several cores | Awkward | One chunk per core |
+| Supported by | Almost every tool | Few tools so far, mostly in Python |
+ 
+The layout for storing a VCF this way is described by the VCF Zarr specification ([Czech et al. 2025](https://doi.org/10.1093/gigascience/giaf049)). The motivation was human biobanks with hundreds of thousands of genomes. Our dataset is tiny in comparison, so the point today is to learn the way of working, not to save time.
+ 
+## Before you start
+ 
+You need your filtered VCF, compressed and indexed (`.vcf.gz` and `.vcf.gz.tbi`, see [Session 4](04_pop_stats.html)), and `metadata.tsv`.
+ 
+Make a new [Pixi](background_pixi.html) environment. Start from a fresh terminal, without the course environment activated.
+ 
+```{.bash}
+cd /proj/nobackup/fungal_popgen_course/analysis/<group-name>
+pixi init zarr -c conda-forge -c bioconda
+cd zarr
+pixi add sgkit bio2zarr polars pyarrow plotnine ipykernel
+eval "$(pixi shell-hook)"
+```
+ 
+`bio2zarr` does the conversion and `sgkit` the analysis. 
+ 
+::: {.callout-note collapse="true"}
+## Why Pixi does not give you the newest bio2zarr
+ 
+Look at the version Pixi chose. It is 0.1.7, although newer ones exist. sgkit 0.10.0 needs version 2 of the Zarr library, and newer versions of bio2zarr need version 3. Pixi found the newest combination that works together. If you install the two separately with their latest versions, you get files that sgkit cannot open.
+:::
+ 
+For the Python parts, use a notebook in VS Code [OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html) and select the Python in `zarr/.pixi/envs/default/bin/python` as the kernel.
+ 
+## Step 1: Convert the VCF
+ 
+```{.bash}
+vcf2zarr convert ___ scaffold.vcz
+```
+ 
+::: {.callout-tip collapse="true"}
+## Solution
+ 
+```{.bash}
+vcf2zarr convert your_scaffold_filtered.vcf.gz scaffold.vcz
+```
+ 
+The ending `.vcz` is a convention for "VCF in Zarr format". For a large VCF, the two-step route with `vcf2zarr explode` and `vcf2zarr encode` is recommended instead, with several processes (`-p`).
+:::
+ 
+Now look at the result. It is not a file but a directory, so ordinary bash commands work on it:
+ 
+```{.bash}
+ls scaffold.vcz
+ls -a scaffold.vcz/call_genotype
+cat scaffold.vcz/call_genotype/.zarray
+vcf2zarr inspect scaffold.vcz
+```
+ 
+1. Which VCF columns do you recognise among the directories?
+2. `.zarray` describes the genotype array. What do the three numbers in `shape` stand for?
+3. In the `inspect` table, which array takes the most space? Is it one you need?
+4. Compare the total size (`du -sh scaffold.vcz`) with your `.vcf.gz`. Which is smaller?
+ 
+::: {.callout-tip collapse="true"}
+## Solution
+ 
+1. `variant_position`, `variant_quality` and `variant_allele` are POS, QUAL and REF/ALT. Everything starting with `call_` comes from the FORMAT fields, so `call_genotype` is GT and `call_DP` is DP.
+2. Variants, individuals, and ploidy (two alleles each).
+3. Usually the depths or other per-genotype numbers. Genotypes compress very well, because most of them are the same.
+4. Probably the VCF. With one small scaffold, the overhead of many small files is larger than the gain. Zarr pays off with size.
+:::
+ 
+::: {.callout-warning}
+## Many small files
+ 
+Count them with `find scaffold.vcz -type f | wc -l`. A small scaffold gives less than a hundred, but a large dataset can give very many. Clusters often limit the number of files as well as the disk space, so check before you convert something big.
+:::
+ 
+## Step 2: Open it in sgkit
+ 
+```{.python}
+import numpy as np
+import polars as pl
+import sgkit as sg
+from plotnine import *
+ 
+ds = sg.load_dataset("scaffold.vcz")
+ds
+```
+ 
+This is an [Xarray](https://xarray.dev) dataset: a collection of arrays that share named dimensions such as `variants` and `samples`. Click on the arrays in the notebook to unfold them.
+ 
+Opening it was instant because nothing has been read yet. sgkit is *lazy*: it keeps track of what you want to do, and reads the chunks it needs when you ask for the actual values.
+ 
+```{.python}
+ds.call_genotype                    # a description, nothing is read
+ds.call_genotype[:3, :4].values     # the genotypes of 4 individuals at 3 variants
+```
+ 
+A `-1` is a missing allele, so `./.` in the VCF becomes `[-1, -1]`.
+ 
+## Step 3: Quality control and filtering
+ 
+In session 4 you ran VCFtools once for each statistic. Here, one function gives all the statistics per individual, and another all those per variant:
+ 
+```{.python}
+qc = sg.___(ds)
+qc = sg.___(qc).compute()
+```
+ 
+::: {.callout-tip collapse="true"}
+## Solution
+ 
+```{.python}
+qc = sg.sample_stats(ds)
+qc = sg.variant_stats(qc).compute()
+```
+ 
+`.compute()` is where the work happens. Without it you would still only have a plan.
+:::
+ 
+Collect the results per individual in a polars data frame, together with your metadata:
+ 
+```{.python}
+metadata = pl.read_csv("metadata.tsv", separator="\t", null_values="NA")
+ 
+samples = pl.DataFrame({
+    "ID": ds.sample_id.values.astype(str),
+    "missing": 1 - qc.sample_call_rate.values,
+    "heterozygosity": qc.sample_n_het.values / qc.sample_n_called.values,
+}).join(metadata, on="ID", how="left", maintain_order="left")
+ 
+(
+    ggplot(samples.drop_nulls("Location"), aes(x="missing", y="heterozygosity", colour="Location"))
+    + geom_point()
+    + theme_bw()
+)
+```
+ 
+`maintain_order="left"` matters. The rows have to stay in the same order as the individuals in `ds`, because later we connect the two by position.
+ 
+1. Compare `missing` with the `F_MISS` column from `vcftools --missing-indv`. Are they the same?
+2. Do individuals with more missing data have lower heterozygosity? What would that tell you about the genotype calls?
+ 
+### Filter
+ 
+Keep variants called in at least 80% of the individuals and with a minor allele frequency of at least 5%. We will use this version for the PCA only.
+ 
+```{.python}
+maf = qc.variant_allele_frequency.values.min(axis=1)
+keep = (qc.variant_call_rate.values >= ___) & (maf >= ___)
+ 
+ds_pca = ds.sel(variants=___)
+ds_pca.sizes
+```
+ 
+::: {.callout-tip collapse="true"}
+## Solution
+ 
+```{.python}
+maf = qc.variant_allele_frequency.values.min(axis=1)
+keep = (qc.variant_call_rate.values >= 0.8) & (maf >= 0.05)
+ 
+ds_pca = ds.sel(variants=keep)
+ds_pca.sizes
+```
+ 
+Taking the smaller of the two allele frequencies only works because you kept bi-allelic sites in session 4.
+:::
+ 
+Nothing was written to disk. With VCFtools, every filter gives you another VCF to name and keep track of. Here the filter is a line in your notebook.
+ 
+## Step 4: Population statistics
+ 
+### Tell sgkit about the populations
+ 
+sgkit calls groups of individuals *cohorts*, and wants them as numbers. `-1` means "not in any cohort", which is right for the two samples without a population.
+ 
+```{.python}
+populations = samples["Population"].drop_nulls().unique().sort().to_list()
+code = {name: number for number, name in enumerate(populations)}
+ 
+ds["sample_cohort"] = (
+    "samples",
+    samples["Population"].replace_strict(code, default=-1, return_dtype=pl.Int64).to_numpy(),
+)
+```
+ 
+### π, Fst and Dxy in windows
+ 
+Divide the scaffold into the same windows as in session 4. `offset=1` makes the first window start at position 1, as in VCFtools.
+ 
+```{.python}
+win = 5000   # the window size you used in session 4
+ 
+dw = sg.window_by_position(ds, size=___, offset=1)
+dw = sg.___(dw)      # π
+dw = sg.___(dw)      # Dxy
+dw = sg.___(dw)      # Fst
+dw = dw.compute()
+```
+ 
+::: {.callout-tip collapse="true"}
+## Solution
+ 
+```{.python}
+win = 5000   # the window size you used in session 4
+ 
+dw = sg.window_by_position(ds, size=win, offset=1)
+dw = sg.diversity(dw)      # π
+dw = sg.divergence(dw)     # Dxy
+dw = sg.Fst(dw)            # Fst
+dw = dw.compute()
+```
+:::
+ 
+You now have π for all 24 populations, and Fst and Dxy for all 276 pairs. Look at the shape of `dw.stat_Fst`: windows × populations × populations.
+ 
+Pick out the two populations you compared in session 4 and plot them:
+ 
+```{.python}
+pop1, pop2 = "skj", "bil"    # change to yours
+i, j = code[pop1], code[pop2]
+ 
+windows = pl.DataFrame({
+    "start": np.arange(dw.sizes["windows"]) * win + 1,
+    "variants": dw.window_stop.values - dw.window_start.values,
+    f"pi {pop1}": dw.stat_diversity.values[:, i] / win,
+    f"pi {pop2}": dw.stat_diversity.values[:, j] / win,
+    "Dxy": dw.stat_divergence.values[:, i, j] / win,
+    "Fst": dw.stat_Fst.values[:, i, j],
+}).filter(pl.col("variants") > 0)
+ 
+(
+    ggplot(
+        windows.unpivot(index="start", variable_name="statistic").drop_nans("value"),
+        aes(x="start", y="value"),
+    )
+    + geom_line()
+    + facet_grid("statistic ~ .", scales="free_y")
+    + labs(x="Position on the scaffold (bp)", y="")
+    + theme_bw()
+    + theme(figure_size=(9, 7))
+)
+```
+ 
+::: {.callout-important}
+## Two things sgkit leaves to you
+ 
+**It does not divide by the window length.** `stat_diversity` and `stat_divergence` are sums over the variants in the window. Dividing by `win` makes them per-base values, with the same weakness as in [Session 4](04_pop_stats.html): bases you could not call are counted as invariant.
+ 
+**It does not skip empty windows.** A window without variants gets π = 0, which looks like a result. The `filter` line removes those.
+:::
+ 
+Compare the numbers with your files from session 4.
+ 
+::: {.callout-note collapse="true"}
+## Why they are close but not identical
+ 
+**π and Dxy** differ where data are missing. sgkit calculates a value per variant and adds them up, so every variant counts the same. VCFtools and GenoPop pool all the pairwise comparisons in the window first, so a variant with many missing genotypes counts less. In the first window of the test data for this page, sgkit gave π = 0.00028 and VCFtools 0.00021.
+ 
+**Fst** differs because the formula does. `sg.Fst` uses Hudson's estimator, and `vcftools --weir-fst-pop` uses Weir and Cockerham's.
+ 
+None of them is wrong, but "Fst = 0.03" in a paper means little without the name of the estimator.
+:::
+ 
+### All pairs at once
+ 
+In session 4, each pair of populations needed its own command. Here one calculation covers all of them. Summarise each pair over the whole scaffold and draw a heatmap:
+ 
+```{.python}
+per_variant = sg.divergence(sg.diversity(ds)).compute()    # no windows this time
+ 
+pi = per_variant.stat_diversity.values
+dxy = per_variant.stat_divergence.values
+within = (pi[:, :, None] + pi[:, None, :]) / 2              # mean π of the two populations
+ 
+usable = ~np.isnan(within) & ~np.isnan(dxy)                 # both populations have data
+fst = 1 - np.where(usable, within, 0).sum(axis=0) / np.where(usable, dxy, 0).sum(axis=0)
+ 
+location = dict(samples.drop_nulls("Population").select("Population", "Location").unique().iter_rows())
+order = sorted(populations, key=lambda p: (location[p], p))
+ 
+pairs = pl.DataFrame([
+    {"pop1": a, "pop2": b, "Fst": fst[code[a], code[b]]}
+    for a in populations for b in populations if a != b
+])
+ 
+(
+    ggplot(pairs, aes(x="pop1", y="pop2", fill="Fst"))
+    + geom_tile()
+    + scale_x_discrete(limits=order)
+    + scale_y_discrete(limits=order)
+    + scale_fill_cmap("viridis")
+    + labs(x="", y="")
+    + theme_bw()
+    + theme(axis_text_x=element_text(angle=90), figure_size=(7, 6))
+)
+```
+ 
+This is Hudson's formula from the Dxy section in session 4, $1 - \bar{\pi}_{within} / \pi_{between}$, with the sums taken over the whole scaffold before dividing. Averaging the windows instead would give a window with two variants the same weight as one with fifty.
+ 
+The `usable` line is there for the small populations. If none of the five `kai` individuals has a genotype at a variant, the result there is `NaN`, and a single `NaN` turns a whole sum into `NaN`. The same happens inside sgkit's windows, so small populations have gaps in the window plot.
+ 
+1. Populations are ordered by location. Do you see blocks?
+2. The paper describes a western group, mostly in Norway, and an eastern one. Can you see that on your scaffold?
+3. Which populations is `kai` closest to? Remember that it has only five individuals.
+ 
+### The trap: Tajima's D
+ 
+The obvious next step is this:
+ 
+```{.python}
+wrong = sg.Tajimas_D(dw).stat_Tajimas_D.values[:, i]
+```
+ 
+It runs and gives one value per window and population. Compare the first windows with your `.Tajima.D` file for the same population. What is going on? Read the description of the `variant_allele_count` parameter in [the documentation](https://sgkit-dev.github.io/sgkit/0.10.0/generated/sgkit.Tajimas_D.html).
+ 
+::: {.callout-tip collapse="true"}
+## Solution
+ 
+Tajima's D compares π with the number of variable sites. sgkit 0.10.0 takes π from each population, but counts the variable sites, and the number of chromosomes, over **all individuals in the dataset**. The two halves of the comparison describe different groups.
+ 
+Select one population first, and make it the only cohort:
+ 
+```{.python}
+one = ds.sel(samples=ds.sample_cohort.values == code[pop1])
+one["sample_cohort"] = ("samples", np.zeros(one.sizes["samples"], dtype=int))
+one = sg.window_by_position(one, size=win, offset=1)
+ 
+right = sg.Tajimas_D(one).stat_Tajimas_D.values[:, 0]
+```
+ 
+In the first window of the test data, the wrong version gave −0.11, the right one 1.27, and VCFtools 1.26. The warning about an invalid value comes from windows without variants.
+:::
+ 
+No error, no warning, and perfectly plausible numbers. You only found out because you had something to compare with. When you try a new tool, start with a question you already know the answer to.
+ 
+## Step 5: PCA
+ 
+A PCA cannot handle missing genotypes. PLINK deals with that silently, while sgkit stops with `Input data cannot contain missing values` and leaves the decision to you. A common choice is to replace a missing genotype with the average at that variant:
+ 
+```{.python}
+genotypes = ds_pca.call_genotype.where(ds_pca.call_genotype >= 0)    # -1 becomes NaN
+alt_count = genotypes.sum("ploidy", skipna=False)                    # 0, 1 or 2
+alt_count = alt_count.fillna(alt_count.mean(___))
+ 
+ds_pca["call_alternate_allele_count"] = alt_count
+pca = sg.pca(ds_pca, n_components=10).compute()
+```
+ 
+::: {.callout-tip collapse="true"}
+## Solution
+ 
+```{.python}
+genotypes = ds_pca.call_genotype.where(ds_pca.call_genotype >= 0)    # -1 becomes NaN
+alt_count = genotypes.sum("ploidy", skipna=False)                    # 0, 1 or 2
+alt_count = alt_count.fillna(alt_count.mean("samples"))
+ 
+ds_pca["call_alternate_allele_count"] = alt_count
+pca = sg.pca(ds_pca, n_components=10).compute()
+```
+ 
+The average is taken over the `samples` dimension, giving one value per variant.
+:::
+ 
+```{.python}
+explained = pca.sample_pca_explained_variance_ratio.values * 100
+ 
+scores = samples.with_columns(
+    PC1=pca.sample_pca_projection.values[:, 0],
+    PC2=pca.sample_pca_projection.values[:, 1],
+)
+ 
+(
+    ggplot(scores.drop_nulls("Location"), aes(x="PC1", y="PC2", colour="Location"))
+    + geom_point()
+    + labs(x=f"PC1, {explained[0]:.1f}%", y=f"PC2, {explained[1]:.1f}%")
+    + theme_bw()
+)
+```
+ 
+1. Does it look like your PCA from [Session 5](05_pop_structure.html)? It may be mirrored, since the sign of a component is arbitrary.
+2. The percentages are lower than those you calculated in session 5. Why? Look at what you divided by there.
+3. Filling in the average pulls an individual with much missing data towards the middle of the plot. Colour the points by `missing` instead of `Location`. Do you see it?
+ 
+::: {.callout-tip collapse="true"}
+## Solution to question 2
+ 
+In session 5 you divided each eigenvalue by the sum of the 20 components PLINK reports. sgkit divides by the total variance in the data. The second is what people usually mean by "variance explained".
+:::
+ 
+## Try it on the whole genome
+ 
+One scaffold is too small to show what Zarr is for. Convert the full VCF from the paper (`Phenig_final_0619.recode.vcf`) in a batch job and repeat step 3. You have to compress and index it first.
+ 
+::: {.callout-tip collapse="true"}
+## Solution
+ 
+```{.bash}
+# bgzip and tabix are in the course environment
+bgzip -c Phenig_final_0619.recode.vcf > full.vcf.gz
+tabix -p vcf full.vcf.gz
+ 
+vcf2zarr explode -p 4 full.vcf.gz full.icf
+vcf2zarr encode -p 4 full.icf full.vcz
+rm -r full.icf
+```
+ 
+Request four cores for the job (`#SBATCH -c 4`).
+:::
+ 
+Then time the same question in both formats, for example the missing data per individual:
+ 
+```{.bash}
+time vcftools --gzvcf full.vcf.gz --missing-indv --out full
+```
+ 
+```{.python}
+%%time
+sg.sample_stats(sg.load_dataset("full.vcz")).sample_call_rate.compute()
+```
+ 
+Run the Python cell twice. The first time includes compiling the function. And remember that the conversion took time too: it pays off if you are going to ask many questions of the same data.
+ 
+## When should you use this?
+ 
+**Use Zarr and sgkit when** the dataset is large, you will analyse it many times, or you want to write your own statistics in Python.
+ 
+**Stay with VCF when** the dataset is small, the tool you need only reads VCF, or you are sharing or archiving data.
+ 
+Keep the VCF either way. Zarr is a working copy, and the sgkit project is still young: you found two surprises on this page alone, the pinned version and Tajima's D.
+ 
+::: {.callout-note}
+## Discussion
+ 
+1. Which of your analyses this week read the whole VCF to use only a small part of it?
+2. Which results differed between sgkit and VCFtools? Would any of the differences change a conclusion?
+3. How would you report the filtering in a paper if it only exists as a line in a notebook?
+4. You found the Tajima's D problem because you had the VCFtools result. How would you test a new tool if you had nothing to compare with?
+:::
+ 
+## Before you stop
+ 
+- [ ] I have my scaffold as `scaffold.vcz`, and can explain what the directories inside it are
+- [ ] I can explain what "lazy" means, and what `.compute()` does
+- [ ] I have π, Dxy and Fst in windows, divided by window length where needed
+- [ ] I have a heatmap of Fst between all the populations
+- [ ] I know why Tajima's D has to be calculated on one population at a time
+- [ ] I have a PCA, and know how the missing genotypes were handled
+ 
+## Where to look things up
+ 
+- [sgkit documentation](https://sgkit-dev.github.io/sgkit/0.10.0/index.html), especially [Getting started](https://sgkit-dev.github.io/sgkit/0.10.0/getting_started.html), [How do I ...](https://sgkit-dev.github.io/sgkit/0.10.0/how_do_i.html) and the [API reference](https://sgkit-dev.github.io/sgkit/0.10.0/api.html)
+- [bio2zarr documentation](https://sgkit-dev.github.io/bio2zarr/), for converting VCF and PLINK files
+- [Czech et al. 2025](https://doi.org/10.1093/gigascience/giaf049), the VCF Zarr paper. One of its test datasets is Norway spruce, the main host of our fungus
+- [Xarray](https://xarray.dev) and [Zarr](https://zarr.dev), the general tools underneath
+ 
+::: {.callout-note collapse="true"}
+## Troubleshooting quick reference
+ 
+| Symptom | Usual cause |
+|---|---|
+| `vcf2zarr` complains about a missing index | Run `tabix -p vcf` on the `.vcf.gz` first |
+| `vcf2zarr` seems to hang in a batch job | The output already exists and it is waiting for you to confirm. Add `--force`, or choose another name |
+| sgkit cannot open the `.vcz` | It was made with a newer bio2zarr. Convert it again in this environment |
+| `Input data cannot contain missing values` | Fill in or remove missing genotypes before `sg.pca` |
+| plotnine complains about `pyarrow` | It is needed to plot polars data frames. `pixi add pyarrow` |
+| All individuals have `null` as population | Sample names in `metadata.tsv` and the VCF differ, for example because the underscores were removed for PLINK |
+| Values in some windows are `NaN` | A population has no genotypes at one of the variants, or the window is empty |
+| π is thousands of times too large | It has not been divided by the window length |
+:::
+ 
