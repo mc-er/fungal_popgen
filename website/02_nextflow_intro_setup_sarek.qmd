@@ -60,7 +60,7 @@ Look at the "original name" column. It contains `Pöytä1` and `Elimäki1`, whic
 
 Both will cause you trouble. Non-ASCII characters in sample names break tools unpredictably and are miserable to type in a shell; identifiers starting with a digit are mangled by R, and some tools reject them outright. This is exactly the naming problem the [Linux page](./background_linux.html) warns about, met in the wild.
 
-So in the samplesheet we use the **BioSample accession** as the sample identifier. It is stable, unique, ASCII, starts with a letter, and points at a public record anyone can look up. We will keep the human-readable names in a separate metadata file <mark>(TODO: inset path)</mark>, which can later be attach for plot labels.
+So in the samplesheet we use the **BioSample accession** as the sample identifier. It is stable, unique, ASCII, starts with a letter, and points at a public record anyone can look up. We will keep the human-readable names in a separate metadata file (`data/betula_pendula/metadata/metadata.tsv`), which can later be attach for plot labels.
 
 ```tsv
 sample	run	name
@@ -173,7 +173,7 @@ From by now you should have:
 - A working login to Kebnekaise
 - Your project ID
 - Your group
-- A directory for your group in the course project storage under `/proj/nobackup/<course-project>/analysis/<group-name>`
+- A directory for your group in the course project storage under `/proj/nobackup/fungal_popgen_course/analysis/<group-name>`
 
 ::: {.callout-note}
 You will run this in your groups. There is no need to run it both of you since it produces the same result. However if you feel like it is helpful for your learning each of you can make the necessary input files. If this is the case, work in the personal directory within your groups directory that was mentioned in [Session 1: Introduction to Bash and HPC2N](./01_bash_hpc2n_intro.html). You will also have to modify suggested path to be your personal directory not the group directory. 
@@ -193,9 +193,9 @@ Today we will use VS Code through the OnDemand system at HPC2N.
 
         - Compute project: hpc2ncourses2026-022
         - Number of hours: Number of hours until lunch
-        - Runtime environment: /proj/nobackup/<course-project>/portal/vscode/vscode-setup_fungal-popgen.sh (under project provided)
+        - Runtime environment: /proj/nobackup/fungal_popgen_course/portal/vscode/vscode-setup_fungal-popgen.sh (under project provided)
         - Number of cores: 4 (the nextflow test run wants 4 cores)
-        - Working directory: /proj/nobackup/<course-project>/
+        - Working directory: /proj/nobackup/fungal_popgen_course/
 
 2. Open a terminal (in your VS Code session)
 
@@ -217,7 +217,7 @@ Put the line in your `~/.bashrc` so you do not have to remember it every time yo
     Run these commands.
 
     ```bash
-    cd /proj/nobackup/<course-project>/analysis/<group-name>
+    cd /proj/nobackup/fungal_popgen_course/analysis/<group-name>
     mkdir -p nfcore-sarek && cd nfcore-sarek
     ```
 
@@ -229,11 +229,11 @@ Yesterday we went through how to load modules by using `module load` (or `ml`) t
 Aktivate the pixi environment. We are not standing in the course directory anymore, therefore, activate pixi will fail if we only run `pixi shell`. This can be sorted out by using the `--manifest-path` argument and point pixi to the environment we want it to use.
 
 ```bash
-pixi shell --manifest-path /proj/nobackup/<course-project>/pixi.toml
+pixi shell --manifest-path /proj/nobackup/fungal_popgen_course/pixi.toml
 ```
 
 ::: {.callout-note}
-If `pixi.shell` throws and error and fails use `eval "$(pixi shell-hook --manifest-path /proj/nobackup/<course-project>/pixi.toml)"` instead.
+If `pixi.shell` throws and error and fails use `eval "$(pixi shell-hook --manifest-path /proj/nobackup/fungal_popgen_course/pixi.toml)"` instead.
 ::: 
 
 Ones you have activated the pixi environment, check which version of nextflow you have. This will also confirm wheater nextflow is in the environment or not. 

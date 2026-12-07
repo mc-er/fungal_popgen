@@ -378,7 +378,7 @@ Choose the RStudio app, then fill in the form:
 - **Project / account**: the course project ID
 - **Number of cores**: 2 is plenty for what we do
 - **Wall time**: the length of the session — a few hours covers an afternoon
-- **Working Directory**: This will be the project directory: `/proj/nobackup/<project_dir>`
+- **Working Directory**: This will be the project directory: `/proj/nobackup/fungal_popgen_course`
 
 Start the session, wait for it to be allocated, and click **Connect**. You now have RStudio running on a compute node, with your project storage visible in the Files pane.
 

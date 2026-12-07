@@ -526,9 +526,15 @@ tabix -p vcf your_scaffold_filtered_dxy.vcf.gz
 Both `bgzip` and `tabix` should be in the pixi environment, you can however, also access them by loading the module `htslib`.
 :::
 
-It is generally a good idea to keep your vcf files compressed as `.vcf.gz` and indexed. Many tools rely on an index and compressing the file saves you sapce. 
+It is generally a good idea to keep your vcf files compressed as `.vcf.gz` and indexed. Many tools rely on an index and compressing the file saves you space. 
 
 The calculation is then one call, using the same two population files you used for Fst:
+
+::: {.callout-tip}
+Switch to a Rstudio OnDemand session. 
+
+Remember to use the course directory as `Working directory` (`/proj/nobackup/fungal_popgen_course`) so your R session will know where to look for the pre installed packages.
+:::
 
 ```{.r}
 library(GenoPop)
@@ -668,7 +674,7 @@ dxy_windows.write_csv("dxy_windows.tsv", separator="\t")
 One honest note on comparing the two. This hand-rolled version gives values a few per cent **higher** than `Dxy()` on the same data — on the test file used to check this page, 5–11% higher, tracking the amount of missing data. Neither is wrong. This code averages the per-site estimates with every base weighted equally; GenoPop sums differences and comparisons across the window before dividing, so a site where half the genotypes are missing contributes half as much to the denominator. The second is the convention in the literature. The difference between them is small next to the one the next box is about.
 :::
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 ## The denominator problem, and why pixy exists
 
 The division by window length above is the honest-but-approximate version of Dxy, and you should know exactly how it is wrong before you quote a number from it.
@@ -694,7 +700,7 @@ The proper solution is Case 2: call every site, variant and invariant, and let t
 Two smaller notes on the code. `--freq2` writes the same file with bare numbers instead of `A:0.666667`, which saves the string handling if you prefer it; the column order is the same, reference allele first. And unlike π, Dxy needs no sample-size correction: the two populations are different individuals, so the product of their allele frequencies is already an unbiased estimate, whereas π within one population compares individuals with themselves and needs the n/(n−1) term that VCFtools applies for you.
 :::
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 ## Reading π, Tajima's D, Fst and Dxy together
 
 No one of these statistics identifies selection. The combination narrows the explanations, and this is the table to have beside the figure you will build from these windows tomorrow morning. Read a row as "in this window, relative to the rest of the scaffold".

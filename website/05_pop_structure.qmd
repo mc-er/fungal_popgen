@@ -48,6 +48,9 @@ For the panels to line up at all, the bin size has to be the same number everywh
 
 
 ```{.r}
+library(tidyverse)
+library(ggplot2)
+
 win <- 5000   # change to the bin size you used yesterday
 
 pi   <- read_tsv("yourfile.windowed.pi")        %>% mutate(mid = (BIN_START + BIN_END) / 2)
@@ -178,13 +181,17 @@ Two notes on the code as written. The file paths are from my machine, so change 
 ### Plot the PCA
 
 ```{.r}
+library(tidyverse)
+library(ggplot2)
 
 pca_eigenval = read.table("plink.eigenval", header = F, sep = " ")
 # make a column with the PC1, PC2, ..., PCn
 pca_eigenval$pc <- factor(paste0("PC", seq(1, nrow(pca_eigenval))), levels = paste0("PC", seq(1, nrow(pca_eigenval))))
+# calculate the variance explained in %
+pca_eigenval$exp_var <- round((pca_eigenval$V1/sum(pca_eigenval$V1))*100,2)
 
 #Plot eigenval, or the variance explained by each PC
-ggplot(pca_eigenval, aes(x = pc, y = V1)) +
+ggplot(pca_eigenval, aes(x = pc, y = exp_var)) +
   geom_bar(stat = "identity") +
   theme_bw()
 
@@ -200,9 +207,12 @@ metadata = read.delim("metadata.tsv", header = T, sep = "\t")
 pca_eigenvec = pca_eigenvec %>%
   left_join(metadata, by = "ID")
 
-#Plot eigenved
+#PCA plot PC1 vs PC2
 ggplot(pca_eigenvec, aes(x= PC1, y= PC2, col = Population)) +
-  labs(x = "PC1", y = "PC2") +
+  labs(
+    x = paste0("PC1, ", pca_eigenval %>% filter(pc == "PC1") %>% select(exp_var), "%"),
+    y = paste0("PC2, ", pca_eigenval %>% filter(pc == "PC2") %>% select(exp_var), "%")
+    ) +
   geom_point()+
   theme_bw()
 ```
