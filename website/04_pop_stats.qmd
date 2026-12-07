@@ -91,6 +91,11 @@ The first thing we will do is to extract your groups scaffold form the vcf file 
 
 6. Choose two populations and make population files for the Fst calculation. You can of course choose more populations if you feel like you have time.
 
+
+::: {.callout-important}
+If your vcf file is compressed `.vcf.gz` use `--gzvcf` instead of `--vcf`
+:::
+
 ::: {.callout-tip}
 You can use the metadata file you created earlier and use `grep` and `cut` to extract the samples for your populations of interest. 
 :::
