@@ -61,14 +61,21 @@ You also need a small script that converts VCF to alignment formats, [vcf2phylip
 ```{.bash}
 git clone https://github.com/edgardomortiz/vcf2phylip.git
 ```
+ 
 
-Copy or link your filtered VCF and `metadata.tsv` into the same directory. If your VCF is not compressed, use `--vcf` instead of `--gzvcf` in the commands below.
+ 
 
 ## Step 1: From VCF to alignment
 
 ### Choose the individuals
 
 A tree of all 281 individuals is hard to read. We take 48: the two individuals with the least missing data from each of the 24 populations. With two from each, you can see whether individuals from the same population end up together.
+
+ ::: {.callout-note}
+ 
+ If your VCF is not compressed, use `--vcf` instead of `--gzvcf` in the commands below.
+
+ :::
 
 First measure the missing data per individual:
 
@@ -87,8 +94,9 @@ vcftools --gzvcf your_scaffold_filtered.vcf.gz --missing-indv --out scaffold
 Then pick the two best from each population. This one is complete, but read it before you run it. What does `sort -g` sort on?
 
 ```{.bash}
-for pop in bil bnp her iss kai koi kot luu met mor mus myl \
-           pam pat pet puk rus sig skj spk sus ulv van ves; do
+populations=$(tail +2 metadata.tsv | cut -f2 | sort | uniq)
+
+for pop in ${populations}; do
     awk -F'\t' -v p="$pop" 'NR==FNR {pop[$1]=$2; next} pop[$1]==p {print $5"\t"$1}' \
         metadata.tsv scaffold.imiss | sort -g | head -n 2 | cut -f 2
 done > all_samples.txt
