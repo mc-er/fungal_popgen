@@ -505,7 +505,7 @@ Note
 <div class="callout-body-container callout-body">
 <p>Look at the “original name” column. It contains <code>Pöytä1</code> and <code>Elimäki1</code>, which have non-ASCII characters, and <code>21271</code> and <code>2-VR-1-111</code>, which begin with a digit.</p>
 <p>Both will cause you trouble. Non-ASCII characters in sample names break tools unpredictably and are miserable to type in a shell; identifiers starting with a digit are mangled by R, and some tools reject them outright. This is exactly the naming problem the <a href="./background_linux.html">Linux page</a> warns about, met in the wild.</p>
-<p>So in the samplesheet we use the <strong>BioSample accession</strong> as the sample identifier. It is stable, unique, ASCII, starts with a letter, and points at a public record anyone can look up. We will keep the human-readable names in a separate metadata file <mark>(TODO: inset path)</mark>, which can later be attach for plot labels.</p>
+<p>So in the samplesheet we use the <strong>BioSample accession</strong> as the sample identifier. It is stable, unique, ASCII, starts with a letter, and points at a public record anyone can look up. We will keep the human-readable names in a separate metadata file (<code>data/betula_pendula/metadata/metadata.tsv</code>), which can later be attach for plot labels.</p>
 <pre class="tsv"><code>sample  run name
 SAMEA104151691  ERR2026087  2-VR-1-111
 SAMEA104151870  ERR2026113  21271
@@ -738,7 +738,7 @@ Important
 <li>A working login to Kebnekaise</li>
 <li>Your project ID</li>
 <li>Your group</li>
-<li>A directory for your group in the course project storage under <code>/proj/nobackup/&lt;course-project&gt;/analysis/&lt;group-name&gt;</code></li>
+<li>A directory for your group in the course project storage under <code>/proj/nobackup/fungal_popgen_course/analysis/&lt;group-name&gt;</code></li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -773,9 +773,9 @@ Important
 <p>We will mostly be editing text and performing light tasks today.</p>
 <pre><code> - Compute project: hpc2ncourses2026-022
  - Number of hours: Number of hours until lunch
- - Runtime environment: /proj/nobackup/&lt;course-project&gt;/portal/vscode/vscode-setup_fungal-popgen.sh (under project provided)
+ - Runtime environment: /proj/nobackup/fungal_popgen_course/portal/vscode/vscode-setup_fungal-popgen.sh (under project provided)
  - Number of cores: 4 (the nextflow test run wants 4 cores)
- - Working directory: /proj/nobackup/&lt;course-project&gt;/</code></pre></li>
+ - Working directory: /proj/nobackup/fungal_popgen_course/</code></pre></li>
 <li><p>Open a terminal (in your VS Code session)</p></li>
 </ol>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -809,7 +809,7 @@ Tip
 </div></li>
 <li><p>Make a directory for the Sarek run.</p>
 <p>Run these commands.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /proj/nobackup/<span class="op">&lt;</span>course-project<span class="op">&gt;</span>/analysis/<span class="op">&lt;</span>group-name<span class="op">&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /proj/nobackup/fungal_popgen_course/analysis/<span class="op">&lt;</span>group-name<span class="op">&gt;</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> nfcore-sarek <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> nfcore-sarek</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ol>
 </section>
@@ -817,7 +817,7 @@ Tip
 <h2 class="anchored" data-anchor-id="step-1-nextflow-and-containers">Step 1: Nextflow and containers</h2>
 <p>Yesterday we went through how to load modules by using <code>module load</code> (or <code>ml</code>) today we will be using a pixi environment instead, pixi was covered in <a href="./background_pixi.html">Introduction to Pixi</a>. We have alredy made the pixi environment for you the only thing you need to do is to use it. If you want to have a look at what is in it you can have a look at the <code>pixi.toml</code>.</p>
 <p>Aktivate the pixi environment. We are not standing in the course directory anymore, therefore, activate pixi will fail if we only run <code>pixi shell</code>. This can be sorted out by using the <code>--manifest-path</code> argument and point pixi to the environment we want it to use.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> shell <span class="at">--manifest-path</span> /proj/nobackup/<span class="op">&lt;</span>course-project<span class="op">&gt;</span>/pixi.toml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> shell <span class="at">--manifest-path</span> /proj/nobackup/fungal_popgen_course/pixi.toml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -828,7 +828,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>If <code>pixi.shell</code> throws and error and fails use <code>eval "$(pixi shell-hook --manifest-path /proj/nobackup/&lt;course-project&gt;/pixi.toml)"</code> instead.</p>
+<p>If <code>pixi.shell</code> throws and error and fails use <code>eval "$(pixi shell-hook --manifest-path /proj/nobackup/fungal_popgen_course/pixi.toml)"</code> instead.</p>
 </div>
 </div>
 <p>Ones you have activated the pixi environment, check which version of nextflow you have. This will also confirm wheater nextflow is in the environment or not.</p>
