@@ -2,82 +2,86 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mc-er.github.io/fungal_popgen/05_pop_structure.html</loc>
-    <lastmod>2026-12-07T10:16:14.992Z</lastmod>
+    <lastmod>2026-12-07T13:01:03.364Z</lastmod>
   </url>
   <url>
     <loc>https://mc-er.github.io/fungal_popgen/background_ai.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
   </url>
   <url>
-    <loc>https://mc-er.github.io/fungal_popgen/discussion_exercises.html</loc>
-    <lastmod>2026-12-07T10:16:15.055Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/02_nextflow_intro_setup_sarek.html</loc>
-    <lastmod>2026-12-07T10:16:14.992Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/index.html</loc>
-    <lastmod>2026-12-07T10:16:15.128Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/03_qc_nextflow-output.html</loc>
-    <lastmod>2026-12-07T10:16:14.992Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/background_containers.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/about.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/course_sarek.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/background_pixi.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/extra_solutions.html</loc>
-    <lastmod>2026-12-07T10:16:15.055Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/background_nextflow.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/extra_genome_annotation.html</loc>
-    <lastmod>2026-12-07T10:16:15.055Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/background_linux.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/background_nf-core.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/01_bash_hpc2n_intro.html</loc>
-    <lastmod>2026-12-07T10:16:14.992Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mc-er.github.io/fungal_popgen/extra_simulation_tools.html</loc>
-    <lastmod>2026-12-07T10:16:15.055Z</lastmod>
+    <loc>https://mc-er.github.io/fungal_popgen/extra_sgkit.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
   </url>
   <url>
     <loc>https://mc-er.github.io/fungal_popgen/background_ai_literacy.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/extra_simulation_tools.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/01_bash_hpc2n_intro.html</loc>
+    <lastmod>2026-12-07T13:01:03.364Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/background_nf-core.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/background_linux.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/extra_genome_annotation.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/background_nextflow.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/extra_solutions.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/background_pixi.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/course_sarek.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/about.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/background_containers.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/03_qc_nextflow-output.html</loc>
+    <lastmod>2026-12-07T13:01:03.364Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/index.html</loc>
+    <lastmod>2026-12-07T13:01:03.482Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/02_nextflow_intro_setup_sarek.html</loc>
+    <lastmod>2026-12-07T13:01:03.364Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mc-er.github.io/fungal_popgen/discussion_exercises.html</loc>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
   </url>
   <url>
     <loc>https://mc-er.github.io/fungal_popgen/background_quarto.html</loc>
-    <lastmod>2026-12-07T10:16:15.054Z</lastmod>
+    <lastmod>2026-12-07T13:01:03.422Z</lastmod>
   </url>
   <url>
     <loc>https://mc-er.github.io/fungal_popgen/04_pop_stats.html</loc>
-    <lastmod>2026-12-07T10:16:14.992Z</lastmod>
+    <lastmod>2026-12-07T13:01:03.364Z</lastmod>
   </url>
 </urlset>
