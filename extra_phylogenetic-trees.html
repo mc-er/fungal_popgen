@@ -457,13 +457,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>You also need a small script that converts VCF to alignment formats, <a href="https://github.com/edgardomortiz/vcf2phylip">vcf2phylip</a>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/edgardomortiz/vcf2phylip.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Copy or link your filtered VCF and <code>metadata.tsv</code> into the same directory. If your VCF is not compressed, use <code>--vcf</code> instead of <code>--gzvcf</code> in the commands below.</p>
 </section>
 <section id="step-1-from-vcf-to-alignment" class="level2">
 <h2 class="anchored" data-anchor-id="step-1-from-vcf-to-alignment">Step 1: From VCF to alignment</h2>
 <section id="choose-the-individuals" class="level3">
 <h3 class="anchored" data-anchor-id="choose-the-individuals">Choose the individuals</h3>
 <p>A tree of all 281 individuals is hard to read. We take 48: the two individuals with the least missing data from each of the 24 populations. With two from each, you can see whether individuals from the same population end up together.</p>
+<p>::: {.callout-note}</p>
+<p>If your VCF is not compressed, use <code>--vcf</code> instead of <code>--gzvcf</code> in the commands below.</p>
+<p>:::</p>
 <p>First measure the missing data per individual:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--gzvcf</span> ___ ___ <span class="at">--out</span> scaffold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -483,13 +485,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Then pick the two best from each population. This one is complete, but read it before you run it. What does <code>sort -g</code> sort on?</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pop <span class="kw">in</span> bil bnp her iss kai koi kot luu met mor mus myl <span class="dt">\</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>           pam pat pet puk rus sig skj spk sus ulv van ves<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">awk</span> <span class="at">-F</span><span class="st">'\t'</span> <span class="at">-v</span> p=<span class="st">"</span><span class="va">$pop</span><span class="st">"</span> <span class="st">'NR==FNR {pop[$1]=$2; next} pop[$1]==p {print $5"\t"$1}'</span> <span class="dt">\</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        metadata.tsv scaffold.imiss <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-g</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 2 <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-f</span> 2</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&gt;</span> all_samples.txt</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> all_samples.txt    <span class="co"># should say 48</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">populations</span><span class="op">=</span><span class="va">$(</span><span class="fu">tail</span> +2 metadata.tsv <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-f2</span> <span class="kw">|</span> <span class="fu">sort</span> <span class="kw">|</span> <span class="fu">uniq</span><span class="va">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pop <span class="kw">in</span> <span class="va">${populations}</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">awk</span> <span class="at">-F</span><span class="st">'\t'</span> <span class="at">-v</span> p=<span class="st">"</span><span class="va">$pop</span><span class="st">"</span> <span class="st">'NR==FNR {pop[$1]=$2; next} pop[$1]==p {print $5"\t"$1}'</span> <span class="dt">\</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        metadata.tsv scaffold.imiss <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-g</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 2 <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-f</span> 2</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&gt;</span> all_samples.txt</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> all_samples.txt    <span class="co"># should say 48</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="subset-the-vcf" class="level3">
 <h3 class="anchored" data-anchor-id="subset-the-vcf">Subset the VCF</h3>
