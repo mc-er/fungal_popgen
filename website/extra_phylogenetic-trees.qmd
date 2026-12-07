@@ -1,0 +1,572 @@
+---
+title: "Extra: Phylogenetic Trees"
+---
+
+## Introduction
+
+In [Session 5](05_pop_structure.html) you asked how the individuals group together, with a PCA and with sNMF. A phylogenetic tree is a third way to ask, and it makes a stronger claim than the other two: that the individuals are related through a series of splits, each lineage going its own way afterwards.
+
+You will first build a tree with individuals from all 24 populations, using maximum likelihood (ML) in [IQ-TREE](https://iqtree.github.io). Then you take a smaller set of individuals and build the same tree twice, with ML and with Bayesian inference in [MrBayes](https://nbisweden.github.io/MrBayes/), and decide how much of it to believe.
+
+::: {.callout-note}
+## Plan
+
+1. Choose individuals and turn your VCF into an alignment
+2. Build an ML tree of all 24 populations, with model selection and branch support
+3. Build a Bayesian tree of eight of them, and check that the analysis has converged
+4. Compare the ML and Bayesian trees
+5. Find out what happens to the tree when you treat the heterozygotes differently
+
+This is self-study material, so work at your own pace. The commands take seconds to minutes, except the Bayesian analysis, which runs in the queue while you do something else.
+:::
+
+::: {.callout-important}
+## The gaps are deliberate
+
+As in [Session 4](04_pop_stats.html), several commands are missing file names or values, marked with `___`. Try to fill them in from the manual before you open the solution below each one.
+:::
+
+::: {.callout-note}
+## What to expect from this dataset
+
+The paper describes a shallow population structure with high gene flow, and two weakly separated groups: a western one, mostly in Norway, and an eastern one covering most of Finland, Poland and Russia. So do not expect a neat tree with one branch per population. A tree with short inner branches and low support is a reasonable result here, and recognising one is a large part of the exercise.
+:::
+
+## Before you start
+
+You need three things from sessions 4 and 5: your filtered VCF, `metadata.tsv`, and a place in your group directory to work.
+
+The tree programs are not in the course environment, so make a [Pixi](background_pixi.html) environment of your own. Start from a fresh terminal, without the course environment activated.
+
+```{.bash}
+cd /proj/nobackup/fungal_popgen_course/analysis/<group-name>
+pixi init phylogenetics -c conda-forge -c bioconda
+cd phylogenetics
+pixi add ___
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+pixi add iqtree mrbayes vcftools python
+eval "$(pixi shell-hook)"
+```
+
+The second line activates the environment. This page was tested with IQ-TREE 3.1.4, MrBayes 3.2.10 and VCFtools 0.1.17.
+:::
+
+You also need a small script that converts VCF to alignment formats, [vcf2phylip](https://github.com/edgardomortiz/vcf2phylip):
+
+```{.bash}
+git clone https://github.com/edgardomortiz/vcf2phylip.git
+```
+
+Copy or link your filtered VCF and `metadata.tsv` into the same directory. If your VCF is not compressed, use `--vcf` instead of `--gzvcf` in the commands below.
+
+## Step 1: From VCF to alignment
+
+### Choose the individuals
+
+A tree of all 281 individuals is hard to read. We take 48: the two individuals with the least missing data from each of the 24 populations. With two from each, you can see whether individuals from the same population end up together.
+
+First measure the missing data per individual:
+
+```{.bash}
+vcftools --gzvcf ___ ___ --out scaffold
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+vcftools --gzvcf your_scaffold_filtered.vcf.gz --missing-indv --out scaffold
+```
+:::
+
+Then pick the two best from each population. This one is complete, but read it before you run it. What does `sort -g` sort on?
+
+```{.bash}
+for pop in bil bnp her iss kai koi kot luu met mor mus myl \
+           pam pat pet puk rus sig skj spk sus ulv van ves; do
+    awk -F'\t' -v p="$pop" 'NR==FNR {pop[$1]=$2; next} pop[$1]==p {print $5"\t"$1}' \
+        metadata.tsv scaffold.imiss | sort -g | head -n 2 | cut -f 2
+done > all_samples.txt
+
+wc -l all_samples.txt    # should say 48
+```
+
+### Subset the VCF
+
+Keep only those individuals, only sites that are still variable among them, and only sites called in at least 80% of them:
+
+```{.bash}
+vcftools --gzvcf your_scaffold_filtered.vcf.gz --keep ___ --mac ___ --max-missing ___ --recode --out all
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+vcftools --gzvcf your_scaffold_filtered.vcf.gz --keep all_samples.txt --mac 1 --max-missing 0.8 --recode --out all
+```
+
+`--mac 1` asks for a minor allele count of at least one, which removes the sites that only varied among the individuals you left out. Note how many sites remain.
+:::
+
+### Convert it
+
+An alignment has one sequence per individual, with one letter per site. Your individuals are diploid, so they have two. What should be written for a heterozygous `A/G`?
+
+| Choice | `A/G` becomes | Consequence |
+|---|---|---|
+| Ambiguity code | `R` | Most tree programs read `R` as "A or G, unknown which", not as "both". The heterozygote carries almost no information |
+| Random allele | `A` or `G`, by chance | A sequence every program understands, but half the information is gone and the result depends on the draw |
+| Genotype code | `1`, on a scale of `0`, `1`, `2` | Keeps the heterozygotes, but you leave the nucleotide models behind |
+
+We start with the random allele, because it gives an ordinary nucleotide alignment that both programs treat the same way. We come back to this choice in step 5. Use the help text (`python vcf2phylip/vcf2phylip.py -h`) to find the option:
+
+```{.bash}
+python vcf2phylip/vcf2phylip.py -i all.recode.vcf --output-prefix all ___
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+python vcf2phylip/vcf2phylip.py -i all.recode.vcf --output-prefix all -r
+```
+
+This writes `all.min4.phy`. The first line gives the number of individuals and sites. `min4` is the script's default minimum of four called individuals per site, which your 80% filter already satisfies.
+:::
+
+## Step 2: A maximum likelihood tree
+
+ML searches for the tree, branch lengths and model parameters under which your alignment is most probable. The answer is a single best tree.
+
+You need to choose:
+
+- **A substitution model** (`-m`). `MFP` tests a range of models and continues with the best one.
+- **A correction for variable-only data** (`+ASC`). You removed every invariant site, so without a correction the program believes that everything in the genome evolves as fast as your SNPs.
+- **Branch support** (`-B` for ultrafast bootstrap, `-alrt` for the SH-aLRT test), with 1000 replicates each.
+
+```{.bash}
+iqtree -s all.min4.phy -st DNA -m ___ -B ___ -alrt ___ -T 2 --prefix all_try
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+iqtree -s all.min4.phy -st DNA -m MFP+ASC -B 1000 -alrt 1000 -T 2 --prefix all_try
+```
+
+This is supposed to stop with an error. Read it, then continue.
+:::
+
+::: {.callout-warning}
+## `ERROR: Invalid use of +ASC because of N invariant sites in the alignment`
+
+But you just filtered for variable sites! The filter looked at genotypes, and the alignment holds one random allele from each. If the only individual carrying the rare allele was heterozygous and the draw picked the common one, the site is now invariant.
+
+IQ-TREE has already written the alignment you need, with those sites removed: `all_try.varsites.phy`. Compare the first line of that file with the first line of `all.min4.phy` to see what you lost.
+:::
+
+Run it again on the new file, and call the output `all`. It takes a minute or two:
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+iqtree -s all_try.varsites.phy -st DNA -m MFP+ASC -B 1000 -alrt 1000 -T 2 --prefix all
+```
+:::
+
+The files to look at are `all.iqtree`, a readable report with a text drawing of the tree, and `all.treefile`, the tree itself.
+
+1. Which model was chosen? Was it much better than the next one on the list?
+2. Each inner branch carries two numbers, such as `93.8/72`. Which is which?
+3. How many branches have strong support?
+
+### Look at the tree
+
+Switch to RStudio [OnDemand](https://portal.hpc2n.umu.se/public/landing_page.html) and set your `phylogenetics` directory as the working directory. If `ape` is missing, install it with `install.packages("ape")`.
+
+```{.r}
+library(ape)
+
+metadata <- read.delim("metadata.tsv")
+
+# one colour per location
+tip_colours <- function(tree) {
+  location <- factor(metadata$Location[match(tree$tip.label, metadata$ID)],
+                     levels = c("Norway", "Sweden", "SWF", "NEF", "Russia", "Poland"))
+  c("#0072B2", "#56B4E9", "#E69F00", "#D55E00", "#CC79A7", "#009E73")[location]
+}
+
+all_pops <- read.tree("all.treefile")
+plot(all_pops, type = "unrooted", lab4ut = "axial", tip.color = tip_colours(all_pops), cex = 0.6)
+```
+
+Blue names are from Norway and Sweden, orange from Finland, pink from Russia and green from Poland.
+
+1. Do the two individuals from the same population end up together? In how many of the 24 populations?
+2. Is there any sign of a western and an eastern group?
+3. Where do the `kai` individuals sit? Does that agree with your PCA and sNMF results?
+
+::: {.callout-note collapse="true"}
+## Reading the support values
+
+The order is SH-aLRT, then ultrafast bootstrap (UFBoot). The IQ-TREE authors suggest trusting a branch when SH-aLRT is at least 80 **and** UFBoot is at least 95. A UFBoot of 70 is weak, even though 70 is often quoted as acceptable for the ordinary bootstrap.
+
+Both numbers measure how consistently your *sites* support a branch under the model. They do not measure whether the model suits the data. Keep that in mind for step 5.
+:::
+
+::: {.callout-note collapse="true"}
+## What `+ASC` changes
+
+Without the correction, branch lengths come out far too long, and the topology can be affected too ([Leaché et al. 2015](https://doi.org/10.1093/sysbio/syv053)). Try it: run the same command with `-m MFP` and another prefix, and compare "Total tree length" in the two reports.
+
+Even with the correction, the branch lengths are not comparable to substitutions per site from a full alignment. Use them relative to each other.
+:::
+
+## Step 3: A Bayesian tree
+
+ML gives one best tree. Bayesian inference gives a *distribution* of trees: how probable each one is, given the data, the model and your priors. MrBayes cannot calculate that distribution directly, so it takes a long walk through the possible trees, visiting each in proportion to its probability. This is called Markov chain Monte Carlo (MCMC). The support for a branch is the share of the visited trees that contain it, its posterior probability.
+
+| | Maximum likelihood | Bayesian |
+|---|---|---|
+| Result | The best tree | A sample of plausible trees, summarised |
+| Support | Bootstrap: would resampled sites give this branch? | Posterior: how probable is this branch, given data, model and priors? |
+| Model | Selected before the search | Can be averaged over during the run |
+| Priors | None | Required, even if you leave the defaults |
+| Main risk | Stopping at a local optimum | Stopping before the chains have converged |
+
+### Choose a smaller dataset
+
+Visiting enough trees takes time, and the number of possible trees grows explosively with the number of individuals. So here we keep 16 of your 48 individuals, from eight populations that together cover all the locations:
+
+```{.bash}
+awk -F'\t' 'NR==FNR {pop[$1]=$2; next} pop[$1] ~ /^(skj|sig|bil|bnp|rus|her|ulv|kai)$/' \
+    metadata.tsv all_samples.txt > tree_samples.txt
+
+wc -l tree_samples.txt    # should say 16
+```
+
+You can swap in other populations, as long as you keep to about eight.
+
+::: {.callout-note collapse="true"}
+## Why not all 24 populations?
+
+We tried, with one individual from each, on the simulated test data for this page. After 2 million generations the two runs still disagreed about the tree (standard deviation of split frequencies 0.19, where you want less than 0.05), with no sign of improving. The 16 individuals used here reached 0.011 in the same number of generations.
+:::
+
+To compare the two methods fairly, you need an ML tree of the same 16 individuals. Repeat steps 1 and 2 with `tree_samples.txt`. Use `tree` as the name for the VCF and the alignment, `ml_try` for the first IQ-TREE run and `ml` for the second.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+vcftools --gzvcf your_scaffold_filtered.vcf.gz --keep tree_samples.txt --mac 1 --max-missing 0.8 --recode --out tree
+python vcf2phylip/vcf2phylip.py -i tree.recode.vcf --output-prefix tree -r
+iqtree -s tree.min4.phy -st DNA -m MFP+ASC -T 2 --prefix ml_try
+iqtree -s ml_try.varsites.phy -st DNA -m MFP+ASC -B 1000 -alrt 1000 -T 2 --prefix ml
+```
+
+The first `iqtree` command stops with the `+ASC` error again, and only serves to write the `.varsites.phy` file.
+:::
+
+### Prepare the input
+
+MrBayes reads NEXUS. IQ-TREE can convert the alignment, so both programs get exactly the same sites:
+
+```{.bash}
+iqtree -s ml_try.varsites.phy -st DNA --out-aln tree.nex --out-format NEXUS --prefix convert
+sed -i 's/datatype=nucleotide/datatype=dna/' tree.nex
+```
+
+The `sed` line is needed because the two programs use different words for the same data type.
+
+### Write the analysis
+
+MrBayes commands go in a file of their own. Make `mrbayes.nex` and fill in the gaps:
+
+- two independent runs of four chains each
+- 2 million generations, with a sample every 500
+- the first 25% of the samples discarded as burn-in
+
+```text
+#NEXUS
+begin mrbayes;
+  set autoclose=yes nowarn=yes seed=12345 swapseed=12345;
+  execute tree.nex;
+  lset nst=mixed rates=gamma;
+  mcmc ngen=___ nruns=___ nchains=___ samplefreq=___ printfreq=50000 diagnfreq=50000
+       relburnin=yes burninfrac=___ filename=bayes;
+  sump;
+  sumt conformat=simple;
+end;
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.text filename="mrbayes.nex"}
+#NEXUS
+begin mrbayes;
+  set autoclose=yes nowarn=yes seed=12345 swapseed=12345;
+  execute tree.nex;
+  lset nst=mixed rates=gamma;
+  mcmc ngen=2000000 nruns=2 nchains=4 samplefreq=500 printfreq=50000 diagnfreq=50000
+       relburnin=yes burninfrac=0.25 filename=bayes;
+  sump;
+  sumt conformat=simple;
+end;
+```
+:::
+
+::: {.callout-note collapse="true"}
+## What the lines mean
+
+- `lset nst=mixed` lets the chain move between substitution models instead of fixing one. It is the Bayesian counterpart of `MFP`.
+- `rates=gamma` lets sites evolve at different rates, like `+G4` in IQ-TREE.
+- `nruns=2` starts two analyses from different random trees. If they end up agreeing, that is your evidence for convergence.
+- `nchains=4` gives each run one "cold" chain, which is sampled, and three "heated" ones that move more freely and help it out of local optima.
+- `sump` summarises the parameters and `sumt` the trees.
+
+There is no equivalent of `+ASC` here. MrBayes has one (`lset coding=variable`), but only for morphological and restriction site data, not for nucleotides. **So do not interpret the branch lengths of this tree.** They are too long. Look at the grouping and the posterior probabilities.
+:::
+
+### Submit it
+
+This took about half an hour on one core when the page was tested. Write a batch script and send it to the queue.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash filename="run_mrbayes.sh"}
+#!/bin/bash
+#SBATCH -A hpc2nXXXX-YYY
+#SBATCH -J mrbayes
+#SBATCH -n 1
+#SBATCH -c 1
+#SBATCH --time=03:00:00
+#SBATCH --output=mrbayes.%J.out
+#SBATCH --error=mrbayes.%J.err
+
+cd /proj/nobackup/fungal_popgen_course/analysis/<group-name>/phylogenetics
+eval "$(pixi shell-hook)"
+
+mb mrbayes.nex > bayes.log
+```
+
+```bash
+sbatch run_mrbayes.sh
+```
+:::
+
+### Has it converged?
+
+Do not open the tree yet. An MCMC run always gives you a tree, whether or not it has run long enough. Look in `bayes.log` first:
+
+```{.bash}
+grep "Average standard deviation of split frequencies" bayes.log
+```
+
+| Check | Where | What you want |
+|---|---|---|
+| Do the two runs agree on the tree? | Average standard deviation of split frequencies | Below 0.01 is very good. Between 0.01 and 0.05 can be enough if you only care about the well-supported branches |
+| Enough independent samples? | `avg ESS` in the `sump` table | Above 200 |
+| Do the runs agree on the parameters? | `PSRF` in the `sump` and `sumt` tables | Close to 1.00 |
+
+::: {.callout-note collapse="true"}
+## If it has not converged
+
+Run it for longer. Increase `ngen` and add `append=yes` to the `mcmc` line, and MrBayes continues from where it stopped instead of starting over.
+
+On the test data for this page, the standard deviation wandered around 0.04 for the first million generations and ended at 0.011 after two million. The model parameters were nowhere near their limits (ESS above 1800, PSRF 1.00), so do not be reassured by those alone: the tree is the slow part. When the data do not clearly prefer one tree, there are very many trees of almost equal probability, and the chains have to visit a lot of them before the two runs agree.
+:::
+
+## Step 4: Compare the trees
+
+Go back to RStudio. This uses `metadata` and `tip_colours` from step 2.
+
+```{.r}
+ml    <- read.tree("ml.treefile")
+bayes <- read.nexus("bayes.con.tre")[[1]]   # the file holds two copies, the first has the support values
+
+par(mfrow = c(1, 2), mar = c(1, 1, 2, 1))
+plot(ml, type = "unrooted", tip.color = tip_colours(ml), cex = 0.7, main = "ML")
+plot(bayes, type = "unrooted", tip.color = tip_colours(bayes), cex = 0.7, main = "Bayesian")
+```
+
+::: {.callout-important}
+## These trees have no root
+
+Neither program knows which end of the tree is oldest. To find out, you need an outgroup: a sample you know falls outside the group, such as a related species. Our VCF has none. That is why the trees are drawn unrooted, and why you cannot say from them that one population is "ancestral" or "basal".
+:::
+
+To compare support branch by branch, draw both as ordinary trees. We place the root at the same individual in both, purely to make them comparable:
+
+```{.r}
+reference <- ml$tip.label[1]
+
+ml_rooted    <- root(ml, outgroup = reference, resolve.root = TRUE, edgelabel = TRUE)
+bayes_rooted <- root(bayes, outgroup = reference, resolve.root = TRUE, edgelabel = TRUE)
+
+plot(ml_rooted, use.edge.length = FALSE, tip.color = tip_colours(ml_rooted), main = "ML: SH-aLRT/UFBoot")
+nodelabels(ml_rooted$node.label, frame = "none", adj = c(1.1, -0.4), cex = 0.6)
+
+plot(bayes_rooted, use.edge.length = FALSE, tip.color = tip_colours(bayes_rooted), main = "Bayesian: posterior")
+nodelabels(bayes_rooted$node.label, frame = "none", adj = c(1.1, -0.4), cex = 0.6)
+```
+
+Nodes where more than two branches meet are called polytomies. MrBayes only draws a branch if more than half of the sampled trees contain it, so a polytomy means "not resolved". IQ-TREE always draws a fully resolved tree, however weak the support.
+
+1. Which groups appear in both trees? What support do they have in each?
+2. Are there groups with a high posterior probability but a low UFBoot, or the other way around?
+3. Do the same individuals group together here as in your tree of all 24 populations?
+
+::: {.callout-tip}
+If you would rather click than code, upload `all.treefile` or `ml.treefile` to [iTOL](https://itol.embl.de).
+:::
+
+## Step 5: How much of this depends on the heterozygotes?
+
+### Draw again
+
+Your alignment contains one random allele per individual and site. Repeat the conversion and the ML analysis of the 16 individuals with a new draw, using `draw2` as prefix so that nothing is overwritten. Which of your supported branches are still there?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+python vcf2phylip/vcf2phylip.py -i tree.recode.vcf --output-prefix draw2 -r
+iqtree -s draw2.min4.phy -st DNA -m MFP+ASC -T 2 --prefix draw2_try
+iqtree -s draw2_try.varsites.phy -st DNA -m MFP+ASC -B 1000 -alrt 1000 -T 2 --prefix draw2
+```
+
+The first `iqtree` command only serves to write the `.varsites.phy` file.
+:::
+
+::: {.callout-note collapse="true"}
+## What you may find
+
+When this page was tested, on simulated data with weak population structure, two draws from the same genotypes gave different trees. Some branches with a UFBoot above 90 in one draw were absent in the other.
+
+That is not a fault in the bootstrap. It resamples the sites of *one* alignment, and has no way of knowing that another alignment was equally possible. Support values only cover the uncertainty they were designed to measure.
+:::
+
+### Keep the heterozygotes
+
+The third option in the table was to code the genotypes as `0`, `1` and `2`, the number of copies of the alternative allele. Nothing is drawn at random, and no site is lost. VCFtools writes this format with `--012`, and a few lines of bash turn it into an alignment:
+
+```{.bash}
+vcftools --vcf tree.recode.vcf --012 --out geno
+
+n=$(wc -l < geno.012.indv)
+s=$(wc -l < geno.012.pos)
+
+{
+  echo "$n $s"
+  paste -d' ' geno.012.indv <(cut -f 2- geno.012 | sed 's/-1/?/g' | tr -d '\t')
+} > geno.phy
+```
+
+This is no longer DNA, so the nucleotide models do not apply. Use the `ORDERED` model instead, where a change from `0` to `2` has to pass through `1`:
+
+```{.bash}
+iqtree -s geno.phy -st ___ -m ___+FQ+ASC+G4 -B 1000 -alrt 1000 -T 2 --prefix geno
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{.bash}
+iqtree -s geno.phy -st MORPH -m ORDERED+FQ+ASC+G4 -B 1000 -alrt 1000 -T 2 --prefix geno
+```
+
+`MORPH` is the data type for morphological characters, which are also coded as numbered states. This time `+ASC` does not complain, because a site with only `0` and `1` is variable.
+:::
+
+Does this tree agree with either of your two draws? Do not compare its likelihood with theirs: likelihoods can only be compared between analyses of the same alignment.
+
+::: {.callout-note collapse="true"}
+## The same thing in MrBayes
+
+Genotype codes count as morphological data in MrBayes too, so here you *can* correct for having only variable sites. Make the NEXUS file:
+
+```{.bash}
+{
+  printf '#NEXUS\nbegin data;\ndimensions ntax=%s nchar=%s;\n' "$n" "$s"
+  printf 'format datatype=standard missing=? gap=-;\nmatrix\n'
+  tail -n +2 geno.phy
+  printf ';\nend;\n'
+} > geno.nex
+```
+
+Then copy `mrbayes.nex` to `mrbayes_geno.nex`, change `tree.nex` to `geno.nex` and `filename=bayes` to `filename=bayes_geno`, and replace the `lset` line with these two:
+
+```text
+  ctype ordered: all;
+  lset coding=variable rates=gamma;
+```
+
+This is several times slower than the nucleotide version, so give the job more time, for example `--time=12:00:00`.
+:::
+
+## Should this be a tree at all?
+
+A tree assumes that lineages split and then stay apart. Within a species that mates and exchanges genes between populations, they do not. Recombination means that different parts of your scaffold have different histories, and joining all the SNPs into one alignment forces a single tree on all of them.
+
+So what you have made is a summary of genetic similarity drawn as a tree. That can still be useful: for spotting clones, mislabelled samples or a cryptic species. It is not a history of how the populations split.
+
+::: {.callout-note collapse="true"}
+## Methods made for this situation
+
+- **Species tree methods**, such as SVDquartets and SNAPP, let every SNP have its own history and estimate the tree of *populations* behind them.
+- **TreeMix** builds a population tree from allele frequencies and adds migration events where a tree does not fit.
+- **Phylogenetic networks**, such as NeighborNet in SplitsTree, show conflicting signals as boxes instead of hiding them.
+
+One more property of our data matters here. They come from RAD sequencing, where SNPs sit in clusters around restriction sites. SNPs in the same cluster are inherited together, so they are not independent evidence, and support values that count them as independent come out too high. You can test this by keeping one SNP per cluster with `--thin 1000` in the subsetting step.
+:::
+
+::: {.callout-note}
+## Discussion
+
+1. Which branches would you mention in a paper, if any? What is your rule?
+2. A posterior probability and a UFBoot value are both written as a share of trees. Why are they not the same thing?
+3. Other groups have used the same individuals, or nearly, but another scaffold. Should your trees agree? What does it mean if they do not?
+4. The PCA, sNMF and the tree all start from the same genotypes. Is agreement between them independent evidence?
+5. What would you need to add to the dataset to be able to root the tree?
+:::
+
+## Before you stop
+
+- [ ] I have an ML tree of all 24 populations, and can say which model was used and why `+ASC` was needed
+- [ ] I have a Bayesian tree, and checked convergence *before* looking at it
+- [ ] I can explain the difference between bootstrap support and posterior probability
+- [ ] I know which groups survived a second draw of alleles
+- [ ] I can give one reason why a tree may be the wrong model for these data
+
+## Where to look things up
+
+- [IQ-TREE documentation](https://iqtree.github.io/doc/), and its [FAQ](https://iqtree.github.io/doc/Frequently-Asked-Questions) on support values and `+ASC`
+- [MrBayes](https://nbisweden.github.io/MrBayes/), with the manual. The first tutorial in it is a good next step
+- [vcf2phylip](https://github.com/edgardomortiz/vcf2phylip)
+- [Leaché et al. 2015](https://doi.org/10.1093/sysbio/syv053) on building trees from SNPs only
+- [The paper](https://onlinelibrary.wiley.com/doi/full/10.1111/mec.16369) our data come from
+
+::: {.callout-note collapse="true"}
+## Troubleshooting quick reference
+
+| Symptom | Usual cause |
+|---|---|
+| `all_samples.txt` has fewer than 48 lines, or `tree_samples.txt` fewer than 16 | Sample names in `metadata.tsv` and the VCF differ, for example because the underscores were removed for PLINK |
+| `IQ-TREE cannot confidently detect the sequence data type` | `-st DNA` is missing |
+| `Invalid use of +ASC because of N invariant sites` | Expected. Continue with the `.varsites.phy` file |
+| `Checkpoint ... indicates that a previous run successfully finished` | IQ-TREE will not overwrite results. Use a new `--prefix`, or `-redo` |
+| MrBayes: `No valid match for argument "nucleotide"` | The `sed` line after the conversion was skipped |
+| MrBayes: `Could not open file "tree.nex"` | You are in the wrong directory, or the conversion failed |
+| Split frequencies stay above 0.05 | The run is too short. Continue it with `append=yes` |
+:::
