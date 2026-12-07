@@ -516,208 +516,186 @@
     ]
   },
   {
-    "objectID": "background_nf-core.html",
-    "href": "background_nf-core.html",
-    "title": "nfcore introduction",
+    "objectID": "extra_phylogenetic-trees.html",
+    "href": "extra_phylogenetic-trees.html",
+    "title": "Extra: Phylogenetic Trees",
     "section": "",
-    "text": "This page has been provided by Amrei Binzer-Panchal.\nNf-core is a very active community around nextflow. Volunteers develop nextflow pipelines around a variety of bioinformatic data.\nHere are some flagship pipelines that have been developed by the nf-core community (we will have a look at the entire list on the nf-core homepage in a bit):\nAll nf-core pipelines are open source and the source code is available on github. The pipelines are developed by volunteers, who can have a very varied background.\nHowever, nf-core does not only develop pipelines.\nThe community also develops:\nThere is a weekly online helpdesk, and even a podcast.",
+    "text": "In Session 5 you asked how the individuals group together, with a PCA and with sNMF. A phylogenetic tree is a third way to ask, and it makes a stronger claim than the other two: that the individuals are related through a series of splits, each lineage going its own way afterwards.\nYou will first build a tree with individuals from all 24 populations, using maximum likelihood (ML) in IQ-TREE. Then you take a smaller set of individuals and build the same tree twice, with ML and with Bayesian inference in MrBayes, and decide how much of it to believe.\n\n\n\n\n\n\nNotePlan\n\n\n\n\nChoose individuals and turn your VCF into an alignment\nBuild an ML tree of all 24 populations, with model selection and branch support\nBuild a Bayesian tree of eight of them, and check that the analysis has converged\nCompare the ML and Bayesian trees\nFind out what happens to the tree when you treat the heterozygotes differently\n\nThis is self-study material, so work at your own pace. The commands take seconds to minutes, except the Bayesian analysis, which runs in the queue while you do something else.\n\n\n\n\n\n\n\n\nImportantThe gaps are deliberate\n\n\n\nAs in Session 4, several commands are missing file names or values, marked with ___. Try to fill them in from the manual before you open the solution below each one.\n\n\n\n\n\n\n\n\nNoteWhat to expect from this dataset\n\n\n\nThe paper describes a shallow population structure with high gene flow, and two weakly separated groups: a western one, mostly in Norway, and an eastern one covering most of Finland, Poland and Russia. So do not expect a neat tree with one branch per population. A tree with short inner branches and low support is a reasonable result here, and recognising one is a large part of the exercise.",
     "crumbs": [
       "Home",
-      "Background knowledge",
-      "nfcore introduction"
+      "Practicals",
+      "Extra: Phylogenetic Trees"
     ]
   },
   {
-    "objectID": "background_nf-core.html#finding-and-evaluating-a-pipeline",
-    "href": "background_nf-core.html#finding-and-evaluating-a-pipeline",
-    "title": "nfcore introduction",
-    "section": "Finding and evaluating a pipeline",
-    "text": "Finding and evaluating a pipeline\nFrom the nf-core homepage, we can search for pipelines. We are going to demo the rnaseq pipeline. You can see that there is a lot going on in this pipeline! We will chat more about these things in class rather than including screenshots of everything.\n\n\n\nrnaseq landing page\n\n\nUnder the Usage, you will find a lot of information that describes the pipeline, including input information, the samplesheet.csv (which we will have to set up with our data later).\nUnder the Parameters tab you will find information on all of the things that we will set up in the next step.\nUnder the Output tab, you will find information on the expected output generated from the pipeline. This is useful to help you interpret what the pipeline produces.\n\n\n\n\n\n\nImportantTo do for you\n\n\n\nLook through the available pipelines and see if there is one that is interesting for you and your project.\nIn the next part we will set up a nf-core pipeline with the test profile, so then you can test the pipeline that is most interesting for you.",
-    "crumbs": [
-      "Home",
-      "Background knowledge",
-      "nfcore introduction"
-    ]
-  },
-  {
-    "objectID": "background_linux.html",
-    "href": "background_linux.html",
-    "title": "A Brief Introduction to Linux",
+    "objectID": "extra_phylogenetic-trees.html#introduction",
+    "href": "extra_phylogenetic-trees.html#introduction",
+    "title": "Extra: Phylogenetic Trees",
     "section": "",
-    "text": "Unix-like operating systems are built under the model of free and open-source development and distribution. They often come with a graphical user interface (GUI) and can be run from the command line (CLI) or terminal. The CLI is a text-based interface that works exactly the same way as you would use your mouse, but you use words. It can be intimidating at first, but once you have mastered the basics, it’s really not different than using your mouse!\nIt is important to know how to use the terminal as all servers, and most bioinformatics tools do not have a GUI and rely on the use of the terminal.\n\n\n\n\n\n\nWarning\n\n\n\nMacOS and Linux, and Windows have significant differences in their syntax. Where we do things locally, we will point out some of the differences, but for the most part, we will provide Windows users with a local Linux platform so that this course can run as smoothly as possible\n\n\nFor this course, we do not expect you to be masters of Linux, but we will need some knowledge of how to find files, and some other basic Linux commands.",
+    "text": "In Session 5 you asked how the individuals group together, with a PCA and with sNMF. A phylogenetic tree is a third way to ask, and it makes a stronger claim than the other two: that the individuals are related through a series of splits, each lineage going its own way afterwards.\nYou will first build a tree with individuals from all 24 populations, using maximum likelihood (ML) in IQ-TREE. Then you take a smaller set of individuals and build the same tree twice, with ML and with Bayesian inference in MrBayes, and decide how much of it to believe.\n\n\n\n\n\n\nNotePlan\n\n\n\n\nChoose individuals and turn your VCF into an alignment\nBuild an ML tree of all 24 populations, with model selection and branch support\nBuild a Bayesian tree of eight of them, and check that the analysis has converged\nCompare the ML and Bayesian trees\nFind out what happens to the tree when you treat the heterozygotes differently\n\nThis is self-study material, so work at your own pace. The commands take seconds to minutes, except the Bayesian analysis, which runs in the queue while you do something else.\n\n\n\n\n\n\n\n\nImportantThe gaps are deliberate\n\n\n\nAs in Session 4, several commands are missing file names or values, marked with ___. Try to fill them in from the manual before you open the solution below each one.\n\n\n\n\n\n\n\n\nNoteWhat to expect from this dataset\n\n\n\nThe paper describes a shallow population structure with high gene flow, and two weakly separated groups: a western one, mostly in Norway, and an eastern one covering most of Finland, Poland and Russia. So do not expect a neat tree with one branch per population. A tree with short inner branches and low support is a reasonable result here, and recognising one is a large part of the exercise.",
     "crumbs": [
       "Home",
-      "Background knowledge",
-      "A Brief Introduction to Linux"
+      "Practicals",
+      "Extra: Phylogenetic Trees"
     ]
   },
   {
-    "objectID": "background_linux.html#introduction",
-    "href": "background_linux.html#introduction",
-    "title": "A Brief Introduction to Linux",
+    "objectID": "extra_phylogenetic-trees.html#before-you-start",
+    "href": "extra_phylogenetic-trees.html#before-you-start",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Before you start",
+    "text": "Before you start\nYou need three things from sessions 4 and 5: your filtered VCF, metadata.tsv, and a place in your group directory to work.\nThe tree programs are not in the course environment, so make a Pixi environment of your own. Start from a fresh terminal, without the course environment activated.\ncd /proj/nobackup/fungal_popgen_course/analysis/&lt;group-name&gt;\npixi init phylogenetics -c conda-forge -c bioconda\ncd phylogenetics\npixi add ___\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\npixi add iqtree mrbayes vcftools python\neval \"$(pixi shell-hook)\"\nThe second line activates the environment. This page was tested with IQ-TREE 3.1.4, MrBayes 3.2.10 and VCFtools 0.1.17.\n\n\n\nYou also need a small script that converts VCF to alignment formats, vcf2phylip:\ngit clone https://github.com/edgardomortiz/vcf2phylip.git\nCopy or link your filtered VCF and metadata.tsv into the same directory. If your VCF is not compressed, use --vcf instead of --gzvcf in the commands below.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "extra_phylogenetic-trees.html#step-1-from-vcf-to-alignment",
+    "href": "extra_phylogenetic-trees.html#step-1-from-vcf-to-alignment",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Step 1: From VCF to alignment",
+    "text": "Step 1: From VCF to alignment\n\nChoose the individuals\nA tree of all 281 individuals is hard to read. We take 48: the two individuals with the least missing data from each of the 24 populations. With two from each, you can see whether individuals from the same population end up together.\nFirst measure the missing data per individual:\nvcftools --gzvcf ___ ___ --out scaffold\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nvcftools --gzvcf your_scaffold_filtered.vcf.gz --missing-indv --out scaffold\n\n\n\nThen pick the two best from each population. This one is complete, but read it before you run it. What does sort -g sort on?\nfor pop in bil bnp her iss kai koi kot luu met mor mus myl \\\n           pam pat pet puk rus sig skj spk sus ulv van ves; do\n    awk -F'\\t' -v p=\"$pop\" 'NR==FNR {pop[$1]=$2; next} pop[$1]==p {print $5\"\\t\"$1}' \\\n        metadata.tsv scaffold.imiss | sort -g | head -n 2 | cut -f 2\ndone &gt; all_samples.txt\n\nwc -l all_samples.txt    # should say 48\n\n\nSubset the VCF\nKeep only those individuals, only sites that are still variable among them, and only sites called in at least 80% of them:\nvcftools --gzvcf your_scaffold_filtered.vcf.gz --keep ___ --mac ___ --max-missing ___ --recode --out all\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nvcftools --gzvcf your_scaffold_filtered.vcf.gz --keep all_samples.txt --mac 1 --max-missing 0.8 --recode --out all\n--mac 1 asks for a minor allele count of at least one, which removes the sites that only varied among the individuals you left out. Note how many sites remain.\n\n\n\n\n\nConvert it\nAn alignment has one sequence per individual, with one letter per site. Your individuals are diploid, so they have two. What should be written for a heterozygous A/G?\n\n\n\n\n\n\n\n\nChoice\nA/G becomes\nConsequence\n\n\n\n\nAmbiguity code\nR\nMost tree programs read R as “A or G, unknown which”, not as “both”. The heterozygote carries almost no information\n\n\nRandom allele\nA or G, by chance\nA sequence every program understands, but half the information is gone and the result depends on the draw\n\n\nGenotype code\n1, on a scale of 0, 1, 2\nKeeps the heterozygotes, but you leave the nucleotide models behind\n\n\n\nWe start with the random allele, because it gives an ordinary nucleotide alignment that both programs treat the same way. We come back to this choice in step 5. Use the help text (python vcf2phylip/vcf2phylip.py -h) to find the option:\npython vcf2phylip/vcf2phylip.py -i all.recode.vcf --output-prefix all ___\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\npython vcf2phylip/vcf2phylip.py -i all.recode.vcf --output-prefix all -r\nThis writes all.min4.phy. The first line gives the number of individuals and sites. min4 is the script’s default minimum of four called individuals per site, which your 80% filter already satisfies.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "extra_phylogenetic-trees.html#step-2-a-maximum-likelihood-tree",
+    "href": "extra_phylogenetic-trees.html#step-2-a-maximum-likelihood-tree",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Step 2: A maximum likelihood tree",
+    "text": "Step 2: A maximum likelihood tree\nML searches for the tree, branch lengths and model parameters under which your alignment is most probable. The answer is a single best tree.\nYou need to choose:\n\nA substitution model (-m). MFP tests a range of models and continues with the best one.\nA correction for variable-only data (+ASC). You removed every invariant site, so without a correction the program believes that everything in the genome evolves as fast as your SNPs.\nBranch support (-B for ultrafast bootstrap, -alrt for the SH-aLRT test), with 1000 replicates each.\n\niqtree -s all.min4.phy -st DNA -m ___ -B ___ -alrt ___ -T 2 --prefix all_try\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\niqtree -s all.min4.phy -st DNA -m MFP+ASC -B 1000 -alrt 1000 -T 2 --prefix all_try\nThis is supposed to stop with an error. Read it, then continue.\n\n\n\n\n\n\n\n\n\nWarningERROR: Invalid use of +ASC because of N invariant sites in the alignment\n\n\n\nBut you just filtered for variable sites! The filter looked at genotypes, and the alignment holds one random allele from each. If the only individual carrying the rare allele was heterozygous and the draw picked the common one, the site is now invariant.\nIQ-TREE has already written the alignment you need, with those sites removed: all_try.varsites.phy. Compare the first line of that file with the first line of all.min4.phy to see what you lost.\n\n\nRun it again on the new file, and call the output all. It takes a minute or two:\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\niqtree -s all_try.varsites.phy -st DNA -m MFP+ASC -B 1000 -alrt 1000 -T 2 --prefix all\n\n\n\nThe files to look at are all.iqtree, a readable report with a text drawing of the tree, and all.treefile, the tree itself.\n\nWhich model was chosen? Was it much better than the next one on the list?\nEach inner branch carries two numbers, such as 93.8/72. Which is which?\nHow many branches have strong support?\n\n\nLook at the tree\nSwitch to RStudio OnDemand and set your phylogenetics directory as the working directory. If ape is missing, install it with install.packages(\"ape\").\nlibrary(ape)\n\nmetadata &lt;- read.delim(\"metadata.tsv\")\n\n# one colour per location\ntip_colours &lt;- function(tree) {\n  location &lt;- factor(metadata$Location[match(tree$tip.label, metadata$ID)],\n                     levels = c(\"Norway\", \"Sweden\", \"SWF\", \"NEF\", \"Russia\", \"Poland\"))\n  c(\"#0072B2\", \"#56B4E9\", \"#E69F00\", \"#D55E00\", \"#CC79A7\", \"#009E73\")[location]\n}\n\nall_pops &lt;- read.tree(\"all.treefile\")\nplot(all_pops, type = \"unrooted\", lab4ut = \"axial\", tip.color = tip_colours(all_pops), cex = 0.6)\nBlue names are from Norway and Sweden, orange from Finland, pink from Russia and green from Poland.\n\nDo the two individuals from the same population end up together? In how many of the 24 populations?\nIs there any sign of a western and an eastern group?\nWhere do the kai individuals sit? Does that agree with your PCA and sNMF results?\n\n\n\n\n\n\n\nNoteReading the support values\n\n\n\n\n\nThe order is SH-aLRT, then ultrafast bootstrap (UFBoot). The IQ-TREE authors suggest trusting a branch when SH-aLRT is at least 80 and UFBoot is at least 95. A UFBoot of 70 is weak, even though 70 is often quoted as acceptable for the ordinary bootstrap.\nBoth numbers measure how consistently your sites support a branch under the model. They do not measure whether the model suits the data. Keep that in mind for step 5.\n\n\n\n\n\n\n\n\n\nNoteWhat +ASC changes\n\n\n\n\n\nWithout the correction, branch lengths come out far too long, and the topology can be affected too (Leaché et al. 2015). Try it: run the same command with -m MFP and another prefix, and compare “Total tree length” in the two reports.\nEven with the correction, the branch lengths are not comparable to substitutions per site from a full alignment. Use them relative to each other.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "extra_phylogenetic-trees.html#step-3-a-bayesian-tree",
+    "href": "extra_phylogenetic-trees.html#step-3-a-bayesian-tree",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Step 3: A Bayesian tree",
+    "text": "Step 3: A Bayesian tree\nML gives one best tree. Bayesian inference gives a distribution of trees: how probable each one is, given the data, the model and your priors. MrBayes cannot calculate that distribution directly, so it takes a long walk through the possible trees, visiting each in proportion to its probability. This is called Markov chain Monte Carlo (MCMC). The support for a branch is the share of the visited trees that contain it, its posterior probability.\n\n\n\n\n\n\n\n\n\nMaximum likelihood\nBayesian\n\n\n\n\nResult\nThe best tree\nA sample of plausible trees, summarised\n\n\nSupport\nBootstrap: would resampled sites give this branch?\nPosterior: how probable is this branch, given data, model and priors?\n\n\nModel\nSelected before the search\nCan be averaged over during the run\n\n\nPriors\nNone\nRequired, even if you leave the defaults\n\n\nMain risk\nStopping at a local optimum\nStopping before the chains have converged\n\n\n\n\nChoose a smaller dataset\nVisiting enough trees takes time, and the number of possible trees grows explosively with the number of individuals. So here we keep 16 of your 48 individuals, from eight populations that together cover all the locations:\nawk -F'\\t' 'NR==FNR {pop[$1]=$2; next} pop[$1] ~ /^(skj|sig|bil|bnp|rus|her|ulv|kai)$/' \\\n    metadata.tsv all_samples.txt &gt; tree_samples.txt\n\nwc -l tree_samples.txt    # should say 16\nYou can swap in other populations, as long as you keep to about eight.\n\n\n\n\n\n\nNoteWhy not all 24 populations?\n\n\n\n\n\nWe tried, with one individual from each, on the simulated test data for this page. After 2 million generations the two runs still disagreed about the tree (standard deviation of split frequencies 0.19, where you want less than 0.05), with no sign of improving. The 16 individuals used here reached 0.011 in the same number of generations.\n\n\n\nTo compare the two methods fairly, you need an ML tree of the same 16 individuals. Repeat steps 1 and 2 with tree_samples.txt. Use tree as the name for the VCF and the alignment, ml_try for the first IQ-TREE run and ml for the second.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nvcftools --gzvcf your_scaffold_filtered.vcf.gz --keep tree_samples.txt --mac 1 --max-missing 0.8 --recode --out tree\npython vcf2phylip/vcf2phylip.py -i tree.recode.vcf --output-prefix tree -r\niqtree -s tree.min4.phy -st DNA -m MFP+ASC -T 2 --prefix ml_try\niqtree -s ml_try.varsites.phy -st DNA -m MFP+ASC -B 1000 -alrt 1000 -T 2 --prefix ml\nThe first iqtree command stops with the +ASC error again, and only serves to write the .varsites.phy file.\n\n\n\n\n\nPrepare the input\nMrBayes reads NEXUS. IQ-TREE can convert the alignment, so both programs get exactly the same sites:\niqtree -s ml_try.varsites.phy -st DNA --out-aln tree.nex --out-format NEXUS --prefix convert\nsed -i 's/datatype=nucleotide/datatype=dna/' tree.nex\nThe sed line is needed because the two programs use different words for the same data type.\n\n\nWrite the analysis\nMrBayes commands go in a file of their own. Make mrbayes.nex and fill in the gaps:\n\ntwo independent runs of four chains each\n2 million generations, with a sample every 500\nthe first 25% of the samples discarded as burn-in\n\n#NEXUS\nbegin mrbayes;\n  set autoclose=yes nowarn=yes seed=12345 swapseed=12345;\n  execute tree.nex;\n  lset nst=mixed rates=gamma;\n  mcmc ngen=___ nruns=___ nchains=___ samplefreq=___ printfreq=50000 diagnfreq=50000\n       relburnin=yes burninfrac=___ filename=bayes;\n  sump;\n  sumt conformat=simple;\nend;\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\n\nmrbayes.nex\n\n#NEXUS\nbegin mrbayes;\n  set autoclose=yes nowarn=yes seed=12345 swapseed=12345;\n  execute tree.nex;\n  lset nst=mixed rates=gamma;\n  mcmc ngen=2000000 nruns=2 nchains=4 samplefreq=500 printfreq=50000 diagnfreq=50000\n       relburnin=yes burninfrac=0.25 filename=bayes;\n  sump;\n  sumt conformat=simple;\nend;\n\n\n\n\n\n\n\n\n\n\nNoteWhat the lines mean\n\n\n\n\n\n\nlset nst=mixed lets the chain move between substitution models instead of fixing one. It is the Bayesian counterpart of MFP.\nrates=gamma lets sites evolve at different rates, like +G4 in IQ-TREE.\nnruns=2 starts two analyses from different random trees. If they end up agreeing, that is your evidence for convergence.\nnchains=4 gives each run one “cold” chain, which is sampled, and three “heated” ones that move more freely and help it out of local optima.\nsump summarises the parameters and sumt the trees.\n\nThere is no equivalent of +ASC here. MrBayes has one (lset coding=variable), but only for morphological and restriction site data, not for nucleotides. So do not interpret the branch lengths of this tree. They are too long. Look at the grouping and the posterior probabilities.\n\n\n\n\n\nSubmit it\nThis took about half an hour on one core when the page was tested. Write a batch script and send it to the queue.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\n\nrun_mrbayes.sh\n\n#!/bin/bash\n#SBATCH -A hpc2nXXXX-YYY\n#SBATCH -J mrbayes\n#SBATCH -n 1\n#SBATCH -c 1\n#SBATCH --time=03:00:00\n#SBATCH --output=mrbayes.%J.out\n#SBATCH --error=mrbayes.%J.err\n\ncd /proj/nobackup/fungal_popgen_course/analysis/&lt;group-name&gt;/phylogenetics\neval \"$(pixi shell-hook)\"\n\nmb mrbayes.nex &gt; bayes.log\n\nsbatch run_mrbayes.sh\n\n\n\n\n\nHas it converged?\nDo not open the tree yet. An MCMC run always gives you a tree, whether or not it has run long enough. Look in bayes.log first:\ngrep \"Average standard deviation of split frequencies\" bayes.log\n\n\n\n\n\n\n\n\nCheck\nWhere\nWhat you want\n\n\n\n\nDo the two runs agree on the tree?\nAverage standard deviation of split frequencies\nBelow 0.01 is very good. Between 0.01 and 0.05 can be enough if you only care about the well-supported branches\n\n\nEnough independent samples?\navg ESS in the sump table\nAbove 200\n\n\nDo the runs agree on the parameters?\nPSRF in the sump and sumt tables\nClose to 1.00\n\n\n\n\n\n\n\n\n\nNoteIf it has not converged\n\n\n\n\n\nRun it for longer. Increase ngen and add append=yes to the mcmc line, and MrBayes continues from where it stopped instead of starting over.\nOn the test data for this page, the standard deviation wandered around 0.04 for the first million generations and ended at 0.011 after two million. The model parameters were nowhere near their limits (ESS above 1800, PSRF 1.00), so do not be reassured by those alone: the tree is the slow part. When the data do not clearly prefer one tree, there are very many trees of almost equal probability, and the chains have to visit a lot of them before the two runs agree.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "extra_phylogenetic-trees.html#step-4-compare-the-trees",
+    "href": "extra_phylogenetic-trees.html#step-4-compare-the-trees",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Step 4: Compare the trees",
+    "text": "Step 4: Compare the trees\nGo back to RStudio. This uses metadata and tip_colours from step 2.\nml    &lt;- read.tree(\"ml.treefile\")\nbayes &lt;- read.nexus(\"bayes.con.tre\")[[1]]   # the file holds two copies, the first has the support values\n\npar(mfrow = c(1, 2), mar = c(1, 1, 2, 1))\nplot(ml, type = \"unrooted\", tip.color = tip_colours(ml), cex = 0.7, main = \"ML\")\nplot(bayes, type = \"unrooted\", tip.color = tip_colours(bayes), cex = 0.7, main = \"Bayesian\")\n\n\n\n\n\n\nImportantThese trees have no root\n\n\n\nNeither program knows which end of the tree is oldest. To find out, you need an outgroup: a sample you know falls outside the group, such as a related species. Our VCF has none. That is why the trees are drawn unrooted, and why you cannot say from them that one population is “ancestral” or “basal”.\n\n\nTo compare support branch by branch, draw both as ordinary trees. We place the root at the same individual in both, purely to make them comparable:\nreference &lt;- ml$tip.label[1]\n\nml_rooted    &lt;- root(ml, outgroup = reference, resolve.root = TRUE, edgelabel = TRUE)\nbayes_rooted &lt;- root(bayes, outgroup = reference, resolve.root = TRUE, edgelabel = TRUE)\n\nplot(ml_rooted, use.edge.length = FALSE, tip.color = tip_colours(ml_rooted), main = \"ML: SH-aLRT/UFBoot\")\nnodelabels(ml_rooted$node.label, frame = \"none\", adj = c(1.1, -0.4), cex = 0.6)\n\nplot(bayes_rooted, use.edge.length = FALSE, tip.color = tip_colours(bayes_rooted), main = \"Bayesian: posterior\")\nnodelabels(bayes_rooted$node.label, frame = \"none\", adj = c(1.1, -0.4), cex = 0.6)\nNodes where more than two branches meet are called polytomies. MrBayes only draws a branch if more than half of the sampled trees contain it, so a polytomy means “not resolved”. IQ-TREE always draws a fully resolved tree, however weak the support.\n\nWhich groups appear in both trees? What support do they have in each?\nAre there groups with a high posterior probability but a low UFBoot, or the other way around?\nDo the same individuals group together here as in your tree of all 24 populations?\n\n\n\n\n\n\n\nTip\n\n\n\nIf you would rather click than code, upload all.treefile or ml.treefile to iTOL.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "extra_phylogenetic-trees.html#step-5-how-much-of-this-depends-on-the-heterozygotes",
+    "href": "extra_phylogenetic-trees.html#step-5-how-much-of-this-depends-on-the-heterozygotes",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Step 5: How much of this depends on the heterozygotes?",
+    "text": "Step 5: How much of this depends on the heterozygotes?\n\nDraw again\nYour alignment contains one random allele per individual and site. Repeat the conversion and the ML analysis of the 16 individuals with a new draw, using draw2 as prefix so that nothing is overwritten. Which of your supported branches are still there?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\npython vcf2phylip/vcf2phylip.py -i tree.recode.vcf --output-prefix draw2 -r\niqtree -s draw2.min4.phy -st DNA -m MFP+ASC -T 2 --prefix draw2_try\niqtree -s draw2_try.varsites.phy -st DNA -m MFP+ASC -B 1000 -alrt 1000 -T 2 --prefix draw2\nThe first iqtree command only serves to write the .varsites.phy file.\n\n\n\n\n\n\n\n\n\nNoteWhat you may find\n\n\n\n\n\nWhen this page was tested, on simulated data with weak population structure, two draws from the same genotypes gave different trees. Some branches with a UFBoot above 90 in one draw were absent in the other.\nThat is not a fault in the bootstrap. It resamples the sites of one alignment, and has no way of knowing that another alignment was equally possible. Support values only cover the uncertainty they were designed to measure.\n\n\n\n\n\nKeep the heterozygotes\nThe third option in the table was to code the genotypes as 0, 1 and 2, the number of copies of the alternative allele. Nothing is drawn at random, and no site is lost. VCFtools writes this format with --012, and a few lines of bash turn it into an alignment:\nvcftools --vcf tree.recode.vcf --012 --out geno\n\nn=$(wc -l &lt; geno.012.indv)\ns=$(wc -l &lt; geno.012.pos)\n\n{\n  echo \"$n $s\"\n  paste -d' ' geno.012.indv &lt;(cut -f 2- geno.012 | sed 's/-1/?/g' | tr -d '\\t')\n} &gt; geno.phy\nThis is no longer DNA, so the nucleotide models do not apply. Use the ORDERED model instead, where a change from 0 to 2 has to pass through 1:\niqtree -s geno.phy -st ___ -m ___+FQ+ASC+G4 -B 1000 -alrt 1000 -T 2 --prefix geno\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\niqtree -s geno.phy -st MORPH -m ORDERED+FQ+ASC+G4 -B 1000 -alrt 1000 -T 2 --prefix geno\nMORPH is the data type for morphological characters, which are also coded as numbered states. This time +ASC does not complain, because a site with only 0 and 1 is variable.\n\n\n\nDoes this tree agree with either of your two draws? Do not compare its likelihood with theirs: likelihoods can only be compared between analyses of the same alignment.\n\n\n\n\n\n\nNoteThe same thing in MrBayes\n\n\n\n\n\nGenotype codes count as morphological data in MrBayes too, so here you can correct for having only variable sites. Make the NEXUS file:\n{\n  printf '#NEXUS\\nbegin data;\\ndimensions ntax=%s nchar=%s;\\n' \"$n\" \"$s\"\n  printf 'format datatype=standard missing=? gap=-;\\nmatrix\\n'\n  tail -n +2 geno.phy\n  printf ';\\nend;\\n'\n} &gt; geno.nex\nThen copy mrbayes.nex to mrbayes_geno.nex, change tree.nex to geno.nex and filename=bayes to filename=bayes_geno, and replace the lset line with these two:\n  ctype ordered: all;\n  lset coding=variable rates=gamma;\nThis is several times slower than the nucleotide version, so give the job more time, for example --time=12:00:00.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "extra_phylogenetic-trees.html#should-this-be-a-tree-at-all",
+    "href": "extra_phylogenetic-trees.html#should-this-be-a-tree-at-all",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Should this be a tree at all?",
+    "text": "Should this be a tree at all?\nA tree assumes that lineages split and then stay apart. Within a species that mates and exchanges genes between populations, they do not. Recombination means that different parts of your scaffold have different histories, and joining all the SNPs into one alignment forces a single tree on all of them.\nSo what you have made is a summary of genetic similarity drawn as a tree. That can still be useful: for spotting clones, mislabelled samples or a cryptic species. It is not a history of how the populations split.\n\n\n\n\n\n\nNoteMethods made for this situation\n\n\n\n\n\n\nSpecies tree methods, such as SVDquartets and SNAPP, let every SNP have its own history and estimate the tree of populations behind them.\nTreeMix builds a population tree from allele frequencies and adds migration events where a tree does not fit.\nPhylogenetic networks, such as NeighborNet in SplitsTree, show conflicting signals as boxes instead of hiding them.\n\nOne more property of our data matters here. They come from RAD sequencing, where SNPs sit in clusters around restriction sites. SNPs in the same cluster are inherited together, so they are not independent evidence, and support values that count them as independent come out too high. You can test this by keeping one SNP per cluster with --thin 1000 in the subsetting step.\n\n\n\n\n\n\n\n\n\nNoteDiscussion\n\n\n\n\nWhich branches would you mention in a paper, if any? What is your rule?\nA posterior probability and a UFBoot value are both written as a share of trees. Why are they not the same thing?\nOther groups have used the same individuals, or nearly, but another scaffold. Should your trees agree? What does it mean if they do not?\nThe PCA, sNMF and the tree all start from the same genotypes. Is agreement between them independent evidence?\nWhat would you need to add to the dataset to be able to root the tree?",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "extra_phylogenetic-trees.html#before-you-stop",
+    "href": "extra_phylogenetic-trees.html#before-you-stop",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Before you stop",
+    "text": "Before you stop\n\nI have an ML tree of all 24 populations, and can say which model was used and why +ASC was needed\nI have a Bayesian tree, and checked convergence before looking at it\nI can explain the difference between bootstrap support and posterior probability\nI know which groups survived a second draw of alleles\nI can give one reason why a tree may be the wrong model for these data",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "extra_phylogenetic-trees.html#where-to-look-things-up",
+    "href": "extra_phylogenetic-trees.html#where-to-look-things-up",
+    "title": "Extra: Phylogenetic Trees",
+    "section": "Where to look things up",
+    "text": "Where to look things up\n\nIQ-TREE documentation, and its FAQ on support values and +ASC\nMrBayes, with the manual. The first tutorial in it is a good next step\nvcf2phylip\nLeaché et al. 2015 on building trees from SNPs only\nThe paper our data come from\n\n\n\n\n\n\n\nNoteTroubleshooting quick reference\n\n\n\n\n\n\n\n\n\n\n\n\nSymptom\nUsual cause\n\n\n\n\nall_samples.txt has fewer than 48 lines, or tree_samples.txt fewer than 16\nSample names in metadata.tsv and the VCF differ, for example because the underscores were removed for PLINK\n\n\nIQ-TREE cannot confidently detect the sequence data type\n-st DNA is missing\n\n\nInvalid use of +ASC because of N invariant sites\nExpected. Continue with the .varsites.phy file\n\n\nCheckpoint ... indicates that a previous run successfully finished\nIQ-TREE will not overwrite results. Use a new --prefix, or -redo\n\n\nMrBayes: No valid match for argument \"nucleotide\"\nThe sed line after the conversion was skipped\n\n\nMrBayes: Could not open file \"tree.nex\"\nYou are in the wrong directory, or the conversion failed\n\n\nSplit frequencies stay above 0.05\nThe run is too short. Continue it with append=yes",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Phylogenetic Trees"
+    ]
+  },
+  {
+    "objectID": "background_containers.html",
+    "href": "background_containers.html",
+    "title": "Containers",
     "section": "",
-    "text": "Unix-like operating systems are built under the model of free and open-source development and distribution. They often come with a graphical user interface (GUI) and can be run from the command line (CLI) or terminal. The CLI is a text-based interface that works exactly the same way as you would use your mouse, but you use words. It can be intimidating at first, but once you have mastered the basics, it’s really not different than using your mouse!\nIt is important to know how to use the terminal as all servers, and most bioinformatics tools do not have a GUI and rely on the use of the terminal.\n\n\n\n\n\n\nWarning\n\n\n\nMacOS and Linux, and Windows have significant differences in their syntax. Where we do things locally, we will point out some of the differences, but for the most part, we will provide Windows users with a local Linux platform so that this course can run as smoothly as possible\n\n\nFor this course, we do not expect you to be masters of Linux, but we will need some knowledge of how to find files, and some other basic Linux commands.",
+    "text": "In an ideal world I would be able to write a piece of software, or a develop some code to analyse data on my computer, and then send someone else this software or code and they could run it as well, getting the same results.\nIn reality, I would very likely run into at least one of the following problems:\n\nIt is not uncommon for people within the same team to use different operating systems (whether MacOS, Windows, or different flavours of Unix builds). Even if everyone is using a MacOS, there are still different versions that impact the way people are able to work with their machines.\nAlmost every piece of software has some sort of dependency - other software - it needs to run. Some programs might “just” need a bash shell or basic python, while others need a variety of compilers and additional libraries to function. Often, these dependencies require further dependencies to be installed. It is also not uncommon for dependencies for Program 1 to clash with the dependencies for Program 2, requiring the user to uninstall dependencies to be able to install others.\nIn bioinformatics, tools are very often not maintained after the student that wrote the software graduated, the PI moved to a different university, or the funding simply ran out. This leads to a lot of really good software not really being supported by newer operating systems, usually due to dependencies not being easily available or, as before, clashing with newer versions. This makes installing a tool one of the biggest hurdles to overcome in bioinformatics.\nYou often cannot install different versions of the same program on one computer due to conflicting names. This is particularly problematic when you want to rerun an analysis for a publication where you need to use the same software all the way through.\n\nAny of these points might lead to you not being able to run my code, or it running but giving different results. They make bioinformatics less reproducible as tools and code cannot be moved easily betweem systems (for example if you upgrade your computer or want to share your pipeline with a colleague). Fortunately, most of these problems can be overcome with containers.",
     "crumbs": [
       "Home",
       "Background knowledge",
-      "A Brief Introduction to Linux"
+      "Containers"
     ]
   },
   {
-    "objectID": "background_linux.html#filesystem-architecture",
-    "href": "background_linux.html#filesystem-architecture",
-    "title": "A Brief Introduction to Linux",
-    "section": "Filesystem Architecture",
-    "text": "Filesystem Architecture\nLinux uses a hierarchical filesystem, similar to Windows and Mac. In this figure from TecAdmin, there is a representation of this.\n\n\n\nFilesystem\n\n\nWe can see here that the root or / folder is at the top of the hierarchy, with all other folders, like home/ and var/ inside of it.\n\n\n\n\n\n\nNote\n\n\n\n\n\nWe use / at the end of a folder name to show that it is a folder.\n\n\n\nThere are two different ways for us to know where our file is within the operating system. The first is the absolute path and the second is the relative path. The absolute path gives us information that is true anywhere on your operating system. Whether your terminal is open in /usr/bin/something/ or /var/tmp/, a file will always be located at /usr/Documents/sequence.fasta as it is the true or absolute location. The relative path, as the name suggests, is relative to where you currently are on the file tree. If your terminal is open in /usr/Documents/paper/figures/linux/, the file from before, sequence.fasta will be two folders up from where you are. If you were in /var/bin/something/ it would three folder up, one to the side, and two folders down.\n\n\n\n\n\n\nTip\n\n\n\n\n\nIt is often good practice to use absolute paths when you set pipelines up to run- this way, your programs know where to go looking for the files they’re supposed to work on",
-    "crumbs": [
-      "Home",
-      "Background knowledge",
-      "A Brief Introduction to Linux"
-    ]
-  },
-  {
-    "objectID": "background_linux.html#connecting-to-a-server",
-    "href": "background_linux.html#connecting-to-a-server",
-    "title": "A Brief Introduction to Linux",
-    "section": "Connecting to a Server",
-    "text": "Connecting to a Server\nThere are many different ways you can connect to a server with SSH. At SLUBI, we have a strong preference towards Visual Studio Code or its open-source alternative, VSCodium. It provides a graphical user interface where you can create, edit, and view files, and see the file system.\nTo be able to connect to a server, you need to install an extension called Remote-SSH from the extensions market place.\n\n\n\nExtensions from View\n\n\n\n\n\nExtensions from the shortcut\n\n\nNow we need to add a host to our list of known hosts. There are several ways of doing this, and all ways lead to establishing a connection.\n\nUnder the previously shown View option, navigate to the Command Palette. A dropdown menu at the top will start with a &gt;. Type Remote-SSH and select add new host. Here we will input our credentials. This will populate a file in a hidden folder, .ssh in your local home directories called known_hosts.\nYou can also write all of these lines manually. This way, you can also specify SSH keys that may be needed to log on to particular servers. We won’t be covering that in this course, though.\n\nAfter a host has been added, you can connect to it. You can do this either through the Command Palette, or through the small blue backwards and forwards arrows in the bottom left corner of VSCode. You will receive a list of known hosts that you can connect to. If you need to connect with a password, a password prompt will be shown.\nOnce connected, you can open the file manager on the left.\nFor privacy concerns, we will share the exact commands locally in the room.\n\n\n\n\n\n\nImportant\n\n\n\nRemeber to only open either your home directories or the folder for your projects with the file manager. If you try to open folders that are too large, you will cause VSCode to crash (and you may cause significant problems for your system administrator!)",
-    "crumbs": [
-      "Home",
-      "Background knowledge",
-      "A Brief Introduction to Linux"
-    ]
-  },
-  {
-    "objectID": "background_linux.html#navigating-with-the-terminal",
-    "href": "background_linux.html#navigating-with-the-terminal",
-    "title": "A Brief Introduction to Linux",
-    "section": "Navigating with the terminal",
-    "text": "Navigating with the terminal\nFor this part of the session, we will do some hands-on practice! For this, we will open a terminal. You can do this through the Command Palette by using the View: Toggle Terminal function, or clicking the box with a dark bottom half and an empty top half in the top right corner of VSCode.\n\n\n\n\n\n\nNote\n\n\n\n\n\nFor Windows Users If you are using a Windows operating system, you can install the free Home edition of MobaXterm when your access to this server is removed if you want to continue practicing your Linux skills.\nTo use MobaXterm as a Linux shell, click on New Session and select a bash shell. There will probably be a prompt that you have to installl an extension. Click on the link it will provide, or copy the extension it needs and search it on Google (or your preferred search engine) and install it. Then try starting a new session again.\n\n\n\nTo see where we currently are in the filesystem, we use the present working directory command. This will give us the absolute path of the directory that our terminal open in.\npwd\nTo see the files that are currently in the directory we use the list command.\nls\nTo make a directory, we use the make directory command, followed by the name we would like our directory to have. Here we will make a directory called sida_training.\nmkdir sida_training\n\n\n\n\n\n\nTip\n\n\n\n\n\nWhen we give files and folders names, we don’t use spaces or special characters. It makes it really difficult to access files. We can use different ways to name our files and folders 1. youcanbechaoticandusenothing 2. YouCanUseCapitalLetters 3. you_can_use_underscores 4. you-can-use-dashes The most important thing is to be consistent with what you use, and to use descriptive names that are not too long. Future you will thank past you!\n\n\n\nTo enter the sida_training directory, we will use the change directory command.\ncd sida_training\nWe can use the pwd command again just to make sure that we are indeed in the right folder.\nTo go back to the folder we were in previously, we can use a shortcut rather than the absolute path.\ncd ..\n\n\n\n\n\n\nTip\n\n\n\n\n\nThere are no limits to the amount of directories you can go back (provided they are in your filesystem). If you wanted to go up 3 directories, you’d use\ncd ../../..\n\n\n\nTo delete files and folder you use the remove command. If you want to remove a folder, you need a recursive flag.\nrm -r sida_training\nIf we had a file to look at, we could use the less command. In the interface, we press q to quit.\nless filename\nWith these Linux basics, you will certainly be able to follow our course. If you would like to learn more, Data Carpentry and Software Carpentry have excellent tutorials on using the terminal in more detail, and we can only recommend them!",
-    "crumbs": [
-      "Home",
-      "Background knowledge",
-      "A Brief Introduction to Linux"
-    ]
-  },
-  {
-    "objectID": "extra_genome_annotation.html",
-    "href": "extra_genome_annotation.html",
-    "title": "Extra: Genome Annotation",
+    "objectID": "background_containers.html#reproducibility-in-bioinformatics",
+    "href": "background_containers.html#reproducibility-in-bioinformatics",
+    "title": "Containers",
     "section": "",
-    "text": "It is all good and well to find signatures of selection across the genome, but if a genome is not annotated, you cannot say much more beyond “region xyz has a negative Tajima’s D”, for instance. In this course, you got a GFF3 with an annotation, but if you work with your own system, you might not have this.",
+    "text": "In an ideal world I would be able to write a piece of software, or a develop some code to analyse data on my computer, and then send someone else this software or code and they could run it as well, getting the same results.\nIn reality, I would very likely run into at least one of the following problems:\n\nIt is not uncommon for people within the same team to use different operating systems (whether MacOS, Windows, or different flavours of Unix builds). Even if everyone is using a MacOS, there are still different versions that impact the way people are able to work with their machines.\nAlmost every piece of software has some sort of dependency - other software - it needs to run. Some programs might “just” need a bash shell or basic python, while others need a variety of compilers and additional libraries to function. Often, these dependencies require further dependencies to be installed. It is also not uncommon for dependencies for Program 1 to clash with the dependencies for Program 2, requiring the user to uninstall dependencies to be able to install others.\nIn bioinformatics, tools are very often not maintained after the student that wrote the software graduated, the PI moved to a different university, or the funding simply ran out. This leads to a lot of really good software not really being supported by newer operating systems, usually due to dependencies not being easily available or, as before, clashing with newer versions. This makes installing a tool one of the biggest hurdles to overcome in bioinformatics.\nYou often cannot install different versions of the same program on one computer due to conflicting names. This is particularly problematic when you want to rerun an analysis for a publication where you need to use the same software all the way through.\n\nAny of these points might lead to you not being able to run my code, or it running but giving different results. They make bioinformatics less reproducible as tools and code cannot be moved easily betweem systems (for example if you upgrade your computer or want to share your pipeline with a colleague). Fortunately, most of these problems can be overcome with containers.",
     "crumbs": [
       "Home",
-      "Practicals",
-      "Extra: Genome Annotation"
+      "Background knowledge",
+      "Containers"
     ]
   },
   {
-    "objectID": "extra_genome_annotation.html#genome-annotation",
-    "href": "extra_genome_annotation.html#genome-annotation",
-    "title": "Extra: Genome Annotation",
-    "section": "Genome Annotation",
-    "text": "Genome Annotation\nThe first step is to determine where genes start and end. In this case, the reference genome has been annotated by the authors and can be found here.\nIf you had to perform your own annotations, you could perform an ab initio or de novo prediction using previously compiled gene prediction models from related species. There are many different tools available, and you should choose the best one for your organism. You can also create your own prediction model by sequencing the transcriptome of the organism whose genome you are sequencing. You would use a program like Augustus or GeneMark / GeneMark-ES. You will typically assemble the transcriptome (see the denovotranscript nf-core pipeline), and then use the assembly with the reference genome to train a prediction model to apply it to the assembly. You can use this hybrid appraoch through Augustus or through the Maker pipeline.\n\nGFF3 Format\nFrom this process, you obtain a GFF3 file. Here are is the first gene from that file\n##gff-version 3\n##sequence-region scaffold_1 1 2651010\nscaffold_1  prediction  gene    10804   11464   0   -   .   ID=gene_4;Name=jgi.p|Pheni1|273;portal_id=Pheni1;product_name=Nop10 family nucleolar RNA-binding protein;proteinId=273;transcriptId=615\nscaffold_1  prediction  mRNA    10804   11464   .   -   .   ID=mRNA_4;Name=jgi.p|Pheni1|273;Parent=gene_4;proteinId=273;track=FilteredModels1;transcriptId=615\nscaffold_1  prediction  exon    11166   11464   .   -   .   ID=exon_4_1;Parent=mRNA_4\nscaffold_1  prediction  five_prime_UTR  11220   11464   .   -   .   ID=UTR5_4;Parent=mRNA_4\nscaffold_1  prediction  CDS 11166   11219   .   -   0   ID=CDS_4;Parent=mRNA_4\nscaffold_1  prediction  exon    11061   11103   .   -   .   ID=exon_4_2;Parent=mRNA_4\nscaffold_1  prediction  CDS 11061   11103   .   -   0   ID=CDS_4;Parent=mRNA_4\nscaffold_1  prediction  exon    10804   11001   .   -   .   ID=exon_4_3;Parent=mRNA_4\nscaffold_1  prediction  CDS 10904   11001   .   -   2   ID=CDS_4;Parent=mRNA_4\nscaffold_1  prediction  three_prime_UTR 10804   10903   .   -   .   ID=UTR3_4;Parent=mRNA_4\n\n\n\n\n\n\n\n\nColumn\nContent\nExplanation\n\n\n\n\n1\nscaffold_1\nThe scaffold/contig name from the assembly the annotation is based on\n\n\n2\nprediction\nThe kind of data contained. Sometimes you will have the tool you used indicated here. Usually only important for the user\n\n\n3\ngene/exon/CDS/UTR\nThe feature contained within the following coordinates\n\n\n4\nint\nThe start position of the feature described in column3\n\n\n5\nint\nThe end position of the feature described in column3\n\n\n6\nscore\nThe quality of the gene prediction. A . is used when there is no quality predicted. It is unusual to have a score associated with predictions with modern software\n\n\n7\n+/-\nThe strand the prediction is made on\n\n\n8\nPhase\nThis refers to the reading frame phase, and only applies to CDS attributes\n\n\n9\nAttributes\nAnnotation information of the particular gene. In this case, there is information relating to other annotations associated to the assembly. This is usually appeneded by the annotation pipeline",
+    "objectID": "background_containers.html#containers",
+    "href": "background_containers.html#containers",
+    "title": "Containers",
+    "section": "Containers",
+    "text": "Containers\n\nWhat are containers?\nContainers are stand-alone pieces of software that require a container management tool to run. They are build and exchanged as container images that specify the contents of the container, such as the operating system, all dependencies, and software in an isolated environment. The container management tool then takes the images and build the container. These management tools can be run on all operating systems, and since the container has the operating system within it, it will run the same in all environments. Container images are easily portable and immutable, so they are stable over time.\n\n\nRunning Containers\nThere are several programs that can be used to build and run containers. Docker, Appptainer, and Podman are the most commonly used platforms to date. They all have their pros and cons. If you are using a Windows machine that only you are using, then Docker is likely the least complex tool to install. On multi-user systems like a server, Apptainer is the best tool for the job. For this tutorial and the rest of the course, we will use Apptainer commands. There are small syntax changes between bash and powershell commands, but they are very similar.\n\n\nDownloading Container Images\nThere are several repositories for people to publish container images that they have specified. Dockerhub and Seqera are two commonly used platforms for downloading container images. You are able to use container images from dockerhub on Apptainer without any problems.\n\ndockerhub Tutorial\nOn the dockerhub landing page, you have a search bar, and some login options. You do not need to create an account to access the containers on dockerhub.\n\n\n\ndockerhub landing page\n\n\nFor these tutorials, we’ll search VCFtools, a commonly used software for VCF manipulation and querying. The results of the search give us several different containers with the same name.\n\n\n\nRegistry search\n\n\nYou can see who made the container image, how many times it has been downloaded (or pulled), when it was updated (here updated means different versions of the image being uploaded), and how many people have starred it. It is usually a good rule of thumb to use the most popular images from users that have uploaded a lot of container images. The biocontainers and pegi3s profiles have builds for a lot of tools, and they are built really well!\nIf we click on the vcftools from biocontainers we get to a typical dockerhub image landing page:\n\n\n\nVCFtools page\n\n\nThere is information on the frequency of the container image being pulled, as well as a pull command to download the image. This command is for docker, so we need to modify it for Apptainer.\napptainer pull vcftools_0.1.16-1.sif docker://biocontainers/vcftools:v0.1.16-1-deb_cv1\nThis command has several parts to it:\n\napptainer calls on the Apptainer software to run\npull tells Apptainer which function to use. In this case, we want it to go fetch something from a repository\nvcftools_0.1.16-1.sif is the name of the container image on our local machine. We could call it I_Love_Dogs but that is not very informative at all. Your collaborator won’t know what it means, and you certainly won’t know what it means in 6 months from now! It is also good practice to put the version number in your image name in case you want to have several versions at the same time, and you need to tell them apart.\ndocker:// is the registry you are pulling from. There are several different registries, but we are only going to show 2 during this course. (You will see another one in the Seqera tutorial)\nbiocontainers/vcftools is the profile/repository and container you are pulling\n\n\n\n\n\n\n\nTip\n\n\n\n\n\nFile format extensions like .txt and .sif are really only important for us. However, it is good practice to append your files with appropriate extensions to ensure that you follow good data management practices\n\n\n\nIf you are interested in a different version than the current version, there are other versions under the tags tab:\n\n\n\nContainer versions\n\n\nIf you wanted to download another version of the container, you simply copy the command shown on the right side, and alter the syntax, for example\napptainer pull vcftools0.1.14.sif docker://biocontainers/vcftools:v0.1.14_cv2\n\n\nSeqera Tutorial\nThe Seqera landing page is a bit different from the dockerhub landing page, and it works a bit differently from dockerhub. Dockerhub hosts container images that users have uploaded, while Seqera makes container images as you request them. They use bioconda, conda-forge, and pypi libraries to build their containers images with Wave. The advantage is that you can include several different softwares in your container image at once. The disadvantage is that you are limited to software hosted on the aforementioned repositories. Usually this isn’t a problem, but sometimes you want to use something that isn’t hosted there.\n\n\n\nSeqera containers landing page\n\n\nWhen you pull an image from Seqera and want to run it with Apptainer, you need to remember to change the container setting from Docker to Singularity, the older name of Apptainer.\n\n\n\nSelecting Singularity\n\n\nSince Seqera builds containers on-demand, sometimes you have to wait for the container to finish compiling. You can see that it is still preparing the container image from the fetching container comment. Don’t try to pull it when it is still building!\n\n\n\nWaiting to build\n\n\nWhen the container image is ready, you can copy the text and pull the image to your system:\n\n\n\nReady to download\n\n\napptainer pull vcftools_0.1.17.sif oras://community.wave.seqera.io/library/vcftools:0.1.17--b541aa8d9f9213f9\nHere we use oras:// instead of docker:// as we are pulling from the oras registry. We are also pulling a different version from Seqera, so the name of the container is different.\n\n\n\nRunning Containers\nOnce you have the container image on your local machine, you want to be able to use it. Apptainer can be used to build the container from the image. Then you can either enter the container and run as if you had the exact same operating system as the person who built it, or you can run the software inside the container from outside of the container.\nThere are 2 different ways to use a container: run and exec. The apptainer run command launches the container and first runs the %runscript for the container if one is defined, and then runs your command (we will cover %runscript in the Building Containers section). The apptainer exec command will not run the %runscript even if one is defined. It is a small, fiddly detail that might be applicable if you use other people’s containers. After calling Apptainer and the run or exec commands, you can use your software as you usually would\napptainer exec vcftools_0.1.17.sif vcftools --version\nThis command runs your vcftools_0.1.17.sif container from the image, calls on the program vcftools that is within the container, and shows you the version. If you had installed VCFtools locally, you would have just used\nvcftools --version\n\n\n\n\n\n\nImportant\n\n\n\nPlease remember that VCFtools is just an example. If you want to run any other tool everything after apptainer run or apptainer exec has to be substituted by the name of the specific container image and the run commands for that particular tool!\n\n\n\n\nBuilding Containers\nIf the software you would like to use is not packaged into a container by anyone else, you might want to build it yourself. For this, we are just going to show a very simple example. Building containers from scratch is a computationally intensive task. You build containers from a definition file with the extension .def\nHere we are going to build a container with a cow telling us the date. Save this in a file called lolcow.def.\nBootstrap: docker\nFrom: ubuntu:20.04\n\n%post\n    apt-get -y update\n    apt-get -y install cowsay lolcat fortune\n\n%environment\n    export LC_ALL=C\n    export PATH=/usr/games:$PATH\n\n%runscript\n    date | cowsay | lolcat    \nThere are several components to this definition file.\n\nYou can set the operating system you want in the container, in this case Ubuntu 20.04.\n%post section is where you update the OS from its base state, install dependencies and so on.\n%environment is where you export paths and modify the environment.\n%runscript is the script that will run when you use apptainer run container.sif. If you don’t include a runscript, then nothing will happen when you try to run it without any commands. You could build this container without anything in the %runscript section, and use apptainer run container.sif date | cowsay | lolcat to get the same output.\n\napptainer build lolcow.sif lolcow.def\nYou’ll get a lot of output on the status of the build, ending in\nINFO:    Adding environment to container\nINFO:    Adding runscript\nINFO:    Creating SIF file...\nINFO:    Build complete: lolcow.sif\nWe can now run our new container with\napptainer run lolcow.sif\n\n\n\nBoring cow\n\n\n\n\n\n\n\n\nNote\n\n\n\nTry removing the %runscript, build it again, and see what happens.\n\n\nBootstrap: docker\nFrom: ubuntu:20.04\n\n%post\n    apt-get -y update\n    apt-get -y install cowsay lolcat fortune\n\n%environment\n    export LC_ALL=C\n    export PATH=/usr/games:$PATH\n\n%runscript\n    fortune | cowsay | lolcat    \nIf we use the same definition file as before, but substitute date for fortune in the runscript and build the container, we now get a philosophical cow with a dark sense of humour:\n\n\n\nFun cow\n\n\n\n\n\nInspirational cow\n\n\nTo show the difference between the run and exec commands, we can use the same container with fortune in the runscript and run:\napptainer run lolcow.sif bash -c \"date|cowsay\"\nand\napptainer exec lolcow.sif bash -c \"date|cowsay\"\nThe run command gives us a philosophical cow while exec gives us our boring cow again.",
     "crumbs": [
       "Home",
-      "Practicals",
-      "Extra: Genome Annotation"
+      "Background knowledge",
+      "Containers"
     ]
   },
   {
-    "objectID": "extra_genome_annotation.html#functional-annotation",
-    "href": "extra_genome_annotation.html#functional-annotation",
-    "title": "Extra: Genome Annotation",
-    "section": "Functional Annotation",
-    "text": "Functional Annotation\nOnce you know where the genes are, you need to know what genes do. A very comprehensive tool for this is eggNOG-mapper, and it uses orthology-based annotation rather than relying on best hits. See the prerecorded lectures on orthology.\nTo annotate localisation of predicted proteins, you can use DeepLoc. You might also be interested in annotating whether proteins are predicted to be effectors or not. You can annotate signal peptide regions with SignalP if you are not running DeepLoc on your predicted proteins. Proteins that have a signal peptide can be extracted and then annotated with EffectorP.",
-    "crumbs": [
-      "Home",
-      "Practicals",
-      "Extra: Genome Annotation"
-    ]
-  },
-  {
-    "objectID": "extra_genome_annotation.html#extracting-regions-of-interest",
-    "href": "extra_genome_annotation.html#extracting-regions-of-interest",
-    "title": "Extra: Genome Annotation",
-    "section": "Extracting Regions of Interest",
-    "text": "Extracting Regions of Interest\nThe GFF format can be converted to BED format fairly easily by extracting columns 1, 4, and 5. By utilising this coordinate system, tools like bedtools getfasta from bedtools. If you would like to extract sequences by gene name from a multi-sequence fasta, you can use seqtk subseq from seqtk where you use a list of fasta identifiers, one per line.",
-    "crumbs": [
-      "Home",
-      "Practicals",
-      "Extra: Genome Annotation"
-    ]
-  },
-  {
-    "objectID": "background_nextflow.html",
-    "href": "background_nextflow.html",
-    "title": "Nextflow",
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
     "section": "",
-    "text": "Amrei Binzer-Panchal.\nWhen developing your code in bioinformatics, you will likely use different tool for different parts of your analyses. Traditionally, you would have about one script per tool, all of which you deploy by hand, one after the other. Together, this is called a workflowor pipeline.\nManual deployment of pipelines can be tedious, especially if you have analyses with many steps, or many samples of different sizes that might need a varying amount of computational power. Luckily for you, other bioinformaticians and software developers have developed something to make your life much easier:",
-    "crumbs": [
-      "Home",
-      "Background knowledge",
-      "Nextflow"
-    ]
+    "text": "This course was designed by Anna Berlin, Mikael Durling, and Lizel Potgieter\nThe practical sessions in 2026 will be presented by Mimmi Eriksson"
   },
   {
-    "objectID": "background_nextflow.html#workflow-managers",
-    "href": "background_nextflow.html#workflow-managers",
-    "title": "Nextflow",
-    "section": "Workflow managers",
-    "text": "Workflow managers\n\nWorkflow managers provide a framework for the creation, execution, and monitoring of pipeline. &lt;…&gt; They simplify pipeline development, optimize resource usage, handle software installation and versions, and run on different compute platforms, enabling workflow portability and sharing. Wratten et al. (2021) Nature Methods\n\nWith workflow managers you can develop an automated pipeline from your scripts that can then be run on a variety of systems. Once it is developed, execute a single command to start the pipeline. The manager then coordinates the deployment of the scripts in the appropriate sequence, monitors the jobs, handles the file transfers between scripts, gathers the output, and handles re-execution of failed jobs for you. Workflow managed pipelines can run containers, which eliminates software installation and version conflicts.\nThat means that by design the pipelines are:\n\nportable\nmore time efficient (no more downtime between pipeline steps)\nmore resource efficient (mostly, but this might vary depending how skilled a developer you yourself are)\neasier to install (especially when combined with containers, or environment managers)\nmore reproducible\n\nThere are in principle two different flavors of workflow managers: snakemake, and nextflow. In this course we will be introducing you to nexflow.",
-    "crumbs": [
-      "Home",
-      "Background knowledge",
-      "Nextflow"
-    ]
-  },
-  {
-    "objectID": "background_nextflow.html#nextflow",
-    "href": "background_nextflow.html#nextflow",
-    "title": "Nextflow",
-    "section": "Nextflow",
-    "text": "Nextflow\nIn nextflow, your scripts are turned into processes, connected by channels that contain the data - input, output etc. The order of the processes, and their interaction with each other, is specfied in the workflow scope.\n\n\n\nsource: Software carpentries\n\n\n\n\n\n\n\n\nNote\n\n\n\nIn this course, we will not write our own processes, or pipeline. However, if you are interested, there are a lot of very good training materials available online.\n\n\nThe executable part of the processes, the so called script, can be written in any language, so in theory you could always choose the language that is best suited for the job (in practice you might be limited to the languages you know). However, the modularity of the processes allows for easy re-use of existing scripts and processes.\nWhen moving the pipeline from one system to another, the script stays the same and does not change, the same containers are used. The only thing that changes are the parameters that pertain to the environment and available resources. In other words, with nextflow, the functional logic, the processes, are separated from the executive (how the workflow runs). This makes the nextflow pipelines highly interoperable and portable. They can be run on various platforms, such as HPC clusters, local computers, cloud systems etc..\nThe pipelines can be integrated with version control tools, such as git or bitbucket, and containers technologies, such as apptainer or docker. This makes the pipeline very reproducible.\nThe nextflow pipelines are extremely scalable, can be developed on a few samples and easily be run on hundreds or thousands of samples. When possible, processes are run in parallel automatically.\nNexflow performs automatic checks on the processes and their in- and output. It can automatically resume execution at a point of failure without having to re-compute successfully completed parts.\nNextflow is open source.\nHere is a more visual summary of some of the points above:\n\n\n\nsource: Maxime U Garcia, Seqera labs",
-    "crumbs": [
-      "Home",
-      "Background knowledge",
-      "Nextflow"
-    ]
-  },
-  {
-    "objectID": "extra_solutions.html",
-    "href": "extra_solutions.html",
-    "title": "Spoiler: Solutions",
+    "objectID": "course_sarek.html",
+    "href": "course_sarek.html",
+    "title": "Sarek Setup",
     "section": "",
-    "text": "Extract scaffold 1\nRemove indels\nKeep biallelic sites only\nDepth\nSite depth\nSite mean depth\nTajima’s D\nPi per site\nPi in windows\nKeeping only certain individuals from populations\nRerun Tajima’s D on these VCFs/populations you have chosen. Of course, you can use the keep flag on the complete VCF without writing to a new VCF, saving some space.\nFST",
-    "crumbs": [
-      "Home",
-      "Practicals",
-      "Spoiler: Solutions"
-    ]
-  },
-  {
-    "objectID": "extra_solutions.html#plotting-in-r",
-    "href": "extra_solutions.html#plotting-in-r",
-    "title": "Spoiler: Solutions",
-    "section": "Plotting in R",
-    "text": "Plotting in R\nHere I just show you an example from the idepth file. You can remove lines not relevant for your populations. I just plotted across the entire dataset\nlibrary(dplyr)\nlibrary(ggplot2)\n\n#Plotting .idepth file \nidepth = read.delim(\"wherever_your_file_is\", header = T)\n\nnames(idepth)[names(idepth) == 'INDV'] &lt;- 'ID'\n\nidepth = idepth %&gt;%\n  mutate(Population = case_when(\n    startsWith(ID, \"BIL\") ~ \"bil\",\n    startsWith(ID, \"BNP\") ~ \"bnp\",\n    startsWith(ID, \"Her\") ~ \"her\",\n    startsWith(ID, \"Iss\") ~ \"iss\",\n    startsWith(ID, \"Kai\") ~ \"kai\",\n    startsWith(ID, \"Koi\") ~ \"koi\",\n    startsWith(ID, \"Kot\") ~ \"kot\",\n    startsWith(ID, \"Luu\") ~ \"luu\",\n    startsWith(ID, \"Met\") ~ \"met\",\n    startsWith(ID, \"Mor\") ~ \"mor\",\n    startsWith(ID, \"Mus\") ~ \"mus\",\n    startsWith(ID, \"Myl\") ~ \"myl\",\n    startsWith(ID, \"Pam\") ~ \"pam\",\n    startsWith(ID, \"Pat\") ~ \"pat\",\n    startsWith(ID, \"Pet\") ~ \"pet\",\n    startsWith(ID, \"Puk\") ~ \"puk\",\n    startsWith(ID, \"Rus\") ~ \"rus\",\n    startsWith(ID, \"Sig\") ~ \"sig\",\n    startsWith(ID, \"Skj\") ~ \"skj\",\n    startsWith(ID, \"eSK\") ~ \"skj\",\n    startsWith(ID, \"Spk\") ~ \"spk\",\n    startsWith(ID, \"Sus\") ~ \"sus\",\n    startsWith(ID, \"Ulv\") ~ \"ulv\",\n    startsWith(ID, \"Van\") ~ \"van\",\n    startsWith(ID, \"Ves\") ~ \"ves\"))\n    \nidepth = idepth %&gt;%\n      mutate(Location = case_when(\n        startsWith(ID, \"BIL\") ~ \"Sweden\",\n        startsWith(ID, \"BNP\") ~ \"Poland\",\n        startsWith(ID, \"Her\") ~ \"SWF\",\n        startsWith(ID, \"Iss\") ~ \"NEF\",\n        startsWith(ID, \"Kai\") ~ \"NEF\",\n        startsWith(ID, \"Koi\") ~ \"NEF\",\n        startsWith(ID, \"Kot\") ~ \"SWF\",\n        startsWith(ID, \"Luu\") ~ \"SWF\",\n        startsWith(ID, \"Met\") ~ \"SWF\",\n        startsWith(ID, \"Mor\") ~ \"Norway\",\n        startsWith(ID, \"Mus\") ~ \"SWF\",\n        startsWith(ID, \"Myl\") ~ \"SWF\",\n        startsWith(ID, \"Pam\") ~ \"NEF\",\n        startsWith(ID, \"Pat\") ~ \"NEF\",\n        startsWith(ID, \"Pet\") ~ \"SWF\",\n        startsWith(ID, \"Puk\") ~ \"SWF\",\n        startsWith(ID, \"Rus\") ~ \"Russia\",\n        startsWith(ID, \"Sig\") ~ \"Norway\",\n        startsWith(ID, \"Skj\") ~ \"Norway\",\n        startsWith(ID, \"eSK\") ~ \"Norway\",\n        startsWith(ID, \"Spk\") ~ \"Norway\",\n        startsWith(ID, \"Sus\") ~ \"SWF\",\n        startsWith(ID, \"Ulv\") ~ \"NEF\",\n        startsWith(ID, \"Van\") ~ \"NEF\",\n        startsWith(ID, \"Ves\") ~ \"SWF\"\n      ))\n\n#try with and without face_wrap\nggplot(idepth, aes(x=ID, y =MEAN_DEPTH, fill=Population)) +\n  geom_bar(stat = \"identity\") +\n  facet_wrap(~Location, scales = \"free_x\")",
-    "crumbs": [
-      "Home",
-      "Practicals",
-      "Spoiler: Solutions"
-    ]
-  },
-  {
-    "objectID": "extra_solutions.html#plotting-tajimas-d-all-vs-specific-populations",
-    "href": "extra_solutions.html#plotting-tajimas-d-all-vs-specific-populations",
-    "title": "Spoiler: Solutions",
-    "section": "Plotting Tajima’s D all vs specific populations",
-    "text": "Plotting Tajima’s D all vs specific populations\nYou can change the type of plots you make. Change headers, xlab, and ylab\n#Plotting Tajima's D\ntaj.combined = read.delim(\"teaching/forest_popgen/all.tajd5000.Tajima.D\", header = T)\ntaj.bil = read.delim(\"teaching/forest_popgen/bil.tajd5000.Tajima.D\", header = T)\n\n#Mutating the add a column for population\ntaj.combined = mutate(taj.combined, Population = \"All\")\ntaj.bil = mutate(taj.bil, Population = \"BIL\")\n\n#combining the dataframes\ncombining.tajd = c('taj.combined', 'taj.bil')\nx.list = lapply(combining.tajd, get)\ncombined.tajd = do.call(rbind, x.list)\n\n#Plotting combined Tajima's D\nggplot(combined.tajd, aes(x= BIN_START, y = TajimaD, col=Population)) +\n  geom_line()",
-    "crumbs": [
-      "Home",
-      "Practicals",
-      "Spoiler: Solutions"
-    ]
+    "text": "We will go here for this"
   },
   {
     "objectID": "background_pixi.html",
@@ -792,53 +770,207 @@
     ]
   },
   {
-    "objectID": "course_sarek.html",
-    "href": "course_sarek.html",
-    "title": "Sarek Setup",
+    "objectID": "extra_solutions.html",
+    "href": "extra_solutions.html",
+    "title": "Spoiler: Solutions",
     "section": "",
-    "text": "We will go here for this"
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "This course was designed by Anna Berlin, Mikael Durling, and Lizel Potgieter\nThe practical sessions in 2026 will be presented by Mimmi Eriksson"
-  },
-  {
-    "objectID": "background_containers.html",
-    "href": "background_containers.html",
-    "title": "Containers",
-    "section": "",
-    "text": "In an ideal world I would be able to write a piece of software, or a develop some code to analyse data on my computer, and then send someone else this software or code and they could run it as well, getting the same results.\nIn reality, I would very likely run into at least one of the following problems:\n\nIt is not uncommon for people within the same team to use different operating systems (whether MacOS, Windows, or different flavours of Unix builds). Even if everyone is using a MacOS, there are still different versions that impact the way people are able to work with their machines.\nAlmost every piece of software has some sort of dependency - other software - it needs to run. Some programs might “just” need a bash shell or basic python, while others need a variety of compilers and additional libraries to function. Often, these dependencies require further dependencies to be installed. It is also not uncommon for dependencies for Program 1 to clash with the dependencies for Program 2, requiring the user to uninstall dependencies to be able to install others.\nIn bioinformatics, tools are very often not maintained after the student that wrote the software graduated, the PI moved to a different university, or the funding simply ran out. This leads to a lot of really good software not really being supported by newer operating systems, usually due to dependencies not being easily available or, as before, clashing with newer versions. This makes installing a tool one of the biggest hurdles to overcome in bioinformatics.\nYou often cannot install different versions of the same program on one computer due to conflicting names. This is particularly problematic when you want to rerun an analysis for a publication where you need to use the same software all the way through.\n\nAny of these points might lead to you not being able to run my code, or it running but giving different results. They make bioinformatics less reproducible as tools and code cannot be moved easily betweem systems (for example if you upgrade your computer or want to share your pipeline with a colleague). Fortunately, most of these problems can be overcome with containers.",
+    "text": "Extract scaffold 1\nRemove indels\nKeep biallelic sites only\nDepth\nSite depth\nSite mean depth\nTajima’s D\nPi per site\nPi in windows\nKeeping only certain individuals from populations\nRerun Tajima’s D on these VCFs/populations you have chosen. Of course, you can use the keep flag on the complete VCF without writing to a new VCF, saving some space.\nFST",
     "crumbs": [
       "Home",
-      "Background knowledge",
-      "Containers"
+      "Practicals",
+      "Spoiler: Solutions"
     ]
   },
   {
-    "objectID": "background_containers.html#reproducibility-in-bioinformatics",
-    "href": "background_containers.html#reproducibility-in-bioinformatics",
-    "title": "Containers",
-    "section": "",
-    "text": "In an ideal world I would be able to write a piece of software, or a develop some code to analyse data on my computer, and then send someone else this software or code and they could run it as well, getting the same results.\nIn reality, I would very likely run into at least one of the following problems:\n\nIt is not uncommon for people within the same team to use different operating systems (whether MacOS, Windows, or different flavours of Unix builds). Even if everyone is using a MacOS, there are still different versions that impact the way people are able to work with their machines.\nAlmost every piece of software has some sort of dependency - other software - it needs to run. Some programs might “just” need a bash shell or basic python, while others need a variety of compilers and additional libraries to function. Often, these dependencies require further dependencies to be installed. It is also not uncommon for dependencies for Program 1 to clash with the dependencies for Program 2, requiring the user to uninstall dependencies to be able to install others.\nIn bioinformatics, tools are very often not maintained after the student that wrote the software graduated, the PI moved to a different university, or the funding simply ran out. This leads to a lot of really good software not really being supported by newer operating systems, usually due to dependencies not being easily available or, as before, clashing with newer versions. This makes installing a tool one of the biggest hurdles to overcome in bioinformatics.\nYou often cannot install different versions of the same program on one computer due to conflicting names. This is particularly problematic when you want to rerun an analysis for a publication where you need to use the same software all the way through.\n\nAny of these points might lead to you not being able to run my code, or it running but giving different results. They make bioinformatics less reproducible as tools and code cannot be moved easily betweem systems (for example if you upgrade your computer or want to share your pipeline with a colleague). Fortunately, most of these problems can be overcome with containers.",
+    "objectID": "extra_solutions.html#plotting-in-r",
+    "href": "extra_solutions.html#plotting-in-r",
+    "title": "Spoiler: Solutions",
+    "section": "Plotting in R",
+    "text": "Plotting in R\nHere I just show you an example from the idepth file. You can remove lines not relevant for your populations. I just plotted across the entire dataset\nlibrary(dplyr)\nlibrary(ggplot2)\n\n#Plotting .idepth file \nidepth = read.delim(\"wherever_your_file_is\", header = T)\n\nnames(idepth)[names(idepth) == 'INDV'] &lt;- 'ID'\n\nidepth = idepth %&gt;%\n  mutate(Population = case_when(\n    startsWith(ID, \"BIL\") ~ \"bil\",\n    startsWith(ID, \"BNP\") ~ \"bnp\",\n    startsWith(ID, \"Her\") ~ \"her\",\n    startsWith(ID, \"Iss\") ~ \"iss\",\n    startsWith(ID, \"Kai\") ~ \"kai\",\n    startsWith(ID, \"Koi\") ~ \"koi\",\n    startsWith(ID, \"Kot\") ~ \"kot\",\n    startsWith(ID, \"Luu\") ~ \"luu\",\n    startsWith(ID, \"Met\") ~ \"met\",\n    startsWith(ID, \"Mor\") ~ \"mor\",\n    startsWith(ID, \"Mus\") ~ \"mus\",\n    startsWith(ID, \"Myl\") ~ \"myl\",\n    startsWith(ID, \"Pam\") ~ \"pam\",\n    startsWith(ID, \"Pat\") ~ \"pat\",\n    startsWith(ID, \"Pet\") ~ \"pet\",\n    startsWith(ID, \"Puk\") ~ \"puk\",\n    startsWith(ID, \"Rus\") ~ \"rus\",\n    startsWith(ID, \"Sig\") ~ \"sig\",\n    startsWith(ID, \"Skj\") ~ \"skj\",\n    startsWith(ID, \"eSK\") ~ \"skj\",\n    startsWith(ID, \"Spk\") ~ \"spk\",\n    startsWith(ID, \"Sus\") ~ \"sus\",\n    startsWith(ID, \"Ulv\") ~ \"ulv\",\n    startsWith(ID, \"Van\") ~ \"van\",\n    startsWith(ID, \"Ves\") ~ \"ves\"))\n    \nidepth = idepth %&gt;%\n      mutate(Location = case_when(\n        startsWith(ID, \"BIL\") ~ \"Sweden\",\n        startsWith(ID, \"BNP\") ~ \"Poland\",\n        startsWith(ID, \"Her\") ~ \"SWF\",\n        startsWith(ID, \"Iss\") ~ \"NEF\",\n        startsWith(ID, \"Kai\") ~ \"NEF\",\n        startsWith(ID, \"Koi\") ~ \"NEF\",\n        startsWith(ID, \"Kot\") ~ \"SWF\",\n        startsWith(ID, \"Luu\") ~ \"SWF\",\n        startsWith(ID, \"Met\") ~ \"SWF\",\n        startsWith(ID, \"Mor\") ~ \"Norway\",\n        startsWith(ID, \"Mus\") ~ \"SWF\",\n        startsWith(ID, \"Myl\") ~ \"SWF\",\n        startsWith(ID, \"Pam\") ~ \"NEF\",\n        startsWith(ID, \"Pat\") ~ \"NEF\",\n        startsWith(ID, \"Pet\") ~ \"SWF\",\n        startsWith(ID, \"Puk\") ~ \"SWF\",\n        startsWith(ID, \"Rus\") ~ \"Russia\",\n        startsWith(ID, \"Sig\") ~ \"Norway\",\n        startsWith(ID, \"Skj\") ~ \"Norway\",\n        startsWith(ID, \"eSK\") ~ \"Norway\",\n        startsWith(ID, \"Spk\") ~ \"Norway\",\n        startsWith(ID, \"Sus\") ~ \"SWF\",\n        startsWith(ID, \"Ulv\") ~ \"NEF\",\n        startsWith(ID, \"Van\") ~ \"NEF\",\n        startsWith(ID, \"Ves\") ~ \"SWF\"\n      ))\n\n#try with and without face_wrap\nggplot(idepth, aes(x=ID, y =MEAN_DEPTH, fill=Population)) +\n  geom_bar(stat = \"identity\") +\n  facet_wrap(~Location, scales = \"free_x\")",
     "crumbs": [
       "Home",
-      "Background knowledge",
-      "Containers"
+      "Practicals",
+      "Spoiler: Solutions"
     ]
   },
   {
-    "objectID": "background_containers.html#containers",
-    "href": "background_containers.html#containers",
-    "title": "Containers",
-    "section": "Containers",
-    "text": "Containers\n\nWhat are containers?\nContainers are stand-alone pieces of software that require a container management tool to run. They are build and exchanged as container images that specify the contents of the container, such as the operating system, all dependencies, and software in an isolated environment. The container management tool then takes the images and build the container. These management tools can be run on all operating systems, and since the container has the operating system within it, it will run the same in all environments. Container images are easily portable and immutable, so they are stable over time.\n\n\nRunning Containers\nThere are several programs that can be used to build and run containers. Docker, Appptainer, and Podman are the most commonly used platforms to date. They all have their pros and cons. If you are using a Windows machine that only you are using, then Docker is likely the least complex tool to install. On multi-user systems like a server, Apptainer is the best tool for the job. For this tutorial and the rest of the course, we will use Apptainer commands. There are small syntax changes between bash and powershell commands, but they are very similar.\n\n\nDownloading Container Images\nThere are several repositories for people to publish container images that they have specified. Dockerhub and Seqera are two commonly used platforms for downloading container images. You are able to use container images from dockerhub on Apptainer without any problems.\n\ndockerhub Tutorial\nOn the dockerhub landing page, you have a search bar, and some login options. You do not need to create an account to access the containers on dockerhub.\n\n\n\ndockerhub landing page\n\n\nFor these tutorials, we’ll search VCFtools, a commonly used software for VCF manipulation and querying. The results of the search give us several different containers with the same name.\n\n\n\nRegistry search\n\n\nYou can see who made the container image, how many times it has been downloaded (or pulled), when it was updated (here updated means different versions of the image being uploaded), and how many people have starred it. It is usually a good rule of thumb to use the most popular images from users that have uploaded a lot of container images. The biocontainers and pegi3s profiles have builds for a lot of tools, and they are built really well!\nIf we click on the vcftools from biocontainers we get to a typical dockerhub image landing page:\n\n\n\nVCFtools page\n\n\nThere is information on the frequency of the container image being pulled, as well as a pull command to download the image. This command is for docker, so we need to modify it for Apptainer.\napptainer pull vcftools_0.1.16-1.sif docker://biocontainers/vcftools:v0.1.16-1-deb_cv1\nThis command has several parts to it:\n\napptainer calls on the Apptainer software to run\npull tells Apptainer which function to use. In this case, we want it to go fetch something from a repository\nvcftools_0.1.16-1.sif is the name of the container image on our local machine. We could call it I_Love_Dogs but that is not very informative at all. Your collaborator won’t know what it means, and you certainly won’t know what it means in 6 months from now! It is also good practice to put the version number in your image name in case you want to have several versions at the same time, and you need to tell them apart.\ndocker:// is the registry you are pulling from. There are several different registries, but we are only going to show 2 during this course. (You will see another one in the Seqera tutorial)\nbiocontainers/vcftools is the profile/repository and container you are pulling\n\n\n\n\n\n\n\nTip\n\n\n\n\n\nFile format extensions like .txt and .sif are really only important for us. However, it is good practice to append your files with appropriate extensions to ensure that you follow good data management practices\n\n\n\nIf you are interested in a different version than the current version, there are other versions under the tags tab:\n\n\n\nContainer versions\n\n\nIf you wanted to download another version of the container, you simply copy the command shown on the right side, and alter the syntax, for example\napptainer pull vcftools0.1.14.sif docker://biocontainers/vcftools:v0.1.14_cv2\n\n\nSeqera Tutorial\nThe Seqera landing page is a bit different from the dockerhub landing page, and it works a bit differently from dockerhub. Dockerhub hosts container images that users have uploaded, while Seqera makes container images as you request them. They use bioconda, conda-forge, and pypi libraries to build their containers images with Wave. The advantage is that you can include several different softwares in your container image at once. The disadvantage is that you are limited to software hosted on the aforementioned repositories. Usually this isn’t a problem, but sometimes you want to use something that isn’t hosted there.\n\n\n\nSeqera containers landing page\n\n\nWhen you pull an image from Seqera and want to run it with Apptainer, you need to remember to change the container setting from Docker to Singularity, the older name of Apptainer.\n\n\n\nSelecting Singularity\n\n\nSince Seqera builds containers on-demand, sometimes you have to wait for the container to finish compiling. You can see that it is still preparing the container image from the fetching container comment. Don’t try to pull it when it is still building!\n\n\n\nWaiting to build\n\n\nWhen the container image is ready, you can copy the text and pull the image to your system:\n\n\n\nReady to download\n\n\napptainer pull vcftools_0.1.17.sif oras://community.wave.seqera.io/library/vcftools:0.1.17--b541aa8d9f9213f9\nHere we use oras:// instead of docker:// as we are pulling from the oras registry. We are also pulling a different version from Seqera, so the name of the container is different.\n\n\n\nRunning Containers\nOnce you have the container image on your local machine, you want to be able to use it. Apptainer can be used to build the container from the image. Then you can either enter the container and run as if you had the exact same operating system as the person who built it, or you can run the software inside the container from outside of the container.\nThere are 2 different ways to use a container: run and exec. The apptainer run command launches the container and first runs the %runscript for the container if one is defined, and then runs your command (we will cover %runscript in the Building Containers section). The apptainer exec command will not run the %runscript even if one is defined. It is a small, fiddly detail that might be applicable if you use other people’s containers. After calling Apptainer and the run or exec commands, you can use your software as you usually would\napptainer exec vcftools_0.1.17.sif vcftools --version\nThis command runs your vcftools_0.1.17.sif container from the image, calls on the program vcftools that is within the container, and shows you the version. If you had installed VCFtools locally, you would have just used\nvcftools --version\n\n\n\n\n\n\nImportant\n\n\n\nPlease remember that VCFtools is just an example. If you want to run any other tool everything after apptainer run or apptainer exec has to be substituted by the name of the specific container image and the run commands for that particular tool!\n\n\n\n\nBuilding Containers\nIf the software you would like to use is not packaged into a container by anyone else, you might want to build it yourself. For this, we are just going to show a very simple example. Building containers from scratch is a computationally intensive task. You build containers from a definition file with the extension .def\nHere we are going to build a container with a cow telling us the date. Save this in a file called lolcow.def.\nBootstrap: docker\nFrom: ubuntu:20.04\n\n%post\n    apt-get -y update\n    apt-get -y install cowsay lolcat fortune\n\n%environment\n    export LC_ALL=C\n    export PATH=/usr/games:$PATH\n\n%runscript\n    date | cowsay | lolcat    \nThere are several components to this definition file.\n\nYou can set the operating system you want in the container, in this case Ubuntu 20.04.\n%post section is where you update the OS from its base state, install dependencies and so on.\n%environment is where you export paths and modify the environment.\n%runscript is the script that will run when you use apptainer run container.sif. If you don’t include a runscript, then nothing will happen when you try to run it without any commands. You could build this container without anything in the %runscript section, and use apptainer run container.sif date | cowsay | lolcat to get the same output.\n\napptainer build lolcow.sif lolcow.def\nYou’ll get a lot of output on the status of the build, ending in\nINFO:    Adding environment to container\nINFO:    Adding runscript\nINFO:    Creating SIF file...\nINFO:    Build complete: lolcow.sif\nWe can now run our new container with\napptainer run lolcow.sif\n\n\n\nBoring cow\n\n\n\n\n\n\n\n\nNote\n\n\n\nTry removing the %runscript, build it again, and see what happens.\n\n\nBootstrap: docker\nFrom: ubuntu:20.04\n\n%post\n    apt-get -y update\n    apt-get -y install cowsay lolcat fortune\n\n%environment\n    export LC_ALL=C\n    export PATH=/usr/games:$PATH\n\n%runscript\n    fortune | cowsay | lolcat    \nIf we use the same definition file as before, but substitute date for fortune in the runscript and build the container, we now get a philosophical cow with a dark sense of humour:\n\n\n\nFun cow\n\n\n\n\n\nInspirational cow\n\n\nTo show the difference between the run and exec commands, we can use the same container with fortune in the runscript and run:\napptainer run lolcow.sif bash -c \"date|cowsay\"\nand\napptainer exec lolcow.sif bash -c \"date|cowsay\"\nThe run command gives us a philosophical cow while exec gives us our boring cow again.",
+    "objectID": "extra_solutions.html#plotting-tajimas-d-all-vs-specific-populations",
+    "href": "extra_solutions.html#plotting-tajimas-d-all-vs-specific-populations",
+    "title": "Spoiler: Solutions",
+    "section": "Plotting Tajima’s D all vs specific populations",
+    "text": "Plotting Tajima’s D all vs specific populations\nYou can change the type of plots you make. Change headers, xlab, and ylab\n#Plotting Tajima's D\ntaj.combined = read.delim(\"teaching/forest_popgen/all.tajd5000.Tajima.D\", header = T)\ntaj.bil = read.delim(\"teaching/forest_popgen/bil.tajd5000.Tajima.D\", header = T)\n\n#Mutating the add a column for population\ntaj.combined = mutate(taj.combined, Population = \"All\")\ntaj.bil = mutate(taj.bil, Population = \"BIL\")\n\n#combining the dataframes\ncombining.tajd = c('taj.combined', 'taj.bil')\nx.list = lapply(combining.tajd, get)\ncombined.tajd = do.call(rbind, x.list)\n\n#Plotting combined Tajima's D\nggplot(combined.tajd, aes(x= BIN_START, y = TajimaD, col=Population)) +\n  geom_line()",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Spoiler: Solutions"
+    ]
+  },
+  {
+    "objectID": "background_nextflow.html",
+    "href": "background_nextflow.html",
+    "title": "Nextflow",
+    "section": "",
+    "text": "Amrei Binzer-Panchal.\nWhen developing your code in bioinformatics, you will likely use different tool for different parts of your analyses. Traditionally, you would have about one script per tool, all of which you deploy by hand, one after the other. Together, this is called a workflowor pipeline.\nManual deployment of pipelines can be tedious, especially if you have analyses with many steps, or many samples of different sizes that might need a varying amount of computational power. Luckily for you, other bioinformaticians and software developers have developed something to make your life much easier:",
     "crumbs": [
       "Home",
       "Background knowledge",
-      "Containers"
+      "Nextflow"
+    ]
+  },
+  {
+    "objectID": "background_nextflow.html#workflow-managers",
+    "href": "background_nextflow.html#workflow-managers",
+    "title": "Nextflow",
+    "section": "Workflow managers",
+    "text": "Workflow managers\n\nWorkflow managers provide a framework for the creation, execution, and monitoring of pipeline. &lt;…&gt; They simplify pipeline development, optimize resource usage, handle software installation and versions, and run on different compute platforms, enabling workflow portability and sharing. Wratten et al. (2021) Nature Methods\n\nWith workflow managers you can develop an automated pipeline from your scripts that can then be run on a variety of systems. Once it is developed, execute a single command to start the pipeline. The manager then coordinates the deployment of the scripts in the appropriate sequence, monitors the jobs, handles the file transfers between scripts, gathers the output, and handles re-execution of failed jobs for you. Workflow managed pipelines can run containers, which eliminates software installation and version conflicts.\nThat means that by design the pipelines are:\n\nportable\nmore time efficient (no more downtime between pipeline steps)\nmore resource efficient (mostly, but this might vary depending how skilled a developer you yourself are)\neasier to install (especially when combined with containers, or environment managers)\nmore reproducible\n\nThere are in principle two different flavors of workflow managers: snakemake, and nextflow. In this course we will be introducing you to nexflow.",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "Nextflow"
+    ]
+  },
+  {
+    "objectID": "background_nextflow.html#nextflow",
+    "href": "background_nextflow.html#nextflow",
+    "title": "Nextflow",
+    "section": "Nextflow",
+    "text": "Nextflow\nIn nextflow, your scripts are turned into processes, connected by channels that contain the data - input, output etc. The order of the processes, and their interaction with each other, is specfied in the workflow scope.\n\n\n\nsource: Software carpentries\n\n\n\n\n\n\n\n\nNote\n\n\n\nIn this course, we will not write our own processes, or pipeline. However, if you are interested, there are a lot of very good training materials available online.\n\n\nThe executable part of the processes, the so called script, can be written in any language, so in theory you could always choose the language that is best suited for the job (in practice you might be limited to the languages you know). However, the modularity of the processes allows for easy re-use of existing scripts and processes.\nWhen moving the pipeline from one system to another, the script stays the same and does not change, the same containers are used. The only thing that changes are the parameters that pertain to the environment and available resources. In other words, with nextflow, the functional logic, the processes, are separated from the executive (how the workflow runs). This makes the nextflow pipelines highly interoperable and portable. They can be run on various platforms, such as HPC clusters, local computers, cloud systems etc..\nThe pipelines can be integrated with version control tools, such as git or bitbucket, and containers technologies, such as apptainer or docker. This makes the pipeline very reproducible.\nThe nextflow pipelines are extremely scalable, can be developed on a few samples and easily be run on hundreds or thousands of samples. When possible, processes are run in parallel automatically.\nNexflow performs automatic checks on the processes and their in- and output. It can automatically resume execution at a point of failure without having to re-compute successfully completed parts.\nNextflow is open source.\nHere is a more visual summary of some of the points above:\n\n\n\nsource: Maxime U Garcia, Seqera labs",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "Nextflow"
+    ]
+  },
+  {
+    "objectID": "extra_genome_annotation.html",
+    "href": "extra_genome_annotation.html",
+    "title": "Extra: Genome Annotation",
+    "section": "",
+    "text": "It is all good and well to find signatures of selection across the genome, but if a genome is not annotated, you cannot say much more beyond “region xyz has a negative Tajima’s D”, for instance. In this course, you got a GFF3 with an annotation, but if you work with your own system, you might not have this.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Genome Annotation"
+    ]
+  },
+  {
+    "objectID": "extra_genome_annotation.html#genome-annotation",
+    "href": "extra_genome_annotation.html#genome-annotation",
+    "title": "Extra: Genome Annotation",
+    "section": "Genome Annotation",
+    "text": "Genome Annotation\nThe first step is to determine where genes start and end. In this case, the reference genome has been annotated by the authors and can be found here.\nIf you had to perform your own annotations, you could perform an ab initio or de novo prediction using previously compiled gene prediction models from related species. There are many different tools available, and you should choose the best one for your organism. You can also create your own prediction model by sequencing the transcriptome of the organism whose genome you are sequencing. You would use a program like Augustus or GeneMark / GeneMark-ES. You will typically assemble the transcriptome (see the denovotranscript nf-core pipeline), and then use the assembly with the reference genome to train a prediction model to apply it to the assembly. You can use this hybrid appraoch through Augustus or through the Maker pipeline.\n\nGFF3 Format\nFrom this process, you obtain a GFF3 file. Here are is the first gene from that file\n##gff-version 3\n##sequence-region scaffold_1 1 2651010\nscaffold_1  prediction  gene    10804   11464   0   -   .   ID=gene_4;Name=jgi.p|Pheni1|273;portal_id=Pheni1;product_name=Nop10 family nucleolar RNA-binding protein;proteinId=273;transcriptId=615\nscaffold_1  prediction  mRNA    10804   11464   .   -   .   ID=mRNA_4;Name=jgi.p|Pheni1|273;Parent=gene_4;proteinId=273;track=FilteredModels1;transcriptId=615\nscaffold_1  prediction  exon    11166   11464   .   -   .   ID=exon_4_1;Parent=mRNA_4\nscaffold_1  prediction  five_prime_UTR  11220   11464   .   -   .   ID=UTR5_4;Parent=mRNA_4\nscaffold_1  prediction  CDS 11166   11219   .   -   0   ID=CDS_4;Parent=mRNA_4\nscaffold_1  prediction  exon    11061   11103   .   -   .   ID=exon_4_2;Parent=mRNA_4\nscaffold_1  prediction  CDS 11061   11103   .   -   0   ID=CDS_4;Parent=mRNA_4\nscaffold_1  prediction  exon    10804   11001   .   -   .   ID=exon_4_3;Parent=mRNA_4\nscaffold_1  prediction  CDS 10904   11001   .   -   2   ID=CDS_4;Parent=mRNA_4\nscaffold_1  prediction  three_prime_UTR 10804   10903   .   -   .   ID=UTR3_4;Parent=mRNA_4\n\n\n\n\n\n\n\n\nColumn\nContent\nExplanation\n\n\n\n\n1\nscaffold_1\nThe scaffold/contig name from the assembly the annotation is based on\n\n\n2\nprediction\nThe kind of data contained. Sometimes you will have the tool you used indicated here. Usually only important for the user\n\n\n3\ngene/exon/CDS/UTR\nThe feature contained within the following coordinates\n\n\n4\nint\nThe start position of the feature described in column3\n\n\n5\nint\nThe end position of the feature described in column3\n\n\n6\nscore\nThe quality of the gene prediction. A . is used when there is no quality predicted. It is unusual to have a score associated with predictions with modern software\n\n\n7\n+/-\nThe strand the prediction is made on\n\n\n8\nPhase\nThis refers to the reading frame phase, and only applies to CDS attributes\n\n\n9\nAttributes\nAnnotation information of the particular gene. In this case, there is information relating to other annotations associated to the assembly. This is usually appeneded by the annotation pipeline",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Genome Annotation"
+    ]
+  },
+  {
+    "objectID": "extra_genome_annotation.html#functional-annotation",
+    "href": "extra_genome_annotation.html#functional-annotation",
+    "title": "Extra: Genome Annotation",
+    "section": "Functional Annotation",
+    "text": "Functional Annotation\nOnce you know where the genes are, you need to know what genes do. A very comprehensive tool for this is eggNOG-mapper, and it uses orthology-based annotation rather than relying on best hits. See the prerecorded lectures on orthology.\nTo annotate localisation of predicted proteins, you can use DeepLoc. You might also be interested in annotating whether proteins are predicted to be effectors or not. You can annotate signal peptide regions with SignalP if you are not running DeepLoc on your predicted proteins. Proteins that have a signal peptide can be extracted and then annotated with EffectorP.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Genome Annotation"
+    ]
+  },
+  {
+    "objectID": "extra_genome_annotation.html#extracting-regions-of-interest",
+    "href": "extra_genome_annotation.html#extracting-regions-of-interest",
+    "title": "Extra: Genome Annotation",
+    "section": "Extracting Regions of Interest",
+    "text": "Extracting Regions of Interest\nThe GFF format can be converted to BED format fairly easily by extracting columns 1, 4, and 5. By utilising this coordinate system, tools like bedtools getfasta from bedtools. If you would like to extract sequences by gene name from a multi-sequence fasta, you can use seqtk subseq from seqtk where you use a list of fasta identifiers, one per line.",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Extra: Genome Annotation"
+    ]
+  },
+  {
+    "objectID": "background_linux.html",
+    "href": "background_linux.html",
+    "title": "A Brief Introduction to Linux",
+    "section": "",
+    "text": "Unix-like operating systems are built under the model of free and open-source development and distribution. They often come with a graphical user interface (GUI) and can be run from the command line (CLI) or terminal. The CLI is a text-based interface that works exactly the same way as you would use your mouse, but you use words. It can be intimidating at first, but once you have mastered the basics, it’s really not different than using your mouse!\nIt is important to know how to use the terminal as all servers, and most bioinformatics tools do not have a GUI and rely on the use of the terminal.\n\n\n\n\n\n\nWarning\n\n\n\nMacOS and Linux, and Windows have significant differences in their syntax. Where we do things locally, we will point out some of the differences, but for the most part, we will provide Windows users with a local Linux platform so that this course can run as smoothly as possible\n\n\nFor this course, we do not expect you to be masters of Linux, but we will need some knowledge of how to find files, and some other basic Linux commands.",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "A Brief Introduction to Linux"
+    ]
+  },
+  {
+    "objectID": "background_linux.html#introduction",
+    "href": "background_linux.html#introduction",
+    "title": "A Brief Introduction to Linux",
+    "section": "",
+    "text": "Unix-like operating systems are built under the model of free and open-source development and distribution. They often come with a graphical user interface (GUI) and can be run from the command line (CLI) or terminal. The CLI is a text-based interface that works exactly the same way as you would use your mouse, but you use words. It can be intimidating at first, but once you have mastered the basics, it’s really not different than using your mouse!\nIt is important to know how to use the terminal as all servers, and most bioinformatics tools do not have a GUI and rely on the use of the terminal.\n\n\n\n\n\n\nWarning\n\n\n\nMacOS and Linux, and Windows have significant differences in their syntax. Where we do things locally, we will point out some of the differences, but for the most part, we will provide Windows users with a local Linux platform so that this course can run as smoothly as possible\n\n\nFor this course, we do not expect you to be masters of Linux, but we will need some knowledge of how to find files, and some other basic Linux commands.",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "A Brief Introduction to Linux"
+    ]
+  },
+  {
+    "objectID": "background_linux.html#filesystem-architecture",
+    "href": "background_linux.html#filesystem-architecture",
+    "title": "A Brief Introduction to Linux",
+    "section": "Filesystem Architecture",
+    "text": "Filesystem Architecture\nLinux uses a hierarchical filesystem, similar to Windows and Mac. In this figure from TecAdmin, there is a representation of this.\n\n\n\nFilesystem\n\n\nWe can see here that the root or / folder is at the top of the hierarchy, with all other folders, like home/ and var/ inside of it.\n\n\n\n\n\n\nNote\n\n\n\n\n\nWe use / at the end of a folder name to show that it is a folder.\n\n\n\nThere are two different ways for us to know where our file is within the operating system. The first is the absolute path and the second is the relative path. The absolute path gives us information that is true anywhere on your operating system. Whether your terminal is open in /usr/bin/something/ or /var/tmp/, a file will always be located at /usr/Documents/sequence.fasta as it is the true or absolute location. The relative path, as the name suggests, is relative to where you currently are on the file tree. If your terminal is open in /usr/Documents/paper/figures/linux/, the file from before, sequence.fasta will be two folders up from where you are. If you were in /var/bin/something/ it would three folder up, one to the side, and two folders down.\n\n\n\n\n\n\nTip\n\n\n\n\n\nIt is often good practice to use absolute paths when you set pipelines up to run- this way, your programs know where to go looking for the files they’re supposed to work on",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "A Brief Introduction to Linux"
+    ]
+  },
+  {
+    "objectID": "background_linux.html#connecting-to-a-server",
+    "href": "background_linux.html#connecting-to-a-server",
+    "title": "A Brief Introduction to Linux",
+    "section": "Connecting to a Server",
+    "text": "Connecting to a Server\nThere are many different ways you can connect to a server with SSH. At SLUBI, we have a strong preference towards Visual Studio Code or its open-source alternative, VSCodium. It provides a graphical user interface where you can create, edit, and view files, and see the file system.\nTo be able to connect to a server, you need to install an extension called Remote-SSH from the extensions market place.\n\n\n\nExtensions from View\n\n\n\n\n\nExtensions from the shortcut\n\n\nNow we need to add a host to our list of known hosts. There are several ways of doing this, and all ways lead to establishing a connection.\n\nUnder the previously shown View option, navigate to the Command Palette. A dropdown menu at the top will start with a &gt;. Type Remote-SSH and select add new host. Here we will input our credentials. This will populate a file in a hidden folder, .ssh in your local home directories called known_hosts.\nYou can also write all of these lines manually. This way, you can also specify SSH keys that may be needed to log on to particular servers. We won’t be covering that in this course, though.\n\nAfter a host has been added, you can connect to it. You can do this either through the Command Palette, or through the small blue backwards and forwards arrows in the bottom left corner of VSCode. You will receive a list of known hosts that you can connect to. If you need to connect with a password, a password prompt will be shown.\nOnce connected, you can open the file manager on the left.\nFor privacy concerns, we will share the exact commands locally in the room.\n\n\n\n\n\n\nImportant\n\n\n\nRemeber to only open either your home directories or the folder for your projects with the file manager. If you try to open folders that are too large, you will cause VSCode to crash (and you may cause significant problems for your system administrator!)",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "A Brief Introduction to Linux"
+    ]
+  },
+  {
+    "objectID": "background_linux.html#navigating-with-the-terminal",
+    "href": "background_linux.html#navigating-with-the-terminal",
+    "title": "A Brief Introduction to Linux",
+    "section": "Navigating with the terminal",
+    "text": "Navigating with the terminal\nFor this part of the session, we will do some hands-on practice! For this, we will open a terminal. You can do this through the Command Palette by using the View: Toggle Terminal function, or clicking the box with a dark bottom half and an empty top half in the top right corner of VSCode.\n\n\n\n\n\n\nNote\n\n\n\n\n\nFor Windows Users If you are using a Windows operating system, you can install the free Home edition of MobaXterm when your access to this server is removed if you want to continue practicing your Linux skills.\nTo use MobaXterm as a Linux shell, click on New Session and select a bash shell. There will probably be a prompt that you have to installl an extension. Click on the link it will provide, or copy the extension it needs and search it on Google (or your preferred search engine) and install it. Then try starting a new session again.\n\n\n\nTo see where we currently are in the filesystem, we use the present working directory command. This will give us the absolute path of the directory that our terminal open in.\npwd\nTo see the files that are currently in the directory we use the list command.\nls\nTo make a directory, we use the make directory command, followed by the name we would like our directory to have. Here we will make a directory called sida_training.\nmkdir sida_training\n\n\n\n\n\n\nTip\n\n\n\n\n\nWhen we give files and folders names, we don’t use spaces or special characters. It makes it really difficult to access files. We can use different ways to name our files and folders 1. youcanbechaoticandusenothing 2. YouCanUseCapitalLetters 3. you_can_use_underscores 4. you-can-use-dashes The most important thing is to be consistent with what you use, and to use descriptive names that are not too long. Future you will thank past you!\n\n\n\nTo enter the sida_training directory, we will use the change directory command.\ncd sida_training\nWe can use the pwd command again just to make sure that we are indeed in the right folder.\nTo go back to the folder we were in previously, we can use a shortcut rather than the absolute path.\ncd ..\n\n\n\n\n\n\nTip\n\n\n\n\n\nThere are no limits to the amount of directories you can go back (provided they are in your filesystem). If you wanted to go up 3 directories, you’d use\ncd ../../..\n\n\n\nTo delete files and folder you use the remove command. If you want to remove a folder, you need a recursive flag.\nrm -r sida_training\nIf we had a file to look at, we could use the less command. In the interface, we press q to quit.\nless filename\nWith these Linux basics, you will certainly be able to follow our course. If you would like to learn more, Data Carpentry and Software Carpentry have excellent tutorials on using the terminal in more detail, and we can only recommend them!",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "A Brief Introduction to Linux"
+    ]
+  },
+  {
+    "objectID": "background_nf-core.html",
+    "href": "background_nf-core.html",
+    "title": "nfcore introduction",
+    "section": "",
+    "text": "This page has been provided by Amrei Binzer-Panchal.\nNf-core is a very active community around nextflow. Volunteers develop nextflow pipelines around a variety of bioinformatic data.\nHere are some flagship pipelines that have been developed by the nf-core community (we will have a look at the entire list on the nf-core homepage in a bit):\nAll nf-core pipelines are open source and the source code is available on github. The pipelines are developed by volunteers, who can have a very varied background.\nHowever, nf-core does not only develop pipelines.\nThe community also develops:\nThere is a weekly online helpdesk, and even a podcast.",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "nfcore introduction"
+    ]
+  },
+  {
+    "objectID": "background_nf-core.html#finding-and-evaluating-a-pipeline",
+    "href": "background_nf-core.html#finding-and-evaluating-a-pipeline",
+    "title": "nfcore introduction",
+    "section": "Finding and evaluating a pipeline",
+    "text": "Finding and evaluating a pipeline\nFrom the nf-core homepage, we can search for pipelines. We are going to demo the rnaseq pipeline. You can see that there is a lot going on in this pipeline! We will chat more about these things in class rather than including screenshots of everything.\n\n\n\nrnaseq landing page\n\n\nUnder the Usage, you will find a lot of information that describes the pipeline, including input information, the samplesheet.csv (which we will have to set up with our data later).\nUnder the Parameters tab you will find information on all of the things that we will set up in the next step.\nUnder the Output tab, you will find information on the expected output generated from the pipeline. This is useful to help you interpret what the pipeline produces.\n\n\n\n\n\n\nImportantTo do for you\n\n\n\nLook through the available pipelines and see if there is one that is interesting for you and your project.\nIn the next part we will set up a nf-core pipeline with the test profile, so then you can test the pipeline that is most interesting for you.",
+    "crumbs": [
+      "Home",
+      "Background knowledge",
+      "nfcore introduction"
     ]
   },
   {
@@ -1318,7 +1450,7 @@
     "href": "04_pop_stats.html#before-you-start",
     "title": "Session 4: Population Statistics",
     "section": "Before you start",
-    "text": "Before you start\nThe first thing we will do is to extract your groups scaffold form the vcf file provided by the paper.\n\nStart another VS Code session OnDemand.\nOpen a terminal (in your VS Code session)\nActivate the pixi environment\nMake a metadata.tsv, instructions in a block below.\nSubset the vcf file and save your vcf in your group directory.\nWe can do three steps simultaneously here.\n\nExtract your scaffold --chr\nRemove indels, we do not need them for downstream analyses --remove-indels\nKeep only bi-allelic sites --min-alleles 2 --max-alleles 2\n\nvcftools --vcf --chr --remove-indels --min-alleles 2 --max-alleles 2 --recode\nChoose two populations and make population files for the Fst calculation. You can of course choose more populations if you feel like you have time.\n\n\n\n\n\n\n\nTip\n\n\n\nYou can use the metadata file you created earlier and use grep and cut to extract the samples for your populations of interest.\n\n\n\n\n\n\n\n\nNoteWhy remove indels, and why only two alleles?\n\n\n\n\n\nNeither of these is housekeeping — both are assumptions you are choosing to make.\nIndels are harder to call correctly from short reads than substitutions, because they require the aligner to have placed a gap in exactly the right position. In repetitive sequence it frequently does not. Most of the statistics below are also defined for single-nucleotide polymorphisms, so an indel in the input is at best ignored and at worst mishandled.\nBi-allelic sites are sites with exactly one alternative allele. Tajima’s D, Fst and the site frequency spectrum are all formulated in terms of two alleles at a site, so sites with three or more are excluded rather than approximated. Genuine tri-allelic sites exist, but at the depth and sample size we have, a third allele is more often a mapping artefact than biology.\nBoth filters make your data cleaner and your dataset smaller. Note in your log how many sites each one removed.",
+    "text": "Before you start\nThe first thing we will do is to extract your groups scaffold form the vcf file provided by the paper.\n\nStart another VS Code session OnDemand.\nOpen a terminal (in your VS Code session)\nActivate the pixi environment\nMake a metadata.tsv, instructions in a block below.\nSubset the vcf file and save your vcf in your group directory.\nWe can do three steps simultaneously here.\n\nExtract your scaffold --chr\nRemove indels, we do not need them for downstream analyses --remove-indels\nKeep only bi-allelic sites --min-alleles 2 --max-alleles 2\n\nvcftools --vcf --chr --remove-indels --min-alleles 2 --max-alleles 2 --recode\nChoose two populations and make population files for the Fst calculation. You can of course choose more populations if you feel like you have time.\n\n\n\n\n\n\n\nImportant\n\n\n\nIf your vcf file is compressed .vcf.gz use --gzvcf instead of --vcf\n\n\n\n\n\n\n\n\nTip\n\n\n\nYou can use the metadata file you created earlier and use grep and cut to extract the samples for your populations of interest.\n\n\n\n\n\n\n\n\nNoteWhy remove indels, and why only two alleles?\n\n\n\n\n\nNeither of these is housekeeping — both are assumptions you are choosing to make.\nIndels are harder to call correctly from short reads than substitutions, because they require the aligner to have placed a gap in exactly the right position. In repetitive sequence it frequently does not. Most of the statistics below are also defined for single-nucleotide polymorphisms, so an indel in the input is at best ignored and at worst mishandled.\nBi-allelic sites are sites with exactly one alternative allele. Tajima’s D, Fst and the site frequency spectrum are all formulated in terms of two alleles at a site, so sites with three or more are excluded rather than approximated. Genuine tri-allelic sites exist, but at the depth and sample size we have, a third allele is more often a mapping artefact than biology.\nBoth filters make your data cleaner and your dataset smaller. Note in your log how many sites each one removed.",
     "crumbs": [
       "Home",
       "Practicals",

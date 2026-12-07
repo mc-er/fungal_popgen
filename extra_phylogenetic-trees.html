@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Extra: Phylogenetic Trees – Fungal Population Genomics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fae47caf9e852e6e4b6ee8ceec8e0f71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Fungal Population Genomics</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_bash_hpc2n_intro.html">Practicals</a></li><li class="breadcrumb-item"><a href="./extra_phylogenetic-trees.html">Extra: Phylogenetic Trees</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Background knowledge</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./background_linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A Brief Introduction to Linux</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./background_nextflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nextflow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./background_nf-core.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">nfcore introduction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./background_pixi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Environment managers: Pixi</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./background_containers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Containers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./background_ai.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Caution: AI in Bioinformatics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./background_ai_literacy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AI Literacy and Implementation at VF</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./background_quarto.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Markdown and Quarto</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Practicals</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_bash_hpc2n_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 1: Introduction to Bash and HPC2N</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_nextflow_intro_setup_sarek.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 2: Nextflow Sarek setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_qc_nextflow-output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 3: Quality Control and the VCF Format</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_pop_stats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 4: Population Statistics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_pop_structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Session 5: Population Structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra_simulation_tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Extra: Simulation tools</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra_phylogenetic-trees.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Extra: Phylogenetic Trees</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra_sgkit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Extra: Zarr and sgkit</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra_genome_annotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Extra: Genome Annotation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./extra_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spoiler: Solutions</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Discussion</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./discussion_exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Discussion Guiding Questions</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link" data-scroll-target="#before-you-start">Before you start</a></li>
+  <li><a href="#step-1-from-vcf-to-alignment" id="toc-step-1-from-vcf-to-alignment" class="nav-link" data-scroll-target="#step-1-from-vcf-to-alignment">Step 1: From VCF to alignment</a>
+  <ul class="collapse">
+  <li><a href="#choose-the-individuals" id="toc-choose-the-individuals" class="nav-link" data-scroll-target="#choose-the-individuals">Choose the individuals</a></li>
+  <li><a href="#subset-the-vcf" id="toc-subset-the-vcf" class="nav-link" data-scroll-target="#subset-the-vcf">Subset the VCF</a></li>
+  <li><a href="#convert-it" id="toc-convert-it" class="nav-link" data-scroll-target="#convert-it">Convert it</a></li>
+  </ul></li>
+  <li><a href="#step-2-a-maximum-likelihood-tree" id="toc-step-2-a-maximum-likelihood-tree" class="nav-link" data-scroll-target="#step-2-a-maximum-likelihood-tree">Step 2: A maximum likelihood tree</a>
+  <ul class="collapse">
+  <li><a href="#look-at-the-tree" id="toc-look-at-the-tree" class="nav-link" data-scroll-target="#look-at-the-tree">Look at the tree</a></li>
+  </ul></li>
+  <li><a href="#step-3-a-bayesian-tree" id="toc-step-3-a-bayesian-tree" class="nav-link" data-scroll-target="#step-3-a-bayesian-tree">Step 3: A Bayesian tree</a>
+  <ul class="collapse">
+  <li><a href="#choose-a-smaller-dataset" id="toc-choose-a-smaller-dataset" class="nav-link" data-scroll-target="#choose-a-smaller-dataset">Choose a smaller dataset</a></li>
+  <li><a href="#prepare-the-input" id="toc-prepare-the-input" class="nav-link" data-scroll-target="#prepare-the-input">Prepare the input</a></li>
+  <li><a href="#write-the-analysis" id="toc-write-the-analysis" class="nav-link" data-scroll-target="#write-the-analysis">Write the analysis</a></li>
+  <li><a href="#submit-it" id="toc-submit-it" class="nav-link" data-scroll-target="#submit-it">Submit it</a></li>
+  <li><a href="#has-it-converged" id="toc-has-it-converged" class="nav-link" data-scroll-target="#has-it-converged">Has it converged?</a></li>
+  </ul></li>
+  <li><a href="#step-4-compare-the-trees" id="toc-step-4-compare-the-trees" class="nav-link" data-scroll-target="#step-4-compare-the-trees">Step 4: Compare the trees</a></li>
+  <li><a href="#step-5-how-much-of-this-depends-on-the-heterozygotes" id="toc-step-5-how-much-of-this-depends-on-the-heterozygotes" class="nav-link" data-scroll-target="#step-5-how-much-of-this-depends-on-the-heterozygotes">Step 5: How much of this depends on the heterozygotes?</a>
+  <ul class="collapse">
+  <li><a href="#draw-again" id="toc-draw-again" class="nav-link" data-scroll-target="#draw-again">Draw again</a></li>
+  <li><a href="#keep-the-heterozygotes" id="toc-keep-the-heterozygotes" class="nav-link" data-scroll-target="#keep-the-heterozygotes">Keep the heterozygotes</a></li>
+  </ul></li>
+  <li><a href="#should-this-be-a-tree-at-all" id="toc-should-this-be-a-tree-at-all" class="nav-link" data-scroll-target="#should-this-be-a-tree-at-all">Should this be a tree at all?</a></li>
+  <li><a href="#before-you-stop" id="toc-before-you-stop" class="nav-link" data-scroll-target="#before-you-stop">Before you stop</a></li>
+  <li><a href="#where-to-look-things-up" id="toc-where-to-look-things-up" class="nav-link" data-scroll-target="#where-to-look-things-up">Where to look things up</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_bash_hpc2n_intro.html">Practicals</a></li><li class="breadcrumb-item"><a href="./extra_phylogenetic-trees.html">Extra: Phylogenetic Trees</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Extra: Phylogenetic Trees</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>In <a href="05_pop_structure.html">Session 5</a> you asked how the individuals group together, with a PCA and with sNMF. A phylogenetic tree is a third way to ask, and it makes a stronger claim than the other two: that the individuals are related through a series of splits, each lineage going its own way afterwards.</p>
+<p>You will first build a tree with individuals from all 24 populations, using maximum likelihood (ML) in <a href="https://iqtree.github.io">IQ-TREE</a>. Then you take a smaller set of individuals and build the same tree twice, with ML and with Bayesian inference in <a href="https://nbisweden.github.io/MrBayes/">MrBayes</a>, and decide how much of it to believe.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Choose individuals and turn your VCF into an alignment</li>
+<li>Build an ML tree of all 24 populations, with model selection and branch support</li>
+<li>Build a Bayesian tree of eight of them, and check that the analysis has converged</li>
+<li>Compare the ML and Bayesian trees</li>
+<li>Find out what happens to the tree when you treat the heterozygotes differently</li>
+</ol>
+<p>This is self-study material, so work at your own pace. The commands take seconds to minutes, except the Bayesian analysis, which runs in the queue while you do something else.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>The gaps are deliberate
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>As in <a href="04_pop_stats.html">Session 4</a>, several commands are missing file names or values, marked with <code>___</code>. Try to fill them in from the manual before you open the solution below each one.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What to expect from this dataset
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The paper describes a shallow population structure with high gene flow, and two weakly separated groups: a western one, mostly in Norway, and an eastern one covering most of Finland, Poland and Russia. So do not expect a neat tree with one branch per population. A tree with short inner branches and low support is a reasonable result here, and recognising one is a large part of the exercise.</p>
+</div>
+</div>
+</section>
+<section id="before-you-start" class="level2">
+<h2 class="anchored" data-anchor-id="before-you-start">Before you start</h2>
+<p>You need three things from sessions 4 and 5: your filtered VCF, <code>metadata.tsv</code>, and a place in your group directory to work.</p>
+<p>The tree programs are not in the course environment, so make a <a href="background_pixi.html">Pixi</a> environment of your own. Start from a fresh terminal, without the course environment activated.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /proj/nobackup/fungal_popgen_course/analysis/<span class="op">&lt;</span>group-name<span class="op">&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> init phylogenetics <span class="at">-c</span> conda-forge <span class="at">-c</span> bioconda</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> phylogenetics</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> add ___</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> add iqtree mrbayes vcftools python</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="ex">pixi</span> shell-hook<span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The second line activates the environment. This page was tested with IQ-TREE 3.1.4, MrBayes 3.2.10 and VCFtools 0.1.17.</p>
+</div>
+</div>
+</div>
+<p>You also need a small script that converts VCF to alignment formats, <a href="https://github.com/edgardomortiz/vcf2phylip">vcf2phylip</a>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/edgardomortiz/vcf2phylip.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Copy or link your filtered VCF and <code>metadata.tsv</code> into the same directory. If your VCF is not compressed, use <code>--vcf</code> instead of <code>--gzvcf</code> in the commands below.</p>
+</section>
+<section id="step-1-from-vcf-to-alignment" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-from-vcf-to-alignment">Step 1: From VCF to alignment</h2>
+<section id="choose-the-individuals" class="level3">
+<h3 class="anchored" data-anchor-id="choose-the-individuals">Choose the individuals</h3>
+<p>A tree of all 281 individuals is hard to read. We take 48: the two individuals with the least missing data from each of the 24 populations. With two from each, you can see whether individuals from the same population end up together.</p>
+<p>First measure the missing data per individual:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--gzvcf</span> ___ ___ <span class="at">--out</span> scaffold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--gzvcf</span> your_scaffold_filtered.vcf.gz <span class="at">--missing-indv</span> <span class="at">--out</span> scaffold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Then pick the two best from each population. This one is complete, but read it before you run it. What does <code>sort -g</code> sort on?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pop <span class="kw">in</span> bil bnp her iss kai koi kot luu met mor mus myl <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>           pam pat pet puk rus sig skj spk sus ulv van ves<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">awk</span> <span class="at">-F</span><span class="st">'\t'</span> <span class="at">-v</span> p=<span class="st">"</span><span class="va">$pop</span><span class="st">"</span> <span class="st">'NR==FNR {pop[$1]=$2; next} pop[$1]==p {print $5"\t"$1}'</span> <span class="dt">\</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        metadata.tsv scaffold.imiss <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-g</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 2 <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-f</span> 2</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&gt;</span> all_samples.txt</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> all_samples.txt    <span class="co"># should say 48</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="subset-the-vcf" class="level3">
+<h3 class="anchored" data-anchor-id="subset-the-vcf">Subset the VCF</h3>
+<p>Keep only those individuals, only sites that are still variable among them, and only sites called in at least 80% of them:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--gzvcf</span> your_scaffold_filtered.vcf.gz <span class="at">--keep</span> ___ <span class="at">--mac</span> ___ <span class="at">--max-missing</span> ___ <span class="at">--recode</span> <span class="at">--out</span> all</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--gzvcf</span> your_scaffold_filtered.vcf.gz <span class="at">--keep</span> all_samples.txt <span class="at">--mac</span> 1 <span class="at">--max-missing</span> 0.8 <span class="at">--recode</span> <span class="at">--out</span> all</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>--mac 1</code> asks for a minor allele count of at least one, which removes the sites that only varied among the individuals you left out. Note how many sites remain.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="convert-it" class="level3">
+<h3 class="anchored" data-anchor-id="convert-it">Convert it</h3>
+<p>An alignment has one sequence per individual, with one letter per site. Your individuals are diploid, so they have two. What should be written for a heterozygous <code>A/G</code>?</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Choice</th>
+<th><code>A/G</code> becomes</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ambiguity code</td>
+<td><code>R</code></td>
+<td>Most tree programs read <code>R</code> as “A or G, unknown which”, not as “both”. The heterozygote carries almost no information</td>
+</tr>
+<tr class="even">
+<td>Random allele</td>
+<td><code>A</code> or <code>G</code>, by chance</td>
+<td>A sequence every program understands, but half the information is gone and the result depends on the draw</td>
+</tr>
+<tr class="odd">
+<td>Genotype code</td>
+<td><code>1</code>, on a scale of <code>0</code>, <code>1</code>, <code>2</code></td>
+<td>Keeps the heterozygotes, but you leave the nucleotide models behind</td>
+</tr>
+</tbody>
+</table>
+<p>We start with the random allele, because it gives an ordinary nucleotide alignment that both programs treat the same way. We come back to this choice in step 5. Use the help text (<code>python vcf2phylip/vcf2phylip.py -h</code>) to find the option:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> vcf2phylip/vcf2phylip.py <span class="at">-i</span> all.recode.vcf <span class="at">--output-prefix</span> all ___</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> vcf2phylip/vcf2phylip.py <span class="at">-i</span> all.recode.vcf <span class="at">--output-prefix</span> all <span class="at">-r</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This writes <code>all.min4.phy</code>. The first line gives the number of individuals and sites. <code>min4</code> is the script’s default minimum of four called individuals per site, which your 80% filter already satisfies.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="step-2-a-maximum-likelihood-tree" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-a-maximum-likelihood-tree">Step 2: A maximum likelihood tree</h2>
+<p>ML searches for the tree, branch lengths and model parameters under which your alignment is most probable. The answer is a single best tree.</p>
+<p>You need to choose:</p>
+<ul>
+<li><strong>A substitution model</strong> (<code>-m</code>). <code>MFP</code> tests a range of models and continues with the best one.</li>
+<li><strong>A correction for variable-only data</strong> (<code>+ASC</code>). You removed every invariant site, so without a correction the program believes that everything in the genome evolves as fast as your SNPs.</li>
+<li><strong>Branch support</strong> (<code>-B</code> for ultrafast bootstrap, <code>-alrt</code> for the SH-aLRT test), with 1000 replicates each.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> all.min4.phy <span class="at">-st</span> DNA <span class="at">-m</span> ___ <span class="at">-B</span> ___ <span class="at">-alrt</span> ___ <span class="at">-T</span> 2 <span class="at">--prefix</span> all_try</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> all.min4.phy <span class="at">-st</span> DNA <span class="at">-m</span> MFP+ASC <span class="at">-B</span> 1000 <span class="at">-alrt</span> 1000 <span class="at">-T</span> 2 <span class="at">--prefix</span> all_try</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This is supposed to stop with an error. Read it, then continue.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span><code>ERROR: Invalid use of +ASC because of N invariant sites in the alignment</code>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>But you just filtered for variable sites! The filter looked at genotypes, and the alignment holds one random allele from each. If the only individual carrying the rare allele was heterozygous and the draw picked the common one, the site is now invariant.</p>
+<p>IQ-TREE has already written the alignment you need, with those sites removed: <code>all_try.varsites.phy</code>. Compare the first line of that file with the first line of <code>all.min4.phy</code> to see what you lost.</p>
+</div>
+</div>
+<p>Run it again on the new file, and call the output <code>all</code>. It takes a minute or two:</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> all_try.varsites.phy <span class="at">-st</span> DNA <span class="at">-m</span> MFP+ASC <span class="at">-B</span> 1000 <span class="at">-alrt</span> 1000 <span class="at">-T</span> 2 <span class="at">--prefix</span> all</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>The files to look at are <code>all.iqtree</code>, a readable report with a text drawing of the tree, and <code>all.treefile</code>, the tree itself.</p>
+<ol type="1">
+<li>Which model was chosen? Was it much better than the next one on the list?</li>
+<li>Each inner branch carries two numbers, such as <code>93.8/72</code>. Which is which?</li>
+<li>How many branches have strong support?</li>
+</ol>
+<section id="look-at-the-tree" class="level3">
+<h3 class="anchored" data-anchor-id="look-at-the-tree">Look at the tree</h3>
+<p>Switch to RStudio <a href="https://portal.hpc2n.umu.se/public/landing_page.html">OnDemand</a> and set your <code>phylogenetics</code> directory as the working directory. If <code>ape</code> is missing, install it with <code>install.packages("ape")</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ape)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>metadata <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(<span class="st">"metadata.tsv"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># one colour per location</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>tip_colours <span class="ot">&lt;-</span> <span class="cf">function</span>(tree) {</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  location <span class="ot">&lt;-</span> <span class="fu">factor</span>(metadata<span class="sc">$</span>Location[<span class="fu">match</span>(tree<span class="sc">$</span>tip.label, metadata<span class="sc">$</span>ID)],</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>                     <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Norway"</span>, <span class="st">"Sweden"</span>, <span class="st">"SWF"</span>, <span class="st">"NEF"</span>, <span class="st">"Russia"</span>, <span class="st">"Poland"</span>))</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"#0072B2"</span>, <span class="st">"#56B4E9"</span>, <span class="st">"#E69F00"</span>, <span class="st">"#D55E00"</span>, <span class="st">"#CC79A7"</span>, <span class="st">"#009E73"</span>)[location]</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>all_pops <span class="ot">&lt;-</span> <span class="fu">read.tree</span>(<span class="st">"all.treefile"</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(all_pops, <span class="at">type =</span> <span class="st">"unrooted"</span>, <span class="at">lab4ut =</span> <span class="st">"axial"</span>, <span class="at">tip.color =</span> <span class="fu">tip_colours</span>(all_pops), <span class="at">cex =</span> <span class="fl">0.6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Blue names are from Norway and Sweden, orange from Finland, pink from Russia and green from Poland.</p>
+<ol type="1">
+<li>Do the two individuals from the same population end up together? In how many of the 24 populations?</li>
+<li>Is there any sign of a western and an eastern group?</li>
+<li>Where do the <code>kai</code> individuals sit? Does that agree with your PCA and sNMF results?</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reading the support values
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The order is SH-aLRT, then ultrafast bootstrap (UFBoot). The IQ-TREE authors suggest trusting a branch when SH-aLRT is at least 80 <strong>and</strong> UFBoot is at least 95. A UFBoot of 70 is weak, even though 70 is often quoted as acceptable for the ordinary bootstrap.</p>
+<p>Both numbers measure how consistently your <em>sites</em> support a branch under the model. They do not measure whether the model suits the data. Keep that in mind for step 5.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What <code>+ASC</code> changes
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Without the correction, branch lengths come out far too long, and the topology can be affected too (<a href="https://doi.org/10.1093/sysbio/syv053">Leaché et al.&nbsp;2015</a>). Try it: run the same command with <code>-m MFP</code> and another prefix, and compare “Total tree length” in the two reports.</p>
+<p>Even with the correction, the branch lengths are not comparable to substitutions per site from a full alignment. Use them relative to each other.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="step-3-a-bayesian-tree" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-a-bayesian-tree">Step 3: A Bayesian tree</h2>
+<p>ML gives one best tree. Bayesian inference gives a <em>distribution</em> of trees: how probable each one is, given the data, the model and your priors. MrBayes cannot calculate that distribution directly, so it takes a long walk through the possible trees, visiting each in proportion to its probability. This is called Markov chain Monte Carlo (MCMC). The support for a branch is the share of the visited trees that contain it, its posterior probability.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Maximum likelihood</th>
+<th>Bayesian</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Result</td>
+<td>The best tree</td>
+<td>A sample of plausible trees, summarised</td>
+</tr>
+<tr class="even">
+<td>Support</td>
+<td>Bootstrap: would resampled sites give this branch?</td>
+<td>Posterior: how probable is this branch, given data, model and priors?</td>
+</tr>
+<tr class="odd">
+<td>Model</td>
+<td>Selected before the search</td>
+<td>Can be averaged over during the run</td>
+</tr>
+<tr class="even">
+<td>Priors</td>
+<td>None</td>
+<td>Required, even if you leave the defaults</td>
+</tr>
+<tr class="odd">
+<td>Main risk</td>
+<td>Stopping at a local optimum</td>
+<td>Stopping before the chains have converged</td>
+</tr>
+</tbody>
+</table>
+<section id="choose-a-smaller-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="choose-a-smaller-dataset">Choose a smaller dataset</h3>
+<p>Visiting enough trees takes time, and the number of possible trees grows explosively with the number of individuals. So here we keep 16 of your 48 individuals, from eight populations that together cover all the locations:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">awk</span> <span class="at">-F</span><span class="st">'\t'</span> <span class="st">'NR==FNR {pop[$1]=$2; next} pop[$1] ~ /^(skj|sig|bil|bnp|rus|her|ulv|kai)$/'</span> <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    metadata.tsv all_samples.txt <span class="op">&gt;</span> tree_samples.txt</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> tree_samples.txt    <span class="co"># should say 16</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>You can swap in other populations, as long as you keep to about eight.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why not all 24 populations?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>We tried, with one individual from each, on the simulated test data for this page. After 2 million generations the two runs still disagreed about the tree (standard deviation of split frequencies 0.19, where you want less than 0.05), with no sign of improving. The 16 individuals used here reached 0.011 in the same number of generations.</p>
+</div>
+</div>
+</div>
+<p>To compare the two methods fairly, you need an ML tree of the same 16 individuals. Repeat steps 1 and 2 with <code>tree_samples.txt</code>. Use <code>tree</code> as the name for the VCF and the alignment, <code>ml_try</code> for the first IQ-TREE run and <code>ml</code> for the second.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--gzvcf</span> your_scaffold_filtered.vcf.gz <span class="at">--keep</span> tree_samples.txt <span class="at">--mac</span> 1 <span class="at">--max-missing</span> 0.8 <span class="at">--recode</span> <span class="at">--out</span> tree</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> vcf2phylip/vcf2phylip.py <span class="at">-i</span> tree.recode.vcf <span class="at">--output-prefix</span> tree <span class="at">-r</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> tree.min4.phy <span class="at">-st</span> DNA <span class="at">-m</span> MFP+ASC <span class="at">-T</span> 2 <span class="at">--prefix</span> ml_try</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> ml_try.varsites.phy <span class="at">-st</span> DNA <span class="at">-m</span> MFP+ASC <span class="at">-B</span> 1000 <span class="at">-alrt</span> 1000 <span class="at">-T</span> 2 <span class="at">--prefix</span> ml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The first <code>iqtree</code> command stops with the <code>+ASC</code> error again, and only serves to write the <code>.varsites.phy</code> file.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="prepare-the-input" class="level3">
+<h3 class="anchored" data-anchor-id="prepare-the-input">Prepare the input</h3>
+<p>MrBayes reads NEXUS. IQ-TREE can convert the alignment, so both programs get exactly the same sites:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> ml_try.varsites.phy <span class="at">-st</span> DNA <span class="at">--out-aln</span> tree.nex <span class="at">--out-format</span> NEXUS <span class="at">--prefix</span> convert</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="at">-i</span> <span class="st">'s/datatype=nucleotide/datatype=dna/'</span> tree.nex</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>sed</code> line is needed because the two programs use different words for the same data type.</p>
+</section>
+<section id="write-the-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="write-the-analysis">Write the analysis</h3>
+<p>MrBayes commands go in a file of their own. Make <code>mrbayes.nex</code> and fill in the gaps:</p>
+<ul>
+<li>two independent runs of four chains each</li>
+<li>2 million generations, with a sample every 500</li>
+<li>the first 25% of the samples discarded as burn-in</li>
+</ul>
+<pre class="text"><code>#NEXUS
+begin mrbayes;
+  set autoclose=yes nowarn=yes seed=12345 swapseed=12345;
+  execute tree.nex;
+  lset nst=mixed rates=gamma;
+  mcmc ngen=___ nruns=___ nchains=___ samplefreq=___ printfreq=50000 diagnfreq=50000
+       relburnin=yes burninfrac=___ filename=bayes;
+  sump;
+  sumt conformat=simple;
+end;</code></pre>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>mrbayes.nex</strong></pre>
+</div>
+<pre class="text" data-filename="mrbayes.nex"><code>#NEXUS
+begin mrbayes;
+  set autoclose=yes nowarn=yes seed=12345 swapseed=12345;
+  execute tree.nex;
+  lset nst=mixed rates=gamma;
+  mcmc ngen=2000000 nruns=2 nchains=4 samplefreq=500 printfreq=50000 diagnfreq=50000
+       relburnin=yes burninfrac=0.25 filename=bayes;
+  sump;
+  sumt conformat=simple;
+end;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What the lines mean
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>lset nst=mixed</code> lets the chain move between substitution models instead of fixing one. It is the Bayesian counterpart of <code>MFP</code>.</li>
+<li><code>rates=gamma</code> lets sites evolve at different rates, like <code>+G4</code> in IQ-TREE.</li>
+<li><code>nruns=2</code> starts two analyses from different random trees. If they end up agreeing, that is your evidence for convergence.</li>
+<li><code>nchains=4</code> gives each run one “cold” chain, which is sampled, and three “heated” ones that move more freely and help it out of local optima.</li>
+<li><code>sump</code> summarises the parameters and <code>sumt</code> the trees.</li>
+</ul>
+<p>There is no equivalent of <code>+ASC</code> here. MrBayes has one (<code>lset coding=variable</code>), but only for morphological and restriction site data, not for nucleotides. <strong>So do not interpret the branch lengths of this tree.</strong> They are too long. Look at the grouping and the posterior probabilities.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="submit-it" class="level3">
+<h3 class="anchored" data-anchor-id="submit-it">Submit it</h3>
+<p>This took about half an hour on one core when the page was tested. Write a batch script and send it to the queue.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>run_mrbayes.sh</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="run_mrbayes.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -A hpc2nXXXX-YYY</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -J mrbayes</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -n 1</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH -c 1</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=03:00:00</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=mrbayes.%J.out</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=mrbayes.%J.err</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /proj/nobackup/fungal_popgen_course/analysis/<span class="op">&lt;</span>group-name<span class="op">&gt;</span>/phylogenetics</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="ex">pixi</span> shell-hook<span class="va">)</span><span class="st">"</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="ex">mb</span> mrbayes.nex <span class="op">&gt;</span> bayes.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_mrbayes.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="has-it-converged" class="level3">
+<h3 class="anchored" data-anchor-id="has-it-converged">Has it converged?</h3>
+<p>Do not open the tree yet. An MCMC run always gives you a tree, whether or not it has run long enough. Look in <code>bayes.log</code> first:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="st">"Average standard deviation of split frequencies"</span> bayes.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Where</th>
+<th>What you want</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Do the two runs agree on the tree?</td>
+<td>Average standard deviation of split frequencies</td>
+<td>Below 0.01 is very good. Between 0.01 and 0.05 can be enough if you only care about the well-supported branches</td>
+</tr>
+<tr class="even">
+<td>Enough independent samples?</td>
+<td><code>avg ESS</code> in the <code>sump</code> table</td>
+<td>Above 200</td>
+</tr>
+<tr class="odd">
+<td>Do the runs agree on the parameters?</td>
+<td><code>PSRF</code> in the <code>sump</code> and <code>sumt</code> tables</td>
+<td>Close to 1.00</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>If it has not converged
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Run it for longer. Increase <code>ngen</code> and add <code>append=yes</code> to the <code>mcmc</code> line, and MrBayes continues from where it stopped instead of starting over.</p>
+<p>On the test data for this page, the standard deviation wandered around 0.04 for the first million generations and ended at 0.011 after two million. The model parameters were nowhere near their limits (ESS above 1800, PSRF 1.00), so do not be reassured by those alone: the tree is the slow part. When the data do not clearly prefer one tree, there are very many trees of almost equal probability, and the chains have to visit a lot of them before the two runs agree.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="step-4-compare-the-trees" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-compare-the-trees">Step 4: Compare the trees</h2>
+<p>Go back to RStudio. This uses <code>metadata</code> and <code>tip_colours</code> from step 2.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>ml    <span class="ot">&lt;-</span> <span class="fu">read.tree</span>(<span class="st">"ml.treefile"</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>bayes <span class="ot">&lt;-</span> <span class="fu">read.nexus</span>(<span class="st">"bayes.con.tre"</span>)[[<span class="dv">1</span>]]   <span class="co"># the file holds two copies, the first has the support values</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ml, <span class="at">type =</span> <span class="st">"unrooted"</span>, <span class="at">tip.color =</span> <span class="fu">tip_colours</span>(ml), <span class="at">cex =</span> <span class="fl">0.7</span>, <span class="at">main =</span> <span class="st">"ML"</span>)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(bayes, <span class="at">type =</span> <span class="st">"unrooted"</span>, <span class="at">tip.color =</span> <span class="fu">tip_colours</span>(bayes), <span class="at">cex =</span> <span class="fl">0.7</span>, <span class="at">main =</span> <span class="st">"Bayesian"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>These trees have no root
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Neither program knows which end of the tree is oldest. To find out, you need an outgroup: a sample you know falls outside the group, such as a related species. Our VCF has none. That is why the trees are drawn unrooted, and why you cannot say from them that one population is “ancestral” or “basal”.</p>
+</div>
+</div>
+<p>To compare support branch by branch, draw both as ordinary trees. We place the root at the same individual in both, purely to make them comparable:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>reference <span class="ot">&lt;-</span> ml<span class="sc">$</span>tip.label[<span class="dv">1</span>]</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>ml_rooted    <span class="ot">&lt;-</span> <span class="fu">root</span>(ml, <span class="at">outgroup =</span> reference, <span class="at">resolve.root =</span> <span class="cn">TRUE</span>, <span class="at">edgelabel =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>bayes_rooted <span class="ot">&lt;-</span> <span class="fu">root</span>(bayes, <span class="at">outgroup =</span> reference, <span class="at">resolve.root =</span> <span class="cn">TRUE</span>, <span class="at">edgelabel =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ml_rooted, <span class="at">use.edge.length =</span> <span class="cn">FALSE</span>, <span class="at">tip.color =</span> <span class="fu">tip_colours</span>(ml_rooted), <span class="at">main =</span> <span class="st">"ML: SH-aLRT/UFBoot"</span>)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="fu">nodelabels</span>(ml_rooted<span class="sc">$</span>node.label, <span class="at">frame =</span> <span class="st">"none"</span>, <span class="at">adj =</span> <span class="fu">c</span>(<span class="fl">1.1</span>, <span class="sc">-</span><span class="fl">0.4</span>), <span class="at">cex =</span> <span class="fl">0.6</span>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(bayes_rooted, <span class="at">use.edge.length =</span> <span class="cn">FALSE</span>, <span class="at">tip.color =</span> <span class="fu">tip_colours</span>(bayes_rooted), <span class="at">main =</span> <span class="st">"Bayesian: posterior"</span>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="fu">nodelabels</span>(bayes_rooted<span class="sc">$</span>node.label, <span class="at">frame =</span> <span class="st">"none"</span>, <span class="at">adj =</span> <span class="fu">c</span>(<span class="fl">1.1</span>, <span class="sc">-</span><span class="fl">0.4</span>), <span class="at">cex =</span> <span class="fl">0.6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Nodes where more than two branches meet are called polytomies. MrBayes only draws a branch if more than half of the sampled trees contain it, so a polytomy means “not resolved”. IQ-TREE always draws a fully resolved tree, however weak the support.</p>
+<ol type="1">
+<li>Which groups appear in both trees? What support do they have in each?</li>
+<li>Are there groups with a high posterior probability but a low UFBoot, or the other way around?</li>
+<li>Do the same individuals group together here as in your tree of all 24 populations?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If you would rather click than code, upload <code>all.treefile</code> or <code>ml.treefile</code> to <a href="https://itol.embl.de">iTOL</a>.</p>
+</div>
+</div>
+</section>
+<section id="step-5-how-much-of-this-depends-on-the-heterozygotes" class="level2">
+<h2 class="anchored" data-anchor-id="step-5-how-much-of-this-depends-on-the-heterozygotes">Step 5: How much of this depends on the heterozygotes?</h2>
+<section id="draw-again" class="level3">
+<h3 class="anchored" data-anchor-id="draw-again">Draw again</h3>
+<p>Your alignment contains one random allele per individual and site. Repeat the conversion and the ML analysis of the 16 individuals with a new draw, using <code>draw2</code> as prefix so that nothing is overwritten. Which of your supported branches are still there?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> vcf2phylip/vcf2phylip.py <span class="at">-i</span> tree.recode.vcf <span class="at">--output-prefix</span> draw2 <span class="at">-r</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> draw2.min4.phy <span class="at">-st</span> DNA <span class="at">-m</span> MFP+ASC <span class="at">-T</span> 2 <span class="at">--prefix</span> draw2_try</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> draw2_try.varsites.phy <span class="at">-st</span> DNA <span class="at">-m</span> MFP+ASC <span class="at">-B</span> 1000 <span class="at">-alrt</span> 1000 <span class="at">-T</span> 2 <span class="at">--prefix</span> draw2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The first <code>iqtree</code> command only serves to write the <code>.varsites.phy</code> file.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What you may find
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>When this page was tested, on simulated data with weak population structure, two draws from the same genotypes gave different trees. Some branches with a UFBoot above 90 in one draw were absent in the other.</p>
+<p>That is not a fault in the bootstrap. It resamples the sites of <em>one</em> alignment, and has no way of knowing that another alignment was equally possible. Support values only cover the uncertainty they were designed to measure.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="keep-the-heterozygotes" class="level3">
+<h3 class="anchored" data-anchor-id="keep-the-heterozygotes">Keep the heterozygotes</h3>
+<p>The third option in the table was to code the genotypes as <code>0</code>, <code>1</code> and <code>2</code>, the number of copies of the alternative allele. Nothing is drawn at random, and no site is lost. VCFtools writes this format with <code>--012</code>, and a few lines of bash turn it into an alignment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcftools</span> <span class="at">--vcf</span> tree.recode.vcf <span class="at">--012</span> <span class="at">--out</span> geno</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="va">n</span><span class="op">=</span><span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> geno.012.indv<span class="va">)</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="va">s</span><span class="op">=</span><span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> geno.012.pos<span class="va">)</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="kw">{</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"</span><span class="va">$n</span><span class="st"> </span><span class="va">$s</span><span class="st">"</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste</span> <span class="at">-d</span><span class="st">' '</span> geno.012.indv <span class="op">&lt;(</span><span class="fu">cut</span> <span class="at">-f</span> 2- geno.012 <span class="kw">|</span> <span class="fu">sed</span> <span class="st">'s/-1/?/g'</span> <span class="kw">|</span> <span class="fu">tr</span> <span class="at">-d</span> <span class="st">'\t'</span><span class="op">)</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span> <span class="op">&gt;</span> geno.phy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This is no longer DNA, so the nucleotide models do not apply. Use the <code>ORDERED</code> model instead, where a change from <code>0</code> to <code>2</code> has to pass through <code>1</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> geno.phy <span class="at">-st</span> ___ <span class="at">-m</span> ___+FQ+ASC+G4 <span class="at">-B</span> 1000 <span class="at">-alrt</span> 1000 <span class="at">-T</span> 2 <span class="at">--prefix</span> geno</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">iqtree</span> <span class="at">-s</span> geno.phy <span class="at">-st</span> MORPH <span class="at">-m</span> ORDERED+FQ+ASC+G4 <span class="at">-B</span> 1000 <span class="at">-alrt</span> 1000 <span class="at">-T</span> 2 <span class="at">--prefix</span> geno</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>MORPH</code> is the data type for morphological characters, which are also coded as numbered states. This time <code>+ASC</code> does not complain, because a site with only <code>0</code> and <code>1</code> is variable.</p>
+</div>
+</div>
+</div>
+<p>Does this tree agree with either of your two draws? Do not compare its likelihood with theirs: likelihoods can only be compared between analyses of the same alignment.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The same thing in MrBayes
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Genotype codes count as morphological data in MrBayes too, so here you <em>can</em> correct for having only variable sites. Make the NEXUS file:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">{</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'#NEXUS\nbegin data;\ndimensions ntax=%s nchar=%s;\n'</span> <span class="st">"</span><span class="va">$n</span><span class="st">"</span> <span class="st">"</span><span class="va">$s</span><span class="st">"</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'format datatype=standard missing=? gap=-;\nmatrix\n'</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tail</span> <span class="at">-n</span> +2 geno.phy</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">';\nend;\n'</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span> <span class="op">&gt;</span> geno.nex</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then copy <code>mrbayes.nex</code> to <code>mrbayes_geno.nex</code>, change <code>tree.nex</code> to <code>geno.nex</code> and <code>filename=bayes</code> to <code>filename=bayes_geno</code>, and replace the <code>lset</code> line with these two:</p>
+<pre class="text"><code>  ctype ordered: all;
+  lset coding=variable rates=gamma;</code></pre>
+<p>This is several times slower than the nucleotide version, so give the job more time, for example <code>--time=12:00:00</code>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="should-this-be-a-tree-at-all" class="level2">
+<h2 class="anchored" data-anchor-id="should-this-be-a-tree-at-all">Should this be a tree at all?</h2>
+<p>A tree assumes that lineages split and then stay apart. Within a species that mates and exchanges genes between populations, they do not. Recombination means that different parts of your scaffold have different histories, and joining all the SNPs into one alignment forces a single tree on all of them.</p>
+<p>So what you have made is a summary of genetic similarity drawn as a tree. That can still be useful: for spotting clones, mislabelled samples or a cryptic species. It is not a history of how the populations split.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Methods made for this situation
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Species tree methods</strong>, such as SVDquartets and SNAPP, let every SNP have its own history and estimate the tree of <em>populations</em> behind them.</li>
+<li><strong>TreeMix</strong> builds a population tree from allele frequencies and adds migration events where a tree does not fit.</li>
+<li><strong>Phylogenetic networks</strong>, such as NeighborNet in SplitsTree, show conflicting signals as boxes instead of hiding them.</li>
+</ul>
+<p>One more property of our data matters here. They come from RAD sequencing, where SNPs sit in clusters around restriction sites. SNPs in the same cluster are inherited together, so they are not independent evidence, and support values that count them as independent come out too high. You can test this by keeping one SNP per cluster with <code>--thin 1000</code> in the subsetting step.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Discussion
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Which branches would you mention in a paper, if any? What is your rule?</li>
+<li>A posterior probability and a UFBoot value are both written as a share of trees. Why are they not the same thing?</li>
+<li>Other groups have used the same individuals, or nearly, but another scaffold. Should your trees agree? What does it mean if they do not?</li>
+<li>The PCA, sNMF and the tree all start from the same genotypes. Is agreement between them independent evidence?</li>
+<li>What would you need to add to the dataset to be able to root the tree?</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="before-you-stop" class="level2">
+<h2 class="anchored" data-anchor-id="before-you-stop">Before you stop</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">I have an ML tree of all 24 populations, and can say which model was used and why <code>+ASC</code> was needed</label></li>
+<li><label><input type="checkbox">I have a Bayesian tree, and checked convergence <em>before</em> looking at it</label></li>
+<li><label><input type="checkbox">I can explain the difference between bootstrap support and posterior probability</label></li>
+<li><label><input type="checkbox">I know which groups survived a second draw of alleles</label></li>
+<li><label><input type="checkbox">I can give one reason why a tree may be the wrong model for these data</label></li>
+</ul>
+</section>
+<section id="where-to-look-things-up" class="level2">
+<h2 class="anchored" data-anchor-id="where-to-look-things-up">Where to look things up</h2>
+<ul>
+<li><a href="https://iqtree.github.io/doc/">IQ-TREE documentation</a>, and its <a href="https://iqtree.github.io/doc/Frequently-Asked-Questions">FAQ</a> on support values and <code>+ASC</code></li>
+<li><a href="https://nbisweden.github.io/MrBayes/">MrBayes</a>, with the manual. The first tutorial in it is a good next step</li>
+<li><a href="https://github.com/edgardomortiz/vcf2phylip">vcf2phylip</a></li>
+<li><a href="https://doi.org/10.1093/sysbio/syv053">Leaché et al.&nbsp;2015</a> on building trees from SNPs only</li>
+<li><a href="https://onlinelibrary.wiley.com/doi/full/10.1111/mec.16369">The paper</a> our data come from</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Troubleshooting quick reference
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Usual cause</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>all_samples.txt</code> has fewer than 48 lines, or <code>tree_samples.txt</code> fewer than 16</td>
+<td>Sample names in <code>metadata.tsv</code> and the VCF differ, for example because the underscores were removed for PLINK</td>
+</tr>
+<tr class="even">
+<td><code>IQ-TREE cannot confidently detect the sequence data type</code></td>
+<td><code>-st DNA</code> is missing</td>
+</tr>
+<tr class="odd">
+<td><code>Invalid use of +ASC because of N invariant sites</code></td>
+<td>Expected. Continue with the <code>.varsites.phy</code> file</td>
+</tr>
+<tr class="even">
+<td><code>Checkpoint ... indicates that a previous run successfully finished</code></td>
+<td>IQ-TREE will not overwrite results. Use a new <code>--prefix</code>, or <code>-redo</code></td>
+</tr>
+<tr class="odd">
+<td>MrBayes: <code>No valid match for argument "nucleotide"</code></td>
+<td>The <code>sed</code> line after the conversion was skipped</td>
+</tr>
+<tr class="even">
+<td>MrBayes: <code>Could not open file "tree.nex"</code></td>
+<td>You are in the wrong directory, or the conversion failed</td>
+</tr>
+<tr class="odd">
+<td>Split frequencies stay above 0.05</td>
+<td>The run is too short. Continue it with <code>append=yes</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mc-er\.github\.io\/fungal_popgen\/");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
