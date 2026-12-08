@@ -1,0 +1,15 @@
+---
+title: "Links to tools"
+---
+
+- tskit
+    - tskit is a library for storing and analyzing genomes and phylogenies using succinct tree sequences (ARGs). 
+    - https://tskit.dev/
+    - Associated tools:
+        - ms-prime: simulates ancestral histories and DNA sequence data using backwards-in-time “coalescent” models.
+        - SLiM: a forwards-time population genetics simulator.
+
+- tidymodels
+    - A collection of packages for modeling and machine learning using tidyverse principles.
+    - https://www.tidymodels.org/
+    
