@@ -145,3 +145,27 @@ combined.tajd = do.call(rbind, x.list)
 ggplot(combined.tajd, aes(x= BIN_START, y = TajimaD, col=Population)) +
   geom_line() 
   ```
+
+## Example markdown 
+
+```{.groovy filename="title.rmd"}
+---
+title: "title"
+author: "name"
+date: "`r Sys.Date()`"
+output:
+ html_document:
+   fig_width: 9
+   fig_height: 6
+   df_print: paged
+   toc: true
+   number_sections: true
+   toc_depth: 4
+   toc_float:
+     collapsed: TRUE
+     smooth_scroll: TRUE
+   code_folding: hide
+   theme: "flatly"
+   highlight: pygments
+---
+```
