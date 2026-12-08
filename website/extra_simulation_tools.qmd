@@ -1,5 +1,5 @@
 ---
-title: "Extra: Simulation tools"
+title: "Simulation tools"
 ---
 
 Here are some tutorials where you can change assumptions to see how your populations are affected:
