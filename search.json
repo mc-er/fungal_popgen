@@ -352,7 +352,7 @@
     "href": "extra_tool_tips.html",
     "title": "Links to tools",
     "section": "",
-    "text": "tskit\n\ntskit is a library for storing and analyzing genomes and phylogenies using succinct tree sequences (ARGs).\nhttps://tskit.dev/\nAssociated tools:\n\nms-prime: simulates ancestral histories and DNA sequence data using backwards-in-time “coalescent” models.\nSLiM: a forwards-time population genetics simulator.\n\n\ntidymodels\n\nA collection of packages for modeling and machine learning using tidyverse principles.\nhttps://www.tidymodels.org/",
+    "text": "tskit\n\ntskit is a library for storing and analyzing genomes and phylogenies using succinct tree sequences (ARGs).\nAssociated tools:\n\nms-prime: simulates ancestral histories and DNA sequence data using backwards-in-time “coalescent” models.\nSLiM: a forwards-time population genetics simulator.\n\n\ntidymodels\n\nA collection of packages for modeling and machine learning using tidyverse principles.",
     "crumbs": [
       "Home",
       "Extra material",
