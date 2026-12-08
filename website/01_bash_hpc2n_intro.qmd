@@ -26,7 +26,7 @@ If you have never used a terminal before, I hope you have looked at [A Brief Int
 
 ### Everyone: Software Carpentry
 
-Work through [The Unix Shell](https://swcarpentry.github.io/shell-novice/) from Software Carpentry. It is the best introduction to the shell we know of, it is free, and it is written to be done on your own at your own pace.
+Work through [The Unix Shell](https://swcarpentry.github.io/shell-novice/01-intro.html) from Software Carpentry. It is the best introduction to the shell we know of, it is free, and it is written to be done on your own at your own pace.
 
 Download the lesson data (`shell-lesson-data.zip`) as described in the setup instructions on the first page, and unzip it somewhere sensible in your home directory. Do not skip the data — the whole lesson is built around it.
 
