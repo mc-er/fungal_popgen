@@ -679,7 +679,7 @@ dxy_windows.write_csv("dxy_windows.tsv", separator="\t")
 One honest note on comparing the two. This hand-rolled version gives values a few per cent **higher** than `Dxy()` on the same data — on the test file used to check this page, 5–11% higher, tracking the amount of missing data. Neither is wrong. This code averages the per-site estimates with every base weighted equally; GenoPop sums differences and comparisons across the window before dividing, so a site where half the genotypes are missing contributes half as much to the denominator. The second is the convention in the literature. The difference between them is small next to the one the next box is about.
 :::
 
-::: {.callout-note collapse="true"}
+::: {.callout-note}
 ## The denominator problem, and why pixy exists
 
 The division by window length above is the honest-but-approximate version of Dxy, and you should know exactly how it is wrong before you quote a number from it.
