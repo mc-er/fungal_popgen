@@ -1213,16 +1213,14 @@ scaffold_1  1030  2          12     A:0.666667  G:0.333333</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
 <span class="screen-reader-only">Note</span>The denominator problem, and why pixy exists
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The division by window length above is the honest-but-approximate version of Dxy, and you should know exactly how it is wrong before you quote a number from it.</p>
 <p>Dxy needs to know how many bases were <em>callable</em> in each window: sites where you had enough data to see a difference had there been one. Your VCF only contains variant sites, so you cannot count them. Dividing by the window length assumes every base in the window was callable, which it was not — your depth, quality and missing-data filters removed some, and the pipeline never called others. The consequence is a Dxy that is systematically <strong>too low</strong>, by roughly the fraction of the window that was not callable.</p>
@@ -1240,7 +1238,6 @@ scaffold_1  1030  2          12     A:0.666667  G:0.333333</code></pre>
 <p>Two things follow. The <em>shape</em> of the profile along your scaffold is still informative, because the filtering was applied uniformly, so comparing windows to each other is fair as long as none of them is unusually empty — which is why you plot the variant count alongside. The <em>absolute value</em> is not something to quote in a results section, and neither is a Dxy computed this way comparable to one from another study.</p>
 <p>The proper solution is Case 2: call every site, variant and invariant, and let the tool count the comparisons it actually has. That is <a href="https://pixy.readthedocs.io/">pixy</a>’s entire design brief — it computes π, Dxy and Fst in windows from an all-sites VCF, and since version 2.0 Watterson’s θ and Tajima’s D as well, all of them unbiased in the presence of missing data (<a href="https://doi.org/10.1111/1755-0998.13326">Korunes &amp; Samuk 2021</a>). If you take this kind of analysis further after the course, generating an all-sites VCF and running pixy is the step to take — it is also a good illustration of a decision made at the variant-calling stage that constrains what you can compute days later.</p>
 <p>Two smaller notes on the code. <code>--freq2</code> writes the same file with bare numbers instead of <code>A:0.666667</code>, which saves the string handling if you prefer it; the column order is the same, reference allele first. And unlike π, Dxy needs no sample-size correction: the two populations are different individuals, so the product of their allele frequencies is already an unbiased estimate, whereas π within one population compares individuals with themselves and needs the n/(n−1) term that VCFtools applies for you.</p>
-</div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
