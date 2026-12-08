@@ -340,6 +340,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#plotting-in-r" id="toc-plotting-in-r" class="nav-link active" data-scroll-target="#plotting-in-r">Plotting in R</a></li>
   <li><a href="#plotting-tajimas-d-all-vs-specific-populations" id="toc-plotting-tajimas-d-all-vs-specific-populations" class="nav-link" data-scroll-target="#plotting-tajimas-d-all-vs-specific-populations">Plotting Tajima’s D all vs specific populations</a></li>
+  <li><a href="#example-markdown" id="toc-example-markdown" class="nav-link" data-scroll-target="#example-markdown">Example markdown</a></li>
   </ul>
 </nav>
     </div>
@@ -480,6 +481,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="co">#Plotting combined Tajima's D</span></span>
 <span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(combined.tajd, <span class="fu">aes</span>(<span class="at">x=</span> BIN_START, <span class="at">y =</span> TajimaD, <span class="at">col=</span>Population)) <span class="sc">+</span></span>
 <span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="example-markdown" class="level2">
+<h2 class="anchored" data-anchor-id="example-markdown">Example markdown</h2>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>title.rmd</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="title.rmd"><pre class="sourceCode groovy code-with-copy"><code class="sourceCode groovy"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="op">---</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>title<span class="op">:</span> <span class="st">"title"</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>author<span class="op">:</span> <span class="st">"name"</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>date<span class="op">:</span> <span class="st">"`r Sys.Date()`"</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>output<span class="op">:</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a> html_document<span class="op">:</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>   fig_width<span class="op">:</span> <span class="dv">9</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>   fig_height<span class="op">:</span> <span class="dv">6</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>   df_print<span class="op">:</span> paged</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>   toc<span class="op">:</span> <span class="kw">true</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>   number_sections<span class="op">:</span> <span class="kw">true</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>   toc_depth<span class="op">:</span> <span class="dv">4</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>   toc_float<span class="op">:</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>     collapsed<span class="op">:</span> TRUE</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>     smooth_scroll<span class="op">:</span> TRUE</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>   code_folding<span class="op">:</span> hide</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>   theme<span class="op">:</span> <span class="st">"flatly"</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>   highlight<span class="op">:</span> pygments</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="op">---</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 
 
 </section>

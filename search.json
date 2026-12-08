@@ -880,6 +880,18 @@
     ]
   },
   {
+    "objectID": "extra_solutions.html#example-markdown",
+    "href": "extra_solutions.html#example-markdown",
+    "title": "Spoiler: Solutions",
+    "section": "Example markdown",
+    "text": "Example markdown\n\n\ntitle.rmd\n\n---\ntitle: \"title\"\nauthor: \"name\"\ndate: \"`r Sys.Date()`\"\noutput:\n html_document:\n   fig_width: 9\n   fig_height: 6\n   df_print: paged\n   toc: true\n   number_sections: true\n   toc_depth: 4\n   toc_float:\n     collapsed: TRUE\n     smooth_scroll: TRUE\n   code_folding: hide\n   theme: \"flatly\"\n   highlight: pygments\n---",
+    "crumbs": [
+      "Home",
+      "Practicals",
+      "Spoiler: Solutions"
+    ]
+  },
+  {
     "objectID": "background_pixi.html",
     "href": "background_pixi.html",
     "title": "Introduction to Pixi",
