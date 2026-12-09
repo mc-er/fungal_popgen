@@ -89,8 +89,19 @@ The first thing we will do is to extract your groups scaffold form the vcf file 
     vcftools --vcf --chr --remove-indels --min-alleles 2 --max-alleles 2 --recode
     ```
 
-6. Choose two populations and make population files for the Fst calculation. You can of course choose more populations if you feel like you have time.
+6. Compress and index your scaffold vcf file.
 
+    ```{.bash}
+    bgzip your_scaffold_filtered.vcf
+    tabix -p vcf your_scaffold_filtered.vcf.gz
+    ```
+    It is generally a good idea to keep your vcf files compressed as `.vcf.gz` and indexed. Many tools rely on an index and compressing the file saves you space. 
+
+7. Choose two populations and make population files for the Fst calculation. You can of course choose more populations if you feel like you have time.
+
+::: {.callout-tip}
+Both `bgzip` and `tabix` should be in the pixi environment, however, you can also access them by loading the module `htslib`.
+:::
 
 ::: {.callout-important}
 If your vcf file is compressed `.vcf.gz` use `--gzvcf` instead of `--vcf`
@@ -519,19 +530,6 @@ Dxy for a window is the sum of $d$ over the sites in that window divided by the 
 ### Running it with GenoPop
 
 [`Dxy()`](https://rdrr.io/cran/GenoPop/man/Dxy.html) in the CRAN package [GenoPop](https://cran.r-project.org/package=GenoPop) computes exactly that, window by window, straight from a VCF — and it handles missing genotypes the way [Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326) argue they should be handled, counting only the pairs of sequences that were actually called at each site. Prefer it to a loop of your own: it is less code to get wrong, and someone else has already made the decisions you would otherwise have to defend.
-
-GenoPop reads the VCF through a tabix index rather than loading it whole, so compress and index your filtered file first:
-
-```{.bash}
-bgzip your_scaffold_filtered_dxy.vcf
-tabix -p vcf your_scaffold_filtered_dxy.vcf.gz
-```
-
-::: {.callout-tip}
-Both `bgzip` and `tabix` should be in the pixi environment, you can however, also access them by loading the module `htslib`.
-:::
-
-It is generally a good idea to keep your vcf files compressed as `.vcf.gz` and indexed. Many tools rely on an index and compressing the file saves you space. 
 
 The calculation is then one call, using the same two population files you used for Fst:
 
