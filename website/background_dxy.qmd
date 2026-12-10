@@ -42,9 +42,7 @@ Dividing by the window length is the honest-but-approximate version of Dxy, and 
  
 Dxy needs to know how many bases were *callable* in each window: sites where there was enough data to see a difference had there been one. A variants-only VCF contains only variant sites, so these cannot be counted. Dividing by the window length assumes every base in the window was callable, which it was not — depth, quality and missing-data filters removed some, and the pipeline never called others. The consequence is a Dxy that is systematically **too low**, by roughly the fraction of the window that was not callable.
  
-![One 12-base window, counted two ways. X1, X2 and Y1, Y2 are sequences sampled from the two populations being compared, and every base is scored over the four between-population pairs X1–Y1, X1–Y2, X2–Y1 and X2–Y2. Redrawn for this course after Figure 1 of [Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326), which makes the same argument for π; the original is on the [pixy about page](https://pixy.readthedocs.io/en/latest/about.html).]
-
-(figures/popgen/dxy_missing_data.png){.class width=100%}
+![One 12-base window, counted two ways. X1, X2 and Y1, Y2 are sequences sampled from the two populations being compared, and every base is scored over the four between-population pairs X1–Y1, X1–Y2, X2–Y1 and X2–Y2. Redrawn for this course after Figure 1 of [Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326), which makes the same argument for π; the original is on the [pixy about page](https://pixy.readthedocs.io/en/latest/about.html).](figures/popgen/dxy_missing_data.png){.class width=100%}
  
 The figure makes the arithmetic concrete. Eight between-population differences were seen in this window, and both cases agree on that numerator. Everything hangs on what you divide it by.
  
@@ -68,7 +66,7 @@ If you take this kind of analysis further after the course, generating an all-si
  
 No one of these statistics identifies selection. The combination narrows the explanations. Read a row as "in this window, relative to the rest of the chromosome".
 
-![stats_comp](figures/popgen/pi_tajima_fst_dxy_four_cases.png){.class width=100%}
+![](figures/popgen/pi_tajima_fst_dxy_four_cases.png){.class width=100%}
 
 A reading consistent with pattern:
 
