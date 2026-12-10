@@ -275,6 +275,12 @@ There are many ways to determine population structure. We will use sNMF.
 
 Convert the VCF to a .geno file with LEA in R. Here is some [example code](https://rdrr.io/bioc/LEA/man/vcf2geno.html)
 
+
+::: {.callout-important}
+LEA cannot read `.vcf.gz`. You will need to make a decompressed copy of your vcf file before this exercise. Hint: `gunzip -k`
+:::
+
+
 ```{.r}
 library(LEA)
 library(tidyverse)
@@ -285,7 +291,7 @@ library(tidyverse)
 # Create files: "your_scaffold_filtered.geno",
 #               "your_scaffold_filtered.vcfsnp" - SNP informations,
 #               "your_scaffold_filtered.removed" - removed lines. 
-output = vcf2geno("your_scaffold_filtered.vcf.gz")
+output = vcf2geno("your_scaffold_filtered.vcf")
 
 # Conversion    from the vcf format ("your_scaffold_filtered.vcf")
 #               to the geno format with the output file called "plop.geno".
