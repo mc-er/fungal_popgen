@@ -68,7 +68,7 @@ If you take this kind of analysis further after the course, generating an all-si
  
 No one of these statistics identifies selection. The combination narrows the explanations. Read a row as "in this window, relative to the rest of the chromosome".
 
-[stats_comp](figures/popgen/pi_tajima_fst_dxy_four_cases.png){.class width=100%}
+![stats_comp](figures/popgen/pi_tajima_fst_dxy_four_cases.png){.class width=100%}
 
 A reading consistent with pattern:
 
