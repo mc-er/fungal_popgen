@@ -434,99 +434,99 @@ vcftools --vcf --TajimaD
 
 ::: {.callout-note collapse="true"}
 ## What Tajima's D is actually comparing
-
+ 
 Tajima's D contrasts two different ways of estimating the same quantity — the amount of genetic variation you would expect in a population of constant size that is not under selection.
-
+ 
 One estimate comes from the *number* of variable sites, which is sensitive to rare variants. The other comes from the *average number of differences between pairs of individuals*, which is dominated by common variants. Under the neutral, constant-size model the two agree and D is around zero. When they disagree, the sign tells you how:
-
+ 
 - **Negative D** — an excess of rare variants relative to common ones. Consistent with a population that has expanded (new mutations have not had time to become common), or with a selective sweep having recently removed variation and new mutations beginning to accumulate.
 - **Positive D** — a deficit of rare variants, or an excess of intermediate-frequency ones. Consistent with a population contraction, with structure that has been pooled together, or with balancing selection maintaining two alleles.
-
+ 
 Two cautions that matter more than the interpretation. First, demography affects the whole genome, while selection affects particular regions — so a genome-wide shift in D is a demographic story, and only an *outlier region against that background* is a candidate for selection. With one scaffold you are seeing a small part of that background, which is one reason to compare with other groups. Second, D is sensitive to how you filtered: discarding rare variants with a minor allele frequency cut-off removes exactly the variants that make D negative.
 :::
-
+ 
 π per site
-
+ 
 ```{.bash}
 vcftools --vcf --site-pi
 ```
-
+ 
 π per window
-
+ 
 ```{.bash}
 vcftools --vcf --window-pi
 ```
-
+ 
 ::: {.callout-note collapse="true"}
 ## π, per site and per window
-
+ 
 Nucleotide diversity, π, is the average number of differences per base between two randomly chosen sequences from the population. Per site it is a small number computed at each variable position; per window it is averaged over a stretch of sequence, which is almost always the more useful view.
-
+ 
 Window size is a choice you are making, not a detail. Too small and each window contains too few variants to estimate anything stably, so the plot is dominated by noise. Too large and a real signal is averaged away against its surroundings. Try more than one and see how much your conclusions depend on it — if a feature disappears when you change the window size, it was never there.
-
+ 
 Watch out for one trap in particular: a window containing almost no callable sites can show spuriously high or low diversity. Always plot the number of variants per window alongside π, so you can see which points are supported by data.
 :::
-
+ 
 Fst. Use the population files you made earlier as pop1 and pop2 to do a pairwise Fst analysis to determine what the fixation index is. If you have more than two populations run this command for each population pair.
-
+ 
 ```{.bash}
 vcftools --vcf --weir-fst-pop pop1 --weir-fst-pop pop2 --fst-window-size
 ```
-
+ 
 ::: {.callout-warning}
 Note the two dashes on `--fst-window-size`. A single dash gives `Error: Unknown option`, and because VCFtools stops there, it is an easy one to stare past.
-
+ 
 Each population file is a plain list of individual names, one per line, exactly as they are spelled in the VCF. Check them against `bcftools query -l` or the `#CHROM` header line rather than against the paper — a name that does not match a sample in the VCF is silently ignored, so a misspelling shows up as a population that is smaller than you think rather than as an error.
 :::
-
+ 
 ::: {.callout-note collapse="true"}
 ## Reading an Fst value
-
+ 
 Fst asks how much of the total genetic variation is explained by the division of individuals into populations. Zero means the populations are indistinguishable — all the variation is within them. One means they are fixed for different alleles, sharing nothing.
-
+ 
 Real values for populations of a wind-dispersed forest fungus are usually small, and small is a finding rather than a failure: it means gene flow between the regions is high enough to keep them genetically similar. The paper this data comes from says as much in its title.
-
+ 
 Three things to keep in your head while you interpret your numbers:
-
+ 
 - A *mean* Fst over your whole scaffold is a statement about the populations. An Fst *outlier window* is a statement about that region of the genome, and the two answer different questions.
 - Per-site Fst estimates are noisy, and individual sites can even come out slightly negative, which simply means no detectable differentiation. Windowed estimates are what you should interpret.
 - Fst depends on how much variation there is overall. A region of low diversity can show high Fst without any selection acting on it, which is why Fst outliers are usually interpreted alongside π and Tajima's D rather than alone.
 :::
-
+ 
 ## Step 4: Dxy between your two populations
-
+ 
 You have now measured two kinds of thing. π and Tajima's D describe variation *within* a population. Fst describes how that variation is *partitioned* between two populations. Dxy describes a third thing: the absolute number of differences between the two populations, per base of sequence. VCFtools has no `--dxy` option, so we use the R package [GenoPop](https://cran.r-project.org/package=GenoPop).
-
+ 
 ::: {.callout-important}
 ## Why compute Dxy at all
-
+ 
 Fst can rise in a window for two different reasons: the populations have diverged, or diversity *within* them has dropped (a sweep, or background selection). Dxy only rises in the first case. The paper reports high gene flow, so expect Dxy to sit close to the π you measured earlier, flat along the scaffold. A window where Fst climbs but Dxy stays at background is linked selection inside the populations; a window where both climb is worth taking to the gff3.
-
+ 
 The full argument, and how to read π, Tajima's D, Fst and Dxy together, is in the background reading [Dxy and how it complements Fst, π and Tajima's D](background_dxy.html).
 :::
-
+ 
 ### What is being counted
-
+ 
 At each site, the probability that a sequence from each population differs is $d = p_1(1 - p_2) + p_2(1 - p_1)$, where $p_1$ and $p_2$ are the reference allele frequencies. Dxy for a window is the sum of $d$ divided by the **window length**, not the number of variants, because Dxy is a per-base quantity.
-
+ 
 ### Running it with GenoPop
-
+ 
 [`Dxy()`](https://rdrr.io/cran/GenoPop/man/Dxy.html) in the CRAN package [GenoPop](https://cran.r-project.org/package=GenoPop) computes exactly that, window by window, straight from a VCF — and it handles missing genotypes the way [Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326) argue they should be handled, counting only the pairs of sequences that were actually called at each site. Prefer it to a loop of your own: it is less code to get wrong, and someone else has already made the decisions you would otherwise have to defend.
-
+ 
 The calculation is then one call, using the same two population files you used for Fst:
-
+ 
 ::: {.callout-tip}
 Switch to a Rstudio OnDemand session. 
-
+ 
 Remember to use the course directory as `Working directory` (`/proj/nobackup/fungal_popgen_course`) so your R session will know where to look for the pre installed packages.
 :::
-
+ 
 ```{.r}
 library(GenoPop)
 library(tidyverse)
-
+ 
 win <- 5000   # change to the same number you gave --fst-window-size
-
+ 
 dxy_windows <- Dxy(
   vcf_path         = "your_scaffold_filtered.vcf.gz",
   pop1_individuals = readLines("pop1"),
@@ -537,55 +537,55 @@ dxy_windows <- Dxy(
   threads          = 4          # set the number you have for your OnDemand session
 ) %>%
   mutate(across(c(Start, End, Dxy), as.numeric))
-
+ 
 write_tsv(dxy_windows, "dxy_windows.tsv")
 ```
-
+ 
 ::: {.callout-tip}
 The header of the vcf keeps a record of scaffold lenghts. Look for a `##contig=<ID=your_scaffold_id,` line.
 :::
-
+ 
 Four things about that call are worth knowing now rather than discovering tomorrow:
-
+ 
 - **`skip_size` is the gap between windows, not the step.** `skip_size = 0` gives contiguous windows labelled 1–10000, 10001–20000 and so on, which is the same labelling as `.windowed.weir.fst`. Set `skip_size = win` and you silently get every *other* window.
 - **Every column comes back as text.** The returned data frame is all character, so `Start` sorts as `1`, `10001`, `100001` and a plot treats Dxy as a category. The `as.numeric` line is not optional.
 - **Windows with no variants are dropped, not reported as zero.** A gap in your scaffold gives you fewer rows than you expected, so keep plotting the variant count alongside — an absent window should be visible as absent.
 - **A sample name that is not in the VCF is fatal, and the error does not say so.** You get `'names' attribute [4] must be the same length as the vector [0]`. Check the names against the `#CHROM` line, exactly as for Fst.
-
+ 
 Speed is not a concern at this scale: 20,000 variants across 30 individuals took half a minute on one thread, and a quarter of that with `threads = 4`.
-
+ 
 ::: {.callout-note collapse="true"}
 ## Doing it yourself from `vcftools --freq`
-
+ 
 Worth reading even if you use the package, because it is ten lines and it shows you precisely what the package is doing.
-
+ 
 **Allele frequencies, one population at a time.**
-
+ 
 Use the *same two population files* you have just used for Fst, so that the two statistics describe the same comparison. Unlike the commands further up this page these two are complete, because the exercise here is the arithmetic that follows rather than the manual.
-
+ 
 ```{.bash}
 VCF=your_scaffold_filtered.vcf
-
+ 
 vcftools --vcf "$VCF" --keep pop1 --freq --out pop1
 vcftools --vcf "$VCF" --keep pop2 --freq --out pop2
 ```
-
+ 
 Each command writes a `.frq` file with one row per site in the VCF — not one row per site that is variable *in that population*, which is what makes the next step a straightforward join:
-
+ 
 ```text
 CHROM       POS   N_ALLELES  N_CHR  {ALLELE:FREQ}
 scaffold_1  1030  2          12     A:0.666667  G:0.333333
 ```
-
+ 
 Two things about that file matter below. Column 5 holds the reference allele in both files, so comparing column 5 to column 5 compares like with like. And `N_CHR` is the number of chromosomes actually genotyped in that population at that site — twice the number of individuals with a call — so a site where the whole population is missing gives `N_CHR` of 0 and a frequency printed as `-nan`.
-
+ 
 Use the same window size you gave `--fst-window-size`. The code below reproduces VCFtools' own window labelling — 1–10000, 10001–20000 and so on — so the output joins straight onto your `.windowed.weir.fst` file.
-
+ 
 ```{.r}
 library(tidyverse)
-
+ 
 win <- 5000   # the same number you gave --fst-window-size
-
+ 
 read_frq <- function(file) {
   read_delim(file, delim = "\t", skip = 1, col_names = FALSE,
              col_types = cols(.default = "c")) %>%
@@ -595,33 +595,33 @@ read_frq <- function(file) {
               freq  = as.numeric(str_remove(X5, "^[ACGT]+:"))) %>%
     filter(N_CHR > 0)
 }
-
+ 
 pop1 <- read_frq("pop1.frq")
 pop2 <- read_frq("pop2.frq")
-
+ 
 dxy_sites <- inner_join(pop1, pop2, by = c("CHROM", "POS"), suffix = c("_1", "_2")) %>%
   mutate(dxy       = freq_1 * (1 - freq_2) + freq_2 * (1 - freq_1),
          BIN_START = floor((POS - 1) / win) * win + 1)
-
+ 
 dxy_windows <- dxy_sites %>%
   group_by(CHROM, BIN_START) %>%
   summarise(N_VARIANTS = n(), dxy_sum = sum(dxy), .groups = "drop") %>%
   mutate(BIN_END = BIN_START + win - 1,
          DXY     = dxy_sum / win) %>%
   select(CHROM, BIN_START, BIN_END, N_VARIANTS, DXY)
-
+ 
 write_tsv(dxy_windows, "dxy_windows.tsv")
 ```
-
+ 
 Note the `skip = 1` and the `filter(N_CHR > 0)`. The first is there because the header line of a `.frq` file has five fields for six columns of data, so reading it as a header misaligns everything — `read.table(..., header = TRUE)` fails outright with `duplicate 'row.names' are not allowed`. The second drops the all-missing sites; leave them in and a single `-nan` turns its whole window's sum into `NA`.
-
+ 
 **The same thing in python.**
-
+ 
 ```{.python}
 import polars as pl
-
+ 
 win = 10_000
-
+ 
 def read_frq(path):
     return (
         pl.read_csv(path, separator="\t", skip_rows=1, has_header=False,
@@ -632,10 +632,10 @@ def read_frq(path):
             pl.col("A1").str.split(":").list.get(1).cast(pl.Float64).alias("freq"),
         )
     )
-
+ 
 pop1 = read_frq("pop1.frq")
 pop2 = read_frq("pop2.frq")
-
+ 
 dxy_windows = (
     pop1.join(pop2, on=["CHROM", "POS"], suffix="_2")
     .with_columns(
@@ -652,63 +652,63 @@ dxy_windows = (
     .select("CHROM", "BIN_START", "BIN_END", "N_VARIANTS", "DXY")
     .sort("BIN_START")
 )
-
+ 
 dxy_windows.write_csv("dxy_windows.tsv", separator="\t")
 ```
-
+ 
 One honest note on comparing the two. This hand-rolled version gives values a few per cent **higher** than `Dxy()` on the same data — on the test file used to check this page, 5–11% higher, tracking the amount of missing data. Neither is wrong. This code averages the per-site estimates with every base weighted equally; GenoPop sums differences and comparisons across the window before dividing, so a site where half the genotypes are missing contributes half as much to the denominator. The second is the convention in the literature.
-
+ 
 `--freq2` writes the same file with bare numbers instead of `A:0.666667`, which saves the string handling if you prefer it; the column order is the same, reference allele first.
 :::
-
+ 
 ::: {.callout-warning}
 ## Compare windows, don't quote the absolute value
-
+ 
 Both `Dxy()` and the code above divide by the window length, which assumes every base in the window was callable. Filtering removed some of them, so Dxy comes out systematically **too low**. The shape of the profile along your scaffold is still fair to compare, as long as you plot the variant count alongside; the absolute number is not. Why this happens, and how pixy solves it with an all-sites VCF, is in the [background reading on Dxy](background_dxy.html#the-denominator-problem).
 :::
-
+ 
 ::: {.callout-note collapse="true"}
 ## Random mating, and how to read a deviation from it
-
+ 
 The obvious next question is whether individuals within a population are mating at random, and the usual test is a comparison of observed and expected genotype frequencies under Hardy–Weinberg equilibrium:
-
+ 
 ```{.bash}
 vcftools --vcf --hardy
 ```
-
+ 
 The `.hwe` file reports, per site, the observed and expected counts of the three genotypes, a p-value from an exact test, and — more useful than that two-sided p-value — separate p-values for heterozygote *deficit* and heterozygote *excess*:
-
+ 
 ```
 CHR  POS  OBS(HOM1/HET/HOM2)  E(HOM1/HET/HOM2)  ChiSq_HWE  P_HWE  P_HET_DEFICIT  P_HET_EXCESS
 ```
-
+ 
 Resist the urge to count significant sites. With this many sites, some will be significant whatever the biology is doing. What matters is whether the deviation has a consistent *direction*, and what could produce it.
-
+ 
 **Too few heterozygotes** is the usual result, and the data alone will not separate its causes for you:
-
+ 
 - **Substructure.** If what you have labelled one population is really two, pooling them produces a heterozygote deficit at every site where the two differ in allele frequency — the Wahlund effect. Tomorrow's PCA and sNMF are how you check this. Note that the deficit would then be a *consequence* of the structure rather than independent evidence for it.
 - **Inbreeding.** Mating between close relatives, or selfing where the mating system permits it.
 - **Technical.** Undercalled heterozygotes — exactly the failure mode this morning's depth discussion was about. A heterozygote needs reads from both haplotypes, and at low depth it gets called homozygous instead. Before believing any biology, check whether the sites with the strongest deficit are also the sites with the lowest depth.
-
+ 
 **Too many heterozygotes** is rarer and more interesting. A mycelium can occupy one log for decades and spread vegetatively, so if several of your samples are really the same individual, or descend clonally from one, their heterozygosity is carried along intact instead of being reshuffled by meiosis. An excess of heterozygotes is one signature of that, and for a wood-inhabiting fungus it is a serious possibility rather than a curiosity.
-
+ 
 So: which direction do your sites go, is it consistent along your scaffold, and which of these explanations can you rule out with what you already have?
-
+ 
 One caveat about the test itself. VCFtools computes HWE per site across all the individuals in the file, so run on the whole VCF it tests the pooled sample rather than a population — which guarantees the Wahlund effect whether or not anything interesting is happening. Subset with `--keep` first.
 :::
-
-
+ 
+ 
 ::: {.callout-tip}
 This is the same analysis we pick up at the start of [Session 5](05_pop_structure.html), where the plotting code and the interpretation are set out in full. If you get this far today, you have started tomorrow early.
 :::
-
+ 
 If there is a region that is under selection within your data, have a look at the gff3 file to see the genes that are present within the region.
-
+ 
 With these kinds of analyses, you are very well on the way to finding regions that are under selection by combining Tajima's D and Fst. You can show which regions have higher SNP density.
-
+ 
 ::: {.callout-note}
 ## Discussion
-
+ 
 1. Where did you set your depth and quality thresholds, and how many sites did each filter remove? Did any of them remove more than you expected?
 2. What is the mean Fst between your two populations? Is it small, and if so, what does that tell you about this species? (Only if you use more than two populations)
 3. Is Tajima's D on your scaffold mostly positive, mostly negative, or centred on zero? Is that a statement about the population or about this region of the genome?
@@ -717,9 +717,9 @@ With these kinds of analyses, you are very well on the way to finding regions th
 6. Compare with the group next to you. Does your scaffold look like theirs?
 7. Which of your filtering decisions would most change your answer to question 3 if you had chosen differently?
 :::
-
+ 
 ## Before we stop
-
+ 
 - [ ] I know which scaffold is mine and have a VCF containing only that scaffold
 - [ ] My VCF is filtered, and I can say what each filter did and why
 - [ ] I have allele frequencies, π and Tajima's D for my scaffold
@@ -728,19 +728,19 @@ With these kinds of analyses, you are very well on the way to finding regions th
 - [ ] I can say what a high-Fst window with a flat Dxy means, and what it does not mean
 - [ ] I have at least one plot with the population or location metadata attached to it
 - [ ] I can state one thing my scaffold suggests, and one reason it might be wrong
-
+ 
 ## Where to look things up
-
+ 
 - [VCFtools manual](https://vcftools.sourceforge.net/man_latest.html) — the authoritative list of options and what they output
 - [Haploid-aware VCFtools](https://github.com/jydu/vcftools) — not needed for this dataset, but the fork to reach for when your organism is haploid
 - [vcfR introduction](https://cran.r-project.org/web/packages/vcfR/vignettes/intro_to_vcfR.html) — for doing the same work inside R
 - [The paper](https://onlinelibrary.wiley.com/doi/full/10.1111/mec.16369) and its supplementary material — the analyses you are reproducing
 - [PLINK 1.9 documentation](https://www.cog-genomics.org/plink/1.9/) — for the PCA
 - [Dxy and how it complements Fst, π and Tajima's D](background_dxy.html) — background reading: why Dxy, the denominator problem, pixy, and how to read the four statistics together
-
+ 
 ::: {.callout-note collapse="true"}
 ## Troubleshooting quick reference
-
+ 
 | Symptom | Usual cause |
 |---|---|
 | `Error: Unknown option` | A single dash where two are needed, or a typo in the option name |
