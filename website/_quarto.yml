@@ -26,6 +26,7 @@ website:
           - background_ai.qmd
           - background_ai_literacy.qmd
           - background_quarto.qmd
+          - background_dxy.qmd
       - section: "Practicals"
         contents:
           - 01_bash_hpc2n_intro.qmd
