@@ -53,7 +53,6 @@ library(ggplot2)
 
 win <- 5000   # change to the bin size you used yesterday
 
-pi   <- read_tsv("yourfile.windowed.pi")        %>% mutate(mid = (BIN_START + BIN_END) / 2)
 fst  <- read_tsv("yourfile.windowed.weir.fst")  %>% mutate(mid = (BIN_START + BIN_END) / 2)
 dxy  <- read_tsv("dxy_windows.tsv")             %>% mutate(mid = (Start + End) / 2)
 
