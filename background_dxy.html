@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fae47caf9e852e6e4b6ee8ceec8e0f71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-ba607cfecd353f746fd7cd6096686cd7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -397,12 +397,8 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="the-denominator-problem">The denominator problem</h2>
 <p>Dividing by the window length is the honest-but-approximate version of Dxy, and it is worth knowing exactly how it is wrong before quoting a number from it.</p>
 <p>Dxy needs to know how many bases were <em>callable</em> in each window: sites where there was enough data to see a difference had there been one. A variants-only VCF contains only variant sites, so these cannot be counted. Dividing by the window length assumes every base in the window was callable, which it was not — depth, quality and missing-data filters removed some, and the pipeline never called others. The consequence is a Dxy that is systematically <strong>too low</strong>, by roughly the fraction of the window that was not callable.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/popgen/dxy_missing_data.png" class="class img-fluid figure-img" style="width:100.0%"></p>
-<figcaption>One 12-base window, counted two ways. X1, X2 and Y1, Y2 are sequences sampled from the two populations being compared, and every base is scored over the four between-population pairs X1–Y1, X1–Y2, X2–Y1 and X2–Y2. Redrawn for this course after Figure 1 of <a href="https://doi.org/10.1111/1755-0998.13326">Korunes &amp; Samuk 2021</a>, which makes the same argument for π; the original is on the <a href="https://pixy.readthedocs.io/en/latest/about.html">pixy about page</a>.</figcaption>
-</figure>
-</div>
+<p>![One 12-base window, counted two ways. X1, X2 and Y1, Y2 are sequences sampled from the two populations being compared, and every base is scored over the four between-population pairs X1–Y1, X1–Y2, X2–Y1 and X2–Y2. Redrawn for this course after Figure 1 of <a href="https://doi.org/10.1111/1755-0998.13326">Korunes &amp; Samuk 2021</a>, which makes the same argument for π; the original is on the <a href="https://pixy.readthedocs.io/en/latest/about.html">pixy about page</a>.]</p>
+<p>(figures/popgen/dxy_missing_data.png){.class width=100%}</p>
 <p>The figure makes the arithmetic concrete. Eight between-population differences were seen in this window, and both cases agree on that numerator. Everything hangs on what you divide it by.</p>
 <p><strong>Case 1 is what a variants-only VCF allows.</strong> The three shaded columns are the only rows in the file. Every other base in the window is either invariant or missing and nothing in the file distinguishes the two, so you are forced to assume all twelve bases were callable in all four sequences: 12 × 4 = 48 comparisons, and Dxy = 0.167.</p>
 <p><strong>Case 2 is what pixy does.</strong> Given an all-sites VCF it can see which genotypes failed the filter, so it counts only the pairs that actually exist — four comparisons at most bases, two where one sequence dropped out, none at all at the one base where every sequence failed — and divides by 38. The same eight differences now give Dxy = 0.211.</p>
@@ -418,7 +414,7 @@ window.Quarto = {
 <section id="reading-π-tajimas-d-fst-and-dxy-together" class="level2">
 <h2 class="anchored" data-anchor-id="reading-π-tajimas-d-fst-and-dxy-together">Reading π, Tajima’s D, Fst and Dxy together</h2>
 <p>No one of these statistics identifies selection. The combination narrows the explanations. Read a row as “in this window, relative to the rest of the chromosome”.</p>
-<p>(figures/popgen/pi_tajima_fst_dxy_four_cases.png){.class width=100%}</p>
+<p><a href="figures/popgen/pi_tajima_fst_dxy_four_cases.png" class="class" width="100%">stats_comp</a></p>
 <p>A reading consistent with pattern:</p>
 <ul>
 <li>A: A sweep, or background selection in low-recombination sequence. Fst is high because its denominator collapsed, not because the populations diverged.</li>
