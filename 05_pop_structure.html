@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-ba607cfecd353f746fd7cd6096686cd7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fae47caf9e852e6e4b6ee8ceec8e0f71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -449,36 +449,35 @@ Note
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>win <span class="ot">&lt;-</span> <span class="dv">5000</span>   <span class="co"># change to the bin size you used yesterday</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>pi   <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.pi"</span>)        <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (BIN_START <span class="sc">+</span> BIN_END) <span class="sc">/</span> <span class="dv">2</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>fst  <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.weir.fst"</span>)  <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (BIN_START <span class="sc">+</span> BIN_END) <span class="sc">/</span> <span class="dv">2</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>dxy  <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"dxy_windows.tsv"</span>)             <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (Start <span class="sc">+</span> End) <span class="sc">/</span> <span class="dv">2</span>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Tajima's D is a within-population statistic, so you have one file per population.</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Read both and keep a column saying which is which.</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>taj <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="st">"yourfile.Tajima.D_pop1"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">population =</span> <span class="st">"pop1"</span>),</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="st">"yourfile.Tajima.D_pop2"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">population =</span> <span class="st">"pop2"</span>)</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> BIN_START <span class="sc">+</span> win <span class="sc">/</span> <span class="dv">2</span>)</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>pi <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.pi_pop1"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">population =</span> <span class="st">"pop1"</span>),</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.pi_pop2"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">population =</span> <span class="st">"pop2"</span>),</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (BIN_START <span class="sc">+</span> BIN_END) <span class="sc">/</span> <span class="dv">2</span>)</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>stats_long <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  pi  <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"pi"</span>,         <span class="at">value =</span> PI,           population),</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  taj <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Tajima's D"</span>, <span class="at">value =</span> TajimaD,      population),</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  fst <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Fst"</span>,        <span class="at">value =</span> WEIGHTED_FST, <span class="at">population =</span> <span class="st">"across both populations"</span>),</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  dxy <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Dxy"</span>,        <span class="at">value =</span> Dxy,          <span class="at">population =</span> <span class="st">"across both populations"</span>),</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  pi  <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"variants"</span>,   <span class="at">value =</span> N_VARIANTS,   population)</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(stats_long, <span class="fu">aes</span>(<span class="at">x =</span> mid, <span class="at">y =</span> value, <span class="at">colour =</span> population)) <span class="sc">+</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(statistic <span class="sc">~</span> ., <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="sc">+</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"across both populations"</span> <span class="ot">=</span> <span class="st">"black"</span>,</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"pop1"</span> <span class="ot">=</span> <span class="st">"#9928c6"</span>, <span class="st">"pop2"</span> <span class="ot">=</span> <span class="st">"#ffe70c"</span>)) <span class="sc">+</span></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>fst  <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.weir.fst"</span>)  <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (BIN_START <span class="sc">+</span> BIN_END) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>dxy  <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"dxy_windows.tsv"</span>)             <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (Start <span class="sc">+</span> End) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Tajima's D is a within-population statistic, so you have one file per population.</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Read both and keep a column saying which is which.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>taj <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="st">"yourfile.Tajima.D_pop1"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">population =</span> <span class="st">"pop1"</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="st">"yourfile.Tajima.D_pop2"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">population =</span> <span class="st">"pop2"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> BIN_START <span class="sc">+</span> win <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>pi <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.pi_pop1"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">population =</span> <span class="st">"pop1"</span>),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_tsv</span>(<span class="st">"yourfile.windowed.pi_pop2"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">population =</span> <span class="st">"pop2"</span>),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">mid =</span> (BIN_START <span class="sc">+</span> BIN_END) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>stats_long <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  pi  <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"pi"</span>,         <span class="at">value =</span> PI,           population),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  taj <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Tajima's D"</span>, <span class="at">value =</span> TajimaD,      population),</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  fst <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Fst"</span>,        <span class="at">value =</span> WEIGHTED_FST, <span class="at">population =</span> <span class="st">"across both populations"</span>),</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  dxy <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"Dxy"</span>,        <span class="at">value =</span> Dxy,          <span class="at">population =</span> <span class="st">"across both populations"</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  pi  <span class="sc">%&gt;%</span> <span class="fu">transmute</span>(mid, <span class="at">statistic =</span> <span class="st">"variants"</span>,   <span class="at">value =</span> N_VARIANTS,   population)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(stats_long, <span class="fu">aes</span>(<span class="at">x =</span> mid, <span class="at">y =</span> value, <span class="at">colour =</span> population)) <span class="sc">+</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(statistic <span class="sc">~</span> ., <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="sc">+</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"across both populations"</span> <span class="ot">=</span> <span class="st">"black"</span>,</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"pop1"</span> <span class="ot">=</span> <span class="st">"#9928c6"</span>, <span class="st">"pop2"</span> <span class="ot">=</span> <span class="st">"#ffe70c"</span>)) <span class="sc">+</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Plot Dxy and π on the same scale if you can — they are both per-base quantities, and seeing how close they are to each other is half the point.</p>
 </section>
 <section id="pca-to-represent-population-structure" class="level2">
@@ -726,6 +725,19 @@ Tip
 <h2 class="anchored" data-anchor-id="population-structure">Population Structure</h2>
 <p>There are many ways to determine population structure. We will use sNMF.</p>
 <p>Convert the VCF to a .geno file with LEA in R. Here is some <a href="https://rdrr.io/bioc/LEA/man/vcf2geno.html">example code</a></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>LEA cannot read <code>.vcf.gz</code>. You will need to make a decompressed copy of your vcf file before this exercise. Hint: <code>gunzip -k</code></p>
+</div>
+</div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(LEA)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Conversion    from the vcf format ("your_scaffold_filtered.vcf") </span></span>
@@ -735,7 +747,7 @@ Tip
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Create files: "your_scaffold_filtered.geno",</span></span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">#               "your_scaffold_filtered.vcfsnp" - SNP informations,</span></span>
 <span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co">#               "your_scaffold_filtered.removed" - removed lines. </span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>output <span class="ot">=</span> <span class="fu">vcf2geno</span>(<span class="st">"your_scaffold_filtered.vcf.gz"</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>output <span class="ot">=</span> <span class="fu">vcf2geno</span>(<span class="st">"your_scaffold_filtered.vcf"</span>)</span>
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Conversion    from the vcf format ("your_scaffold_filtered.vcf")</span></span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co">#               to the geno format with the output file called "plop.geno".</span></span>
@@ -828,7 +840,7 @@ Tip
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -837,7 +849,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>sNMF estimates, for each individual, the proportion of its genome attributable to each of K ancestral genetic clusters. You choose K. The cross-entropy criterion — the thing plotted by <code>plot(project.snmf, ...)</code> in the code above — helps, by measuring how well each K predicts genotypes that were masked during fitting. Lower is better, and the usual advice is to take the K at which the curve levels off.</p>
 <p>Be careful how much weight you put on that.</p>
@@ -911,7 +923,7 @@ Tip
 <li><a href="04_pop_stats.html">Session 4</a> — the statistics these plots sit alongside</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -920,7 +932,7 @@ Tip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <table class="caption-top table">
 <colgroup>
