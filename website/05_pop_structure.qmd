@@ -284,25 +284,15 @@ LEA cannot read `.vcf.gz`. You will need to make a decompressed copy of your vcf
 ```{.r}
 library(LEA)
 library(tidyverse)
-# Conversion    from the vcf format ("your_scaffold_filtered.vcf") 
-#               to the geno format ("your_scaffold_filtered.geno").
-# By default,   the name of the output file is the same name
-#               as the input file with a .geno extension.
-# Create files: "your_scaffold_filtered.geno",
-#               "your_scaffold_filtered.vcfsnp" - SNP informations,
-#               "your_scaffold_filtered.removed" - removed lines. 
-output = vcf2geno("your_scaffold_filtered.vcf")
 
 # Conversion    from the vcf format ("your_scaffold_filtered.vcf")
 #               to the geno format with the output file called "plop.geno".
 # Create files: "plop.geno",
 #               "plop.vcfsnp" - SNP informations,
 #               "plop.removed" - removed lines. 
-output = vcf2geno("your_scaffold_filtered.vcf", "plop.geno")
+# If force = false and the file "plop.geno" already exists, nothing happens.
+output = vcf2geno("your_scaffold_filtered.vcf", "plop.geno", force = FALSE)
 
-# As force = false and the file "your_scaffold_filtered.geno" already exists,
-# nothing happens.
-output = vcf2geno("your_scaffold_filtered.vcf", force = FALSE)
 ```
 
 The converted file can be used by sNMF to create the admixture plots
@@ -314,58 +304,69 @@ The converted file can be used by sNMF to create the admixture plots
 :::
 
 ```{.r}
+project = snmf(
+  "your_scaffold_filtered.geno",
+  K = 1:20,
+  entropy = TRUE,
+  ploidy = 2,
+  repetitions = 10,
+  project = "new",
+  CPU = 2 # number used for the session
+  )
+```
+
+```{.r}
 library(LEA)
 library(tidyverse)
+## Load data
+metadata <- read.table("/proj/nobackup/fungal_popgen_course/backup/mimmie/analysis/fungal/metadata.tsv", header =T)
+
 ### Example of analysis using snmf ###
 ################
 # running snmf #
 ################
-project.snmf = snmf("your_scaffold_filtered.geno",
-K = 1:20,
-entropy = TRUE,
-ploidy = 2,
-repetitions = 10,
-project = "new")
-# plot cross-entropy criterion of all runs of the project
-plot(project.snmf, cex = 1.2, col = "lightblue", pch = 19)
-# get the cross-entropy of the 10 runs for K = 4
-ce = cross.entropy(project.snmf, K = 4)
-# select the run with the lowest cross-entropy for K = 4
-best = which.min(ce)
-#add names
-metadata = read.table("your .d file", header =T)
-indv_snmf = read_tsv("your isolate name filet", col_names = F)
-names(indv_snmf) = "Sample"
-datalist = list()
-for (i in c(6, 7, 8, 9)){
-best = which.min(cross.entropy(project.snmf, K = i))
-temp = as.data.frame(Q(project.snmf, i, best))
-temp= cbind(indv_snmf, temp)
-temp = temp %>%
-gather("Cluster", "Admix_coef", -"Sample") %>%
-mutate(K=i)
-datalist[[i]] = as.tibble(temp)
+
+## Run cross entropy
+project <- snmf("/proj/nobackup/fungal_popgen_course/backup/mimmie/analysis/fungal/scaffold_3/lea/scaffold_3.geno",
+                K = 1:20,
+                entropy = TRUE,
+                ploidy = 2,
+                repetitions = 10,
+                project = "new",
+                CPU = 4 # number used for the session
+               )
+
+plot(project, col = "blue", pch = 19, cex = 1.2)
+
+## Make a datafraem to plot multiple K at the same time
+# Choose yourself which K:s you want in k_of_interest 
+datalist <- list()
+k_of_interest <- c(2,3,4,5)
+for (i in k_of_interest){
+  best = which.min(cross.entropy(project, K = i))
+  
+  temp = as.data.frame(Q(project, i, best))
+  colnames(temp) <- paste0("cluster", seq_len(ncol(temp)))
+  temp= cbind(metadata, temp)
+  temp = temp %>%
+    gather("Cluster", "Admix_coef", -c("ID", "Population", "Location")) %>%
+    mutate(K=i)
+  datalist[[i]] = as_tibble(temp)
 }
-snmf_results_per_K = bind_rows(datalist)%>%
-inner_join(., metadata, by = c("Sample" = "Isolate")) %>%
-unite(ID, Country, Location, Host, col = "for_display", remove = F)
-ggplot(snmf_results_per_K, aes(x = reorder(Sample, ID), y = Admix_coef, fill = Cluster,
-text = for_display)) +
-geom_bar(position = "stack", stat = "identity", show.legend = F) +
-facet_grid(K~.) +
-theme_bw() +
-theme(axis.title = element_blank(),
-axis.text.x = element_text(angle = 60, hjust = 1),
-legend.title = element_blank())
-# display the Q-matrix
-#my.colors <- c("tomato", "lightblue",
-#"olivedrab", "gold")
-#barchart(project.snmf, K = 4, run = best,
-#border = NA, space = 0, col = my.colors,
-#xlab = "Individuals", ylab = "Ancestry proportions",
-#main = "Ancestry matrix") -> bp
-#axis(1, at = 1:length(bp$order),
-#labels = bp$order, las = 3, cex.axis = .4)
+
+snmf_results_per_K <- bind_rows(datalist)%>%
+  unite(ID, Population, Location, col = "for_display", remove = F)
+
+
+ggplot(snmf_results_per_K, aes(x = reorder(ID, Population), y = Admix_coef, fill = Cluster,
+                               text = for_display)) +
+  geom_bar(position = "stack", stat = "identity", show.legend = F) +
+  facet_grid(K~Population, scales = "free_x") +
+  scale_fill_manual(c("black", "red", "yellow", "blue", "grey")) +
+  theme_bw() +
+  theme(axis.title = element_blank(),
+        axis.text.x = element_blank(),
+        legend.title = element_blank())
 ```
 
 ::: {.callout-important}
